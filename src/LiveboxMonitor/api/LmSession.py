@@ -86,7 +86,7 @@ class LmSession:
 
         # Save current user/password
         self._user = user
-        self._password = password.replace('"','\\"')
+        self._password = password
 
         for _ in range(2):
             if not new_session and os.path.exists(state_file_path):
