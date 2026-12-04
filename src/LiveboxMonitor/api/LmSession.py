@@ -104,7 +104,16 @@ class LmSession:
                 self._channel_id = 0
 
                 LmTools.log_debug(1, "Authentication")
-                auth = f'{{"service":"sah.Device.Information","method":"createContext","parameters":{{"applicationName":"{APP_NAME}","username":"{user}","password":"{password}"}}}}'
+                #  auth = f'{{"service":"sah.Device.Information","method":"createContext","parameters":{{"applicationName":"{APP_NAME}","username":"{user}","password":"{password}"}}}}'
+                auth = json.dumps({
+                    "service": "sah.Device.Information",
+                    "method": "createContext",
+                    "parameters": {
+                        "applicationName": APP_NAME,
+                        "username": user,
+                        "password": password,
+                    },
+                })
                 self._sah_service_headers = {"Accept":"*/*",
                                              "Authorization":"X-Sah-Login",
                                              "Content-Type":"application/x-sah-ws-4-call+json"}
