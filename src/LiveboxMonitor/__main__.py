@@ -81,8 +81,10 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
             self.init_tvdecoder_status_loop()
         self._application_name = f"Livebox Monitor v{__version__}"
         self.setWindowIcon(QtGui.QIcon(LmIcon.AppIconPixmap))
-        self.setGeometry(100, 100, 1300, 102 + LmConfig.window_height(21))
-        self.show()
+        if self.restore_window_geometry():
+            self.showMaximized()
+        else:
+            self.show()
         QtCore.QCoreApplication.processEvents()
         if self.signin():
             LmConf.set_cache_directory(self._api._info.get_software_version())
@@ -289,8 +291,62 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
         return -1
 
 
+    ### Restore main window size & position from configuration, returns True if window must be maximized
+    def restore_window_geometry(self):
+        rect = QtCore.QRect(100, 100, 1300, 102 + LmConfig.window_height(21))    # Default
+        maximized = False
+
+        w = LmConf.Window
+        if isinstance(w, dict):
+            try:
+                saved_rect = QtCore.QRect(int(w["X"]), int(w["Y"]), int(w["Width"]), int(w["Height"]))
+                saved_maximized = bool(w.get("Maximized", False))
+            except Exception as e:
+                LmTools.error(f"Invalid saved window geometry: {e}")
+            else:
+                if self.is_rect_on_screens(saved_rect):
+                    rect = saved_rect
+                    maximized = saved_maximized
+                else:
+                    LmTools.log_debug(1, "Saved window geometry is out of screens, applying default")
+
+        self.setGeometry(rect)
+        return maximized
+
+
+    ### Check if a window rect is fully visible on the available area of the connected screens
+    @staticmethod
+    def is_rect_on_screens(rect):
+        # Reject absurd sizes
+        if (rect.width() < 200) or (rect.height() < 100):
+            return False
+
+        screens_area = QtGui.QRegion()
+        for screen in QtGui.QGuiApplication.screens():
+            screens_area = screens_area.united(QtGui.QRegion(screen.availableGeometry()))
+        return QtGui.QRegion(rect).subtracted(screens_area).isEmpty()
+
+
+    ### Save main window size & position in configuration
+    def save_window_geometry(self):
+        maximized = bool(self.windowState() & QtCore.Qt.WindowState.WindowMaximized)
+        if maximized or self.isMinimized():
+            rect = self.normalGeometry()
+        else:
+            rect = self.geometry()
+        if not rect.isValid():
+            return
+
+        LmConf.Window = {"X": rect.x(), "Y": rect.y(), "Width": rect.width(), "Height": rect.height(), "Maximized": maximized}
+        LmConf.save()
+
+
     ### Window close event - called by PyQT
     def closeEvent(self, event):
+        # Save window geometry only if app fully started (close is also called during sign in)
+        if self._app_ready:
+            self.save_window_geometry()
+
         if not NO_THREAD:
             self._task.start(lx("Terminating threads..."))
             try:

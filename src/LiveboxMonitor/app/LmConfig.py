@@ -57,6 +57,7 @@ DCFG_NO_RELEASE_WARNING = 0
 DCFG_REPEATERS = None
 DCFG_GRAPH = None
 DCFG_TABS = None
+DCFG_WINDOW = None
 DCFG_NOTIFICATION_RULES = None
 DCFG_NOTIFICATION_FLUSH_FREQUENCY = 30  # Consolidated notifs flush + time diff between events to merge - in seconds
 DCFG_NOTIFICATION_FILE_PATH = None
@@ -441,6 +442,7 @@ class LmConf:
     Repeaters = DCFG_REPEATERS
     Graph = DCFG_GRAPH
     Tabs = DCFG_TABS
+    Window = DCFG_WINDOW
     AllDeviceIconsLoaded = False
     NotificationRules = DCFG_NOTIFICATION_RULES
     NotificationFlushFrequency = DCFG_NOTIFICATION_FLUSH_FREQUENCY
@@ -565,6 +567,9 @@ class LmConf:
             p = config.get("Tabs")
             if p is not None:
                 LmConf.Tabs = p
+            p = config.get("Window")
+            if isinstance(p, dict):
+                LmConf.Window = p
             p = config.get("NotificationRules")
             if p is not None:
                 LmConf.NotificationRules = p
@@ -945,6 +950,7 @@ class LmConf:
         config["Repeaters"] = LmConf.Repeaters
         config["Graph"] = LmConf.Graph
         config["Tabs"] = LmConf.Tabs
+        config["Window"] = LmConf.Window
         config["NotificationRules"] = LmConf.NotificationRules
         config["NotificationFlushFrequency"] = LmConf.NotificationFlushFrequency
         config["NotificationFilePath"] = LmConf.NotificationFilePath
