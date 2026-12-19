@@ -27,7 +27,8 @@ DCFG_BACKGROUND_COLOR = "#000000"       # (0, 0, 0)
 DCFG_STAT_FREQUENCY = 30    # In case the service doesn't work, 30 secs is the normal value
 
 # Constants
-UNIT_DIVIDER = 1048576      # To convert bytes in megabytes
+UNIT_FACTOR_BYTES = 1 / 1048576    # To convert bytes in megabytes
+UNIT_FACTOR_BITS = 8 / 1000000     # To convert bytes in megabits
 WIND_UPDATE_FREQ = 60000    # 1mn - frequency of the window update task, cutting old values
 
 # List columns
@@ -122,11 +123,12 @@ class LmGraph:
         # Graph box
         graph_box = QtWidgets.QVBoxLayout()
         styles = {"color": "#FF0000", "font-size": "11px"}
+        traffic_label = lx("Traffic (Mbps)") if LmConf.RateInBits else lx("Traffic (MB/s)")
 
         self._down_graph = pg.PlotWidget()   # Setting objectName on input doesn't work
         self._down_graph.setObjectName("downGraph")
         self._down_graph.setTitle(lx("Download"))
-        self._down_graph.setLabel("left", lx("Traffic (MB/s)"), **styles)
+        self._down_graph.setLabel("left", traffic_label, **styles)
         self._down_graph.setLabel("bottom", lx("Time"), **styles)
         down_axis = pg.DateAxisItem()
         self._down_graph.setAxisItems({"bottom":down_axis})
@@ -134,7 +136,7 @@ class LmGraph:
         self._up_graph = pg.PlotWidget()     # Setting objectName on input doesn't work
         self._up_graph.setObjectName("upGraph")
         self._up_graph.setTitle(lx("Upload"))
-        self._up_graph.setLabel("left", lx("Traffic (MB/s)"), **styles)
+        self._up_graph.setLabel("left", traffic_label, **styles)
         self._up_graph.setLabel("bottom", lx("Time"), **styles)
         up_axis = pg.DateAxisItem()
         self._up_graph.setAxisItems({"bottom":up_axis})
@@ -311,6 +313,7 @@ class LmGraph:
             d = graph_object["Down"]
             ut = graph_object["UpTime"]
             u = graph_object["Up"]
+            unit_factor = graph_object["UnitFactor"]
 
             if graph_object["Type"] == GraphType.INTERFACE:
                 sampling_freq = self._stat_frequency_interfaces
@@ -318,8 +321,8 @@ class LmGraph:
                 sampling_freq = self._stat_frequency_devices
 
             for i in range(min(len(dt), len(ut))):
-                csv_writer.writerow([str(dt[i]), str(int(d[i] * UNIT_DIVIDER * sampling_freq)),
-                                     str(ut[i]), str(int(u[i] * UNIT_DIVIDER * sampling_freq))])
+                csv_writer.writerow([str(dt[i]), str(int(d[i] / unit_factor * sampling_freq)),
+                                     str(ut[i]), str(int(u[i] / unit_factor * sampling_freq))])
 
         finally:
             self._task.end()
@@ -441,10 +444,14 @@ class LmGraph:
 
     ### Plot an object
     def plot_object(self, type, key, name, object_id, color):
+        # Unit factor to convert bytes into plotted values (megabytes or megabits)
+        unit_factor = UNIT_FACTOR_BITS if LmConf.RateInBits else UNIT_FACTOR_BYTES
+
         o = {"Type": type,
               "Key": key,
               "Name": name,
-              "ID": object_id}
+              "ID": object_id,
+              "UnitFactor": unit_factor}
 
         # Set time window
         if self._graph_window:
@@ -482,7 +489,7 @@ class LmGraph:
                     down_bits = e.get("Rx_Counter")
                 if down_bits is None:
                     down_bits = 0
-                d.append((down_bits / 8) / UNIT_DIVIDER / sampling_freq)    # Convert bits over 30 secs to MBytes/s
+                d.append((down_bits / 8) * unit_factor / sampling_freq)     # Convert bits over 30 secs to MBytes/s or Mbits/s
 
                 if swap_stats:
                     up_bits = e.get("Rx_Counter")
@@ -490,7 +497,7 @@ class LmGraph:
                     up_bits = e.get("Tx_Counter")
                 if up_bits is None:
                     up_bits = 0
-                u.append((up_bits / 8) / UNIT_DIVIDER / sampling_freq)      # Convert bits over 30 secs to MBytes/s
+                u.append((up_bits / 8) * unit_factor / sampling_freq)       # Convert bits over 30 secs to MBytes/s or Mbits/s
 
         o["DownTime"] = dt
         o["Down"] = d
@@ -530,7 +537,7 @@ class LmGraph:
 
             # Update data
             d = graph_object["Down"]
-            d.append(down_bytes / UNIT_DIVIDER / sampling_freq)     # Convert to MBs/s
+            d.append(down_bytes * graph_object["UnitFactor"] / sampling_freq)   # Convert to MBytes/s or Mbits/s
 
             # Update graph
             graph_object["DownLine"].setData(dt, d)
@@ -543,7 +550,7 @@ class LmGraph:
 
             # Update data
             u = graph_object["Up"]
-            u.append(up_bytes / UNIT_DIVIDER / sampling_freq)       # Convert to MBs/s
+            u.append(up_bytes * graph_object["UnitFactor"] / sampling_freq)     # Convert to MBytes/s or Mbits/s
 
             # Update graph
             graph_object["UpLine"].setData(ut, u)

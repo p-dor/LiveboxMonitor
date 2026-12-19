@@ -286,6 +286,7 @@ LABELS = {
         "Apply": "Appliquer",
         "Download": "Réception",
         "Traffic (MB/s)": "Trafic (Mo/s)",
+        "Traffic (Mbps)": "Trafic (Mbps)",
         "Time": "Heure",
         "Upload": "Émission",
         "Loading configuration...": "Chargement de la configuration...",
@@ -1081,6 +1082,9 @@ LABELS = {
         "List Line Font Size": "Taille Police Lignes",
         "Timeout Margin": "Marge Timeout",
         "CSV Delimiter": "Séparateur CSV",
+        "Rate Unit": "Unité Débits",
+        "Bytes per second": "Octets par seconde",
+        "Bits per second": "Bits par seconde",
         "Realtime wifi device statistics": "Statistiques temps réel des appareils wifi",
         "Prevent sleep mode": "Empêcher la mise en veille",
         "Use native graphical interface style": "Utiliser le style d'interface graphique natif",
@@ -1222,10 +1226,12 @@ TOOLTIPS = {
                        "peuvent être consultés via l'onglet \"Événements\".",
         "dlist_Rx": "Nombre d'octets reçus par l'appareil depuis le dernier démarrage de la Livebox.",
         "dlist_Tx": "Nombre d'octets envoyés par l'appareil depuis le dernier démarrage de la Livebox.",
-        "dlist_RxRate": "Taux d'octets reçus par seconde par l'appareil dans les dernières 30 secondes si affiché en noir,\n"
-                        "dans les trois dernières secondes si affiché en bleu (fréquence réglable dans les préférences).",
-        "dlist_TxRate": "Taux d'octets envoyés par seconde par l'appareil dans les dernières 30 secondes si affiché en noir,\n"
-                        "dans les trois dernières secondes si affiché en bleu (fréquence réglable dans les préférences).",
+        "dlist_RxRate": "Débit de réception de l'appareil dans les dernières 30 secondes si affiché en noir,\n"
+                        "dans les trois dernières secondes si affiché en bleu (fréquence réglable dans les préférences).\n"
+                        "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.",
+        "dlist_TxRate": "Débit d'émission de l'appareil dans les dernières 30 secondes si affiché en noir,\n"
+                        "dans les trois dernières secondes si affiché en bleu (fréquence réglable dans les préférences).\n"
+                        "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.",
         "refresh": "Force le rafraîchissement de la liste des appareils, dans cet onglet mais aussi dans les onglets \"Infos Appareil\" et \"Événements\".\n"
                    "Utile par exemple si le programme est actif alors que l'ordinateur sort de veille : des événements ayant probablement\n"
                    "été raté par le programme, un rafraîchissement permettra de retrouver une vue à jour.",
@@ -1296,11 +1302,13 @@ TOOLTIPS = {
                     "La fenêtre de temps de ce total n'est pas connue.\n"
                     "S'affiche en rouge si des erreurs de transmission sont détectées.\n"
                     "Attention ce compteur est circulaire et ne dépasse pas les 4 Go pour certaines interfaces.",
-        "stats_RxRate": "Taux d'octets reçus par seconde par l'interface dans les trois dernières secondes.\n"
+        "stats_RxRate": "Débit de réception de l'interface dans les trois dernières secondes.\n"
                         "La fréquence est réglable dans les préférences.\n"
+                        "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.\n"
                         "S'affiche en rouge si des erreurs de transmission sont détectées.",
-        "stats_TxRate": "Taux d'octets envoyés par seconde par l'interface dans les trois dernières secondes.\n"
+        "stats_TxRate": "Débit d'émission de l'interface dans les trois dernières secondes.\n"
                         "La fréquence est réglable dans les préférences.\n"
+                        "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.\n"
                         "S'affiche en rouge si des erreurs de transmission sont détectées.",
         "liveboxInfo": "Affiche les informations principales concernant la Livebox, telles que les versions de logiciels,\n"
                        "l'adresse IP WAN, les services actifs, l'état de la mémoire, etc.",
@@ -1349,13 +1357,15 @@ TOOLTIPS = {
                   "La configuration doit avoir été appliquée avant d'être exportée.\n"
                   "Les temps exportés sont au format \"Unix Epoch\".",
         "downGraph": "Graphique des données reçues pour chaque interface / appareil sélectionné.\n"
-                     "Les débits sont en méga-octets reçus par seconde, avec un échantillonnage\n"
+                     "Les débits sont en méga-octets ou en mégabits reçus par seconde selon l'unité\n"
+                     "choisie dans les préférences, avec un échantillonnage\n"
                      "toutes les 30 secondes. Le graphe se met à jour automatiquement à la réception\n"
                      "de nouveaux échantillons.\n"
                      "Il est possible de naviguer et de zoomer à la souris, puis de revenir à la\n"
                      "vue normale en cliquant dans le coin en bas à gauche.",
         "upGraph": "Graphique des données émises pour chaque interface / appareil sélectionné.\n"
-                   "Les débits sont en méga-octets transmis par seconde, avec un échantillonnage\n"
+                   "Les débits sont en méga-octets ou en mégabits transmis par seconde selon l'unité\n"
+                   "choisie dans les préférences, avec un échantillonnage\n"
                    "toutes les 30 secondes. Le graphe se met à jour automatiquement à la réception\n"
                    "de nouveaux échantillons.\n"
                    "Il est possible de naviguer et de zoomer à la souris, puis de revenir à la\n"
@@ -1966,10 +1976,12 @@ TOOLTIPS = {
                     "La fenêtre de temps de ce total n'est pas connue.\n"
                     "S'affiche en rouge si des erreurs de transmission sont détectées.\n"
                     "Attention ce compteur est circulaire et ne dépasse pas les 4 Go.",
-        "stats_RxRate": "Taux d'octets reçus par seconde par l'interface dans les trois dernières secondes.\n"
-                        "La fréquence est réglable dans les préférences.",
-        "stats_TxRate": "Taux d'octets envoyés par seconde par l'interface dans les trois dernières secondes.\n"
-                        "La fréquence est réglable dans les préférences.",
+        "stats_RxRate": "Débit de réception de l'interface dans les trois dernières secondes.\n"
+                        "La fréquence est réglable dans les préférences.\n"
+                        "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.",
+        "stats_TxRate": "Débit d'émission de l'interface dans les trois dernières secondes.\n"
+                        "La fréquence est réglable dans les préférences.\n"
+                        "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.",
         "wifiOn": "Permet d'activer l'interface Wifi du répéteur.",
         "wifiOff": "Permet de désactiver l'interface Wifi du répéteur.",
         "schedulerConfig": "Permet de configurer le planificateur Wifi du répéteur.",
@@ -2089,6 +2101,12 @@ TOOLTIPS = {
                              "distance avec une grande latence réseau.",
         "csvDelimiterEdit": "Séparateur de liste (délimiteur) à utiliser lors de l'export\n"
                             "de données dans des fichiers au format CSV.",
+        "rateUnitCombo": "Unité d'affichage des débits de transmission : octets ou bits par seconde.\n"
+                         "S'applique aux colonnes TauxRx et TauxTx des onglets \"Appareils\", \"Stats/Infos Livebox\"\n"
+                         "et des répéteurs, ainsi qu'aux graphiques de l'onglet \"Graphe\".\n"
+                         "Les octets utilisent des multiples binaires (1 Ko/s = 1024 o/s), les bits des multiples\n"
+                         "décimaux (1 Mb/s = 1000 Kb/s) comme les débits annoncés par les opérateurs.\n"
+                         "Par défaut les débits sont affichés en octets par seconde.",
         "realtimeWifiStats": "Active ou non les statistiques en temps réel pour les appareils wifi.\n"
                              "Celles-ci s'affichent en bleu dans l'onglet \"Appareils\" et viennent recouvrir\n"
                              "les statistiques standards qui s'affichent en noir toutes les 30 secondes.",

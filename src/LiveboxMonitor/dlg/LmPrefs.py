@@ -13,7 +13,7 @@ from LiveboxMonitor.tools import LmTools
 class PrefsDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.resize(620, 510)
+        self.resize(620, 540)
 
         # Profiles box
         profile_layout = QtWidgets.QHBoxLayout()
@@ -131,6 +131,11 @@ class PrefsDialog(QtWidgets.QDialog):
         self._csv_delimiter.setMaxLength(1);
         self._csv_delimiter.setMaximumWidth(25)
 
+        rate_unit_label = QtWidgets.QLabel(lx("Rate Unit"), objectName="rateUnitLabel")
+        self._rate_unit_combo = QtWidgets.QComboBox(objectName="rateUnitCombo")
+        self._rate_unit_combo.addItem(lx("Bytes per second"))     # Index 0 -> RateInBits = False
+        self._rate_unit_combo.addItem(lx("Bits per second"))      # Index 1 -> RateInBits = True
+
         self._realtime_wifi_stats = QtWidgets.QCheckBox(lx("Realtime wifi device statistics"), objectName="realtimeWifiStats")
         self._prevent_sleep = QtWidgets.QCheckBox(lx("Prevent sleep mode"), objectName="preventSleepMode")
         self._native_ui_style = QtWidgets.QCheckBox(lx("Use native graphical interface style"), objectName="nativeUIStyle")
@@ -163,10 +168,12 @@ class PrefsDialog(QtWidgets.QDialog):
         prefs_edit_grid.addWidget(self._timeout_margin, 6, 1)
         prefs_edit_grid.addWidget(csv_delimiter_label, 6, 2)
         prefs_edit_grid.addWidget(self._csv_delimiter, 6, 3)
-        prefs_edit_grid.addWidget(self._realtime_wifi_stats, 7, 0, 1, 2)
-        prefs_edit_grid.addWidget(self._prevent_sleep, 7, 2, 1, 2)
-        prefs_edit_grid.addWidget(self._native_ui_style, 8, 0, 1, 2)
-        prefs_edit_grid.addWidget(self._save_passwords, 8, 2, 1, 2)
+        prefs_edit_grid.addWidget(rate_unit_label, 7, 0)
+        prefs_edit_grid.addWidget(self._rate_unit_combo, 7, 1)
+        prefs_edit_grid.addWidget(self._realtime_wifi_stats, 8, 0, 1, 2)
+        prefs_edit_grid.addWidget(self._prevent_sleep, 8, 2, 1, 2)
+        prefs_edit_grid.addWidget(self._native_ui_style, 9, 0, 1, 2)
+        prefs_edit_grid.addWidget(self._save_passwords, 9, 2, 1, 2)
 
         prefs_group_box = QtWidgets.QGroupBox(lx("Preferences"), objectName="prefsGroup")
         prefs_group_box.setLayout(prefs_edit_grid)
@@ -226,6 +233,7 @@ class PrefsDialog(QtWidgets.QDialog):
         self._list_line_font_size.setText(str(LmConf.ListLineFontSize))
         self._timeout_margin.setText(str(LmConf.TimeoutMargin))
         self._csv_delimiter.setText(LmConf.CsvDelimiter)
+        self._rate_unit_combo.setCurrentIndex(1 if LmConf.RateInBits else 0)
         self._realtime_wifi_stats.setChecked(LmConf.RealtimeWifiStats_save)
         self._prevent_sleep.setChecked(LmConf.PreventSleep)
         self._native_ui_style.setChecked(LmConf.NativeUIStyle)
@@ -261,6 +269,7 @@ class PrefsDialog(QtWidgets.QDialog):
         LmConf.ListLineFontSize = int(self._list_line_font_size.text())
         LmConf.TimeoutMargin = int(self._timeout_margin.text())
         LmConf.CsvDelimiter = self._csv_delimiter.text()
+        LmConf.RateInBits = self._rate_unit_combo.currentIndex() == 1
         LmConf.RealtimeWifiStats_save = self._realtime_wifi_stats.isChecked()
         LmConf.PreventSleep = self._prevent_sleep.isChecked()
         LmConf.NativeUIStyle = self._native_ui_style.isChecked()

@@ -65,10 +65,12 @@ TOOLTIPS = {
                        "can be viewed via the \"Events\" tab.",
         "dlist_Rx": "Number of bytes received by the device since the last Livebox restart.",
         "dlist_Tx": "Number of bytes sent by the device since the last Livebox restart.",
-        "dlist_RxRate": "Number of bytes received per second by the device in the last 30 seconds if shown in black,\n"
-                        "in the last three seconds if shown in blue (frequency adjustable in preferences).",
-        "dlist_TxRate": "Number of bytes sent per second by the device in the last 30 seconds if shown in black,\n"
-                        "in the last three seconds if shown in blue (frequency adjustable in preferences).",
+        "dlist_RxRate": "Reception rate of the device in the last 30 seconds if shown in black,\n"
+                        "in the last three seconds if shown in blue (frequency adjustable in preferences).\n"
+                        "Expressed in bytes or bits per second depending on the unit selected in preferences.",
+        "dlist_TxRate": "Transmission rate of the device in the last 30 seconds if shown in black,\n"
+                        "in the last three seconds if shown in blue (frequency adjustable in preferences).\n"
+                        "Expressed in bytes or bits per second depending on the unit selected in preferences.",
         "refresh": "Forces the refresh of the device list, in this tab but also in the \"Device Info\" and \"Events\" tabs.\n"
                    "Useful for example if the program is active while the computer wakes from sleep: "
                    "events may have been missed by the program, a refresh will restore an up-to-date view.",
@@ -139,11 +141,13 @@ TOOLTIPS = {
                     "The time window for this total is unknown.\n"
                     "Displays in red if transmission errors are detected.\n"
                     "Note this counter is circular and does not exceed 4 GB for some interfaces.",
-        "stats_RxRate": "Number of bytes received per second by the interface in the last three seconds.\n"
+        "stats_RxRate": "Reception rate of the interface in the last three seconds.\n"
                         "The frequency is adjustable in preferences.\n"
+                        "Expressed in bytes or bits per second depending on the unit selected in preferences.\n"
                         "Displays in red if transmission errors are detected.",
-        "stats_TxRate": "Number of bytes sent per second by the interface in the last three seconds.\n"
+        "stats_TxRate": "Transmission rate of the interface in the last three seconds.\n"
                         "The frequency is adjustable in preferences.\n"
+                        "Expressed in bytes or bits per second depending on the unit selected in preferences.\n"
                         "Displays in red if transmission errors are detected.",
         "liveboxInfo": "Displays the main information about the Livebox, such as software versions,\n"
                        "WAN IP address, active services, memory status, etc.",
@@ -192,13 +196,15 @@ TOOLTIPS = {
                   "The configuration must have been applied before export.\n"
                   "Exported times are in \"Unix Epoch\" format.",
         "downGraph": "Graph of data received for each selected interface/device.\n"
-                     "Volumes are in megabytes received per second, with a sampling rate\n"
+                     "Volumes are in megabytes or megabits received per second depending on\n"
+                     "the unit selected in preferences, with a sampling rate\n"
                      "of 30 seconds. The graph updates automatically upon receiving\n"
                      "new samples.\n"
                      "It is possible to navigate and zoom with the mouse, then return to\n"
                      "the normal view by clicking in the bottom left corner.",
         "upGraph": "Graph of data sent for each selected interface/device.\n"
-                   "Volumes are in megabytes sent per second, with a sampling rate\n"
+                   "Volumes are in megabytes or megabits sent per second depending on\n"
+                   "the unit selected in preferences, with a sampling rate\n"
                    "of 30 seconds. The graph updates automatically upon receiving\n"
                    "new samples.\n"
                    "It is possible to navigate and zoom with the mouse, then return to\n"
@@ -805,10 +811,12 @@ TOOLTIPS = {
                     "The time window for this total is unknown.\n"
                     "Displays in red if transmission errors are detected.\n"
                     "Note: this counter is circular and does not exceed 4 GB.",
-        "stats_RxRate": "Rate of bytes received per second by the interface over the last three seconds.\n"
-                        "The frequency can be set in the preferences.",
-        "stats_TxRate": "Rate of bytes sent per second by the interface over the last three seconds.\n"
-                        "The frequency can be set in the preferences.",
+        "stats_RxRate": "Reception rate of the interface over the last three seconds.\n"
+                        "The frequency can be set in the preferences.\n"
+                        "Expressed in bytes or bits per second depending on the unit selected in preferences.",
+        "stats_TxRate": "Transmission rate of the interface over the last three seconds.\n"
+                        "The frequency can be set in the preferences.\n"
+                        "Expressed in bytes or bits per second depending on the unit selected in preferences.",
         "wifiOn": "Allows you to enable the repeater's Wifi interface.",
         "wifiOff": "Allows you to disable the repeater's Wifi interface.",
         "schedulerConfig": "Allows you to configure the Wifi scheduler of the repeater.",
@@ -927,6 +935,12 @@ TOOLTIPS = {
                              "with high network latency.",
         "csvDelimiterEdit": "List separator (delimiter) to use when exporting\n"
                             "data to CSV format files.",
+        "rateUnitCombo": "Unit used to display transmission rates: bytes or bits per second.\n"
+                         "Applies to the RxRate and TxRate columns of the \"Device List\", \"Livebox Stats/Infos\"\n"
+                         "and repeater tabs, as well as to the graphs of the \"Graph\" tab.\n"
+                         "Bytes use binary multiples (1 KB/s = 1024 B/s), bits use decimal multiples\n"
+                         "(1 Mb/s = 1000 Kb/s) like the rates advertised by internet providers.\n"
+                         "By default, rates are displayed in bytes per second.",
         "realtimeWifiStats": "Enable or disable real-time statistics for wifi devices.\n"
                              "These are displayed in blue in the \"Devices\" tab and overlay\n"
                              "the standard statistics, which are displayed in black every 30 seconds.",

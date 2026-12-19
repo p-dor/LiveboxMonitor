@@ -900,7 +900,7 @@ class LmDeviceList:
             self._device_list.setItem(list_line, DevCol.Up, up)
 
             if down_rate_bytes:
-                down_rate = NumericSortItem(LmTools.fmt_bytes(down_rate_bytes) + "/s")
+                down_rate = NumericSortItem(LmTools.fmt_rate(down_rate_bytes, LmConf.RateInBits))
                 down_rate.setData(QtCore.Qt.ItemDataRole.UserRole, down_rate_bytes)
                 if down_delta_errors:
                     down_rate.setForeground(QtCore.Qt.GlobalColor.red)
@@ -910,7 +910,7 @@ class LmDeviceList:
             self._device_list.setItem(list_line, DevCol.DownRate, down_rate)
 
             if up_rate_bytes:
-                up_rate = NumericSortItem(LmTools.fmt_bytes(up_rate_bytes) + "/s")
+                up_rate = NumericSortItem(LmTools.fmt_rate(up_rate_bytes, LmConf.RateInBits))
                 up_rate.setData(QtCore.Qt.ItemDataRole.UserRole, up_rate_bytes)
                 if up_delta_errors:
                     up_rate.setForeground(QtCore.Qt.GlobalColor.red)
@@ -1202,7 +1202,7 @@ class LmDeviceList:
             self._device_list.setSortingEnabled(False)
 
             if down_rate_bytes:
-                down_rate = NumericSortItem(LmTools.fmt_bytes(down_rate_bytes) + "/s")
+                down_rate = NumericSortItem(LmTools.fmt_rate(down_rate_bytes, LmConf.RateInBits))
                 down_rate.setData(QtCore.Qt.ItemDataRole.UserRole, down_rate_bytes)
                 if down_delta_errors:
                     down_rate.setForeground(QtCore.Qt.GlobalColor.red)
@@ -1214,7 +1214,7 @@ class LmDeviceList:
             self._device_list.setItem(list_line, DevCol.DownRate, down_rate)
 
             if up_rate_bytes:
-                up_rate = NumericSortItem(LmTools.fmt_bytes(up_rate_bytes) + "/s")
+                up_rate = NumericSortItem(LmTools.fmt_rate(up_rate_bytes, LmConf.RateInBits))
                 up_rate.setData(QtCore.Qt.ItemDataRole.UserRole, up_rate_bytes)
                 if up_delta_errors:
                     up_rate.setForeground(QtCore.Qt.GlobalColor.red)

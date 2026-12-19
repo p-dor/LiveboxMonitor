@@ -67,6 +67,7 @@ DCFG_TIMEOUT_MARGIN = 0
 DCFG_PREVENT_SLEEP = True
 DCFG_SAVE_PASSWORDS = True
 DCFG_SPEEDTESTS = None
+DCFG_RATE_IN_BITS = False   # Transmission rates displayed in bytes (False) or bits (True) per second
 
 # Static config
 GIT_REPO = "p-dor/LiveboxMonitor"
@@ -454,6 +455,7 @@ class LmConf:
     PreventSleep = DCFG_PREVENT_SLEEP
     SavePasswords = DCFG_SAVE_PASSWORDS
     SpeedTests = DCFG_SPEEDTESTS
+    RateInBits = DCFG_RATE_IN_BITS
 
 
     ### Load configuration, returns False the program aborts starting
@@ -604,6 +606,9 @@ class LmConf:
             if isinstance(p, dict):
                 # Fix the keys back to integers
                 LmConf.SpeedTests = {int(k): v for k, v in p.items()}
+            p = config.get("Rate In Bits")
+            if p is not None:
+                LmConf.RateInBits = bool(p)
 
         if config_file is not None:
             config_file.close()
@@ -960,6 +965,7 @@ class LmConf:
         config["Prevent Sleep"] = LmConf.PreventSleep
         config["Save Passwords"] = LmConf.SavePasswords
         config["Speed Tests"] = LmConf.SpeedTests
+        config["Rate In Bits"] = LmConf.RateInBits
 
         try:
             with open(config_file_path, "w") as config_file:

@@ -262,6 +262,20 @@ def fmt_bytes(bytes_nb, suffix="B"):
     return f"{bytes_nb:.1f} Y{suffix}"
 
 
+### Format a transmission rate given in bytes per second, displayed in bytes or bits per second
+#   Bytes use binary multiples (1024) like fmt_bytes(), bits use decimal multiples (1000) like network speeds
+def fmt_rate(bytes_per_sec, in_bits=False):
+    if not in_bits:
+        return fmt_bytes(bytes_per_sec) + "/s"
+
+    bits_per_sec = bytes_per_sec * 8
+    for unit in ["", "K", "M", "G", "T", "P", "E", "Z"]:
+        if abs(bits_per_sec) < 1000.0:
+            return f"{bits_per_sec:3.1f} {unit}bps"
+        bits_per_sec /= 1000.0
+    return f"{bits_per_sec:.1f} Ybps"
+
+
 ### Format boolean value
 def fmt_bool(bool_val):
     if bool_val is None:

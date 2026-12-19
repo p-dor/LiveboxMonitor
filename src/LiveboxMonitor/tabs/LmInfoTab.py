@@ -320,7 +320,7 @@ class LmInfo:
 
             if source == "nds":
                 if down_rate_bytes:
-                    down_rate = QtWidgets.QTableWidgetItem(LmTools.fmt_bytes(down_rate_bytes) + "/s")
+                    down_rate = QtWidgets.QTableWidgetItem(LmTools.fmt_rate(down_rate_bytes, LmConf.RateInBits))
                     if down_delta_errors:
                         down_rate.setForeground(QtCore.Qt.GlobalColor.red)
                     down_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
@@ -329,7 +329,7 @@ class LmInfo:
                 self._stats_list.setItem(list_line, StatsCol.DownRate, down_rate)
 
                 if up_rate_bytes:
-                    up_rate = QtWidgets.QTableWidgetItem(LmTools.fmt_bytes(up_rate_bytes) + "/s")
+                    up_rate = QtWidgets.QTableWidgetItem(LmTools.fmt_rate(up_rate_bytes, LmConf.RateInBits))
                     if up_delta_errors:
                         up_rate.setForeground(QtCore.Qt.GlobalColor.red)
                     up_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
