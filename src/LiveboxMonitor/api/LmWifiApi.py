@@ -199,7 +199,7 @@ class WifiApi(LmApi):
              "schedule": schedule.get("schedule"),
              "enable": enable,
              "override": ""}
-        d = self.call("Scheduler", "addSchedule", {"type": "WLAN", "info": p})
+        self.call("Scheduler", "addSchedule", {"type": "WLAN", "info": p})
 
 
     ### Build a schedule profile for write interface from current setup
@@ -382,14 +382,14 @@ class WifiApi(LmApi):
              "schedule": schedule.get("Schedule", []),
              "enable": schedule.get("Enable", False),
              "override": ""}
-        d = self.call("Scheduler", "addSchedule", {"type": "WLAN", "info": p})
+        self.call("Scheduler", "addSchedule", {"type": "WLAN", "info": p})
 
 
     ### Get complete schedules data
     def get_complete_schedules(self):
         d = self.call_raw("Scheduler", "getCompleteSchedules", {"type": "WLAN"})
         if not d.get("status", False):
-            raise LmApiException(f"Scheduler:getCompleteSchedules service failed.")
+            raise LmApiException("Scheduler:getCompleteSchedules service failed.")
         d = d.get("data")
         if d:
             d = d.get("scheduleInfo", [])

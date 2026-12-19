@@ -1,7 +1,5 @@
 ### Livebox Monitor PyQt tools module ###
 
-import re
-
 from enum import IntEnum
 
 from PyQt6 import QtCore, QtGui, QtWidgets

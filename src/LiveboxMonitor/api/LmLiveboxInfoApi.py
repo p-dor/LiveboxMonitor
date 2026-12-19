@@ -215,19 +215,22 @@ class LiveboxInfoApi(LmApi):
     ### It is possible to query DeviceInfo service without being logged, e.g. to get MAC address
     @staticmethod
     def get_livebox_mac_nosign(livebox_url):
-        if livebox_url is not None:
-            try:
-                r = requests.Session().post(livebox_url  + "ws",
-                           data='{"service":"sysbus.DeviceInfo", "method":"get", "parameters":{}}',
-                           headers={"Accept":"*/*", "Content-Type":"application/x-sah-ws-4-call+json"},
-                           timeout=LIVEBOX_SCAN_TIMEOUT + LmSession.TimeoutMargin)
-            except Exception:
-                r = None
-            if r is not None:
-                s = r.json().get("status")
-                if s is not None:
-                    s = s.get("BaseMAC")
-                    if s is not None:
-                        return s.upper()
+        if not livebox_url:
+            return None
 
+        url = LmSession.resolve_url(livebox_url)
+        try:
+            r = requests.Session().post(url + "ws",
+                       data='{"service":"sysbus.DeviceInfo", "method":"get", "parameters":{}}',
+                       headers={"Accept":"*/*", "Content-Type":"application/x-sah-ws-4-call+json"},
+                       timeout=LIVEBOX_SCAN_TIMEOUT + LmSession.TimeoutMargin)
+            status = r.json().get("status")
+        except Exception as e:
+            LmTools.log_debug(1, f"No Livebox detected at {url}: {e}")
+            return None
+
+        if isinstance(status, dict):
+            mac = status.get("BaseMAC")
+            if isinstance(mac, str):
+                return mac.upper()
         return None

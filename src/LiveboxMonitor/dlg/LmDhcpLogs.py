@@ -1,7 +1,6 @@
 ### Livebox Monitor DHCP Server Logs dialog ###
 
 from datetime import datetime
-from dateutil.relativedelta import relativedelta
 from enum import IntEnum
 
 from PyQt6 import QtCore, QtWidgets

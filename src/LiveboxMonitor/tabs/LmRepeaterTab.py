@@ -2,7 +2,6 @@
 
 import datetime
 import re
-import json
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 

@@ -191,7 +191,7 @@ class FirewallApi(LmApi):
     ### Set a firewall custom rule
     # rule must follow Livebox model
     def set_firewall_rule(self, rule):
-        d = self.call("Firewall", "setCustomRule", rule)
+        self.call("Firewall", "setCustomRule", rule)
 
 
     ### Delete a firewall custom rule

@@ -8,7 +8,6 @@
 # https://github.com/Spine34/jeedom-plugin-tvByOrange
 # https://github.com/f-lawe/plugin.video.orange.fr
 
-import json
 import requests
 import xmltodict
 from random import randint
@@ -165,7 +164,7 @@ class TvDecoderApi:
                 if tv_channels:
                     TvDecoderApi.tv_channels = tv_channels
                 else:
-                    raise LmApiException(f"no channels found")
+                    raise LmApiException("no channels found")
             except Exception as e:
                 raise LmApiException(f"Channels query error: {e}")
 
@@ -194,7 +193,7 @@ class TvDecoderApi:
                 if msg == "ok":
                     return
                 raise LmApiException(f"{msg} [{result.get('responseCode')}]")
-            raise LmApiException(f"no result")
+            raise LmApiException("no result")
         except requests.exceptions.Timeout:
             raise LmApiException(f"Timeout connecting to TVDecoder {self._ip}")
         except Exception as e:
@@ -214,7 +213,7 @@ class TvDecoderApi:
                 if msg == "ok":
                     return
                 raise LmApiException(f"{msg} [{result.get('responseCode')}]")
-            raise LmApiException(f"no result")
+            raise LmApiException("no result")
         except requests.exceptions.Timeout:
             raise LmApiException(f"Timeout connecting to TVDecoder {self._ip}")
         except Exception as e:

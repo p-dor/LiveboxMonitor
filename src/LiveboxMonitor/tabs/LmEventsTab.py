@@ -116,7 +116,7 @@ class LmEvents:
 
 
     ### Resume the Livebox event collector thread
-    def resumeEventLoop(self):
+    def resume_event_loop(self):
         if self._livebox_event_loop is None:
             self.start_event_loop()
         else:
@@ -573,11 +573,12 @@ class LmEvents:
     ### Flush events in the frequency window, triggering user notifications when matching configured rules
     def notify_flush_events(self):
         n = datetime.datetime.now()
-        for e in self._notify_raw_event_log:
+        for i, e in enumerate(self._notify_raw_event_log):
 
             # Always keep the most recent events that are within the frequency window
             ets = e["Timestamp"]
             if (n - ets).total_seconds() <= LmConf.NotificationFlushFrequency:
+                del self._notify_raw_event_log[:i]
                 break
 
             # User notifications matching configured rules
@@ -587,8 +588,8 @@ class LmEvents:
                     self.notify_user_file(e)
                 if LmNotif.RULE_EMAIL in r:
                     self.notify_user_email(e)
-
-            self._notify_raw_event_log.remove(e)
+        else:
+            self._notify_raw_event_log.clear()
 
 
     ### Generate a user notification for an event in a CSV file

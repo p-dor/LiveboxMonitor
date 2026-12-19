@@ -9,7 +9,7 @@ import locale
 import argparse
 
 from PyQt6 import QtCore, QtGui, QtWidgets
-from wakepy import keep, ActivationResult
+from wakepy import keep
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmTask import LmTask
@@ -555,17 +555,18 @@ def main(native_run=False):
 
     app = QtWidgets.QApplication(sys.argv)
     sys.excepthook = except_hook
+
+    # Command line parameters - before loading config as profile detection must apply redirections
+    arg_parser = argparse.ArgumentParser()
+    arg_parser.add_argument("--redir", "-r", help="add a url redirection, REDIR format must be url1=url2", action="append")
+    args = arg_parser.parse_args()
+    if args.redir:
+        LmSession.load_url_redirections(args.redir)
+
     if LmConf.load():
         LmIcon.load()
         LmConf.load_custom_device_icons()
         release_check()
-
-        # Command line parameters
-        arg_parser = argparse.ArgumentParser()
-        arg_parser.add_argument("--redir", "-r", help="add a url redirection, REDIR format must be url1=url2", action="append")
-        args = arg_parser.parse_args()
-        if args.redir:
-            LmSession.load_url_redirections(args.redir)
 
         while True:
             set_application_style()

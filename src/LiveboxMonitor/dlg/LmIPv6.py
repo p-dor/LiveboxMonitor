@@ -1,7 +1,5 @@
 ### Livebox Monitor IPv6 dialog ###
 
-import time
-
 from enum import IntEnum
 
 from PyQt6 import QtCore, QtWidgets

@@ -830,7 +830,7 @@ class LmDeviceList:
         # Set indicator on new device
         list_line = self.find_device_line(self._device_list, device_key)
         if list_line < 0:   # If not found by key, try by MAC
-            list_line = self.find_device_mac_line(self._device_list, self._last_event_device_key)
+            list_line = self.find_device_mac_line(self._device_list, device_key)
         if list_line >= 0:
             event_indicator = NumericSortItem()
             event_indicator.setIcon(QtGui.QIcon(LmIcon.NotifPixmap))
@@ -852,6 +852,8 @@ class LmDeviceList:
         down_delta_errors = event.get("DeltaRxErrors", 0)
         up_delta_errors = event.get("DeltaTxErrors", 0)
         timestamp = LmTools.livebox_timestamp(event.get("Timestamp", ""))
+        if timestamp is None:
+            return
 
         # Try to find a previously received statistic record
         prev_stats = self._stats_map.get(device_key)
@@ -1009,11 +1011,11 @@ class LmDeviceList:
     ### Process a new device_name_changed event
     def process_device_name_changed_event(self, device_key, event):
         self._device_ip_name_map_dirty = True
+        name = event.get("NewName")
 
         # Check if device is in the UI list
         list_line = self.find_device_line(self._device_list, device_key)
         if list_line >= 0:
-            name = event.get("NewName")
             if name is not None:
                 self._device_list.setItem(list_line, DevCol.LBName, QtWidgets.QTableWidgetItem(name))
                 self.update_interface_map(device_key, name)
@@ -1151,9 +1153,7 @@ class LmDeviceList:
         self.remove_potential_tvdecoder(device_key)
 
         # Cleanup device map
-        for d in self._device_map:
-            if d["Key"] == device_key:
-                self._device_map.remove(d)
+        self._device_map[:] = [d for d in self._device_map if d["Key"] != device_key]
 
         # Cleanup event buffer
         try:

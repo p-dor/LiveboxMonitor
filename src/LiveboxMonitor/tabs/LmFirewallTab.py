@@ -4,11 +4,9 @@ import json
 
 from enum import IntEnum
 
-from PyQt6 import QtCore, QtGui, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 from LiveboxMonitor.app import LmConfig, LmFwlTools
-from LiveboxMonitor.app.LmConfig import LmConf
-from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget, NumericSortItem, CenteredIconsDelegate
 from LiveboxMonitor.dlg.LmFirewallLevels import FirewallLevelsDialog
 from LiveboxMonitor.dlg.LmPingResponse import PingResponseDialog

@@ -27,14 +27,10 @@ class LmSession:
 
     ### Constructor
     def __init__(self, url, session_name="LiveboxMonitor"):
-        url = url.rstrip(" /") + "/"
-    
-        # URL redirection handling
-        if url in LmSession.UrlRedirections:
-            self._url = LmSession.UrlRedirections[url]
+        # URL normalization & redirection handling
+        self._url = LmSession.resolve_url(url)
+        if self._url != url.rstrip(" /") + "/":
             print(f"Redirecting '{url}' to '{self._url}'.")
-        else:
-            self._url = url
 
         self._verify = self._url.startswith("http://")
         self._user = ""
@@ -44,6 +40,13 @@ class LmSession:
         self._channel_id = 0
         self._sah_service_headers = None
         self._sah_event_headers = None
+
+
+    ### Normalize a Livebox url (single trailing slash) and apply url redirection if any
+    @staticmethod
+    def resolve_url(url):
+        url = url.rstrip(" /") + "/"
+        return LmSession.UrlRedirections.get(url, url)
 
 
     ### Read a url redirection list and store it in LmSession.UrlRedirections
@@ -89,26 +92,34 @@ class LmSession:
         self._password = password
 
         for _ in range(2):
-            if not new_session and os.path.exists(state_file_path):
+            state = None if new_session else LmSession.load_state(state_file_path)
+            if state is not None:
                 LmTools.log_debug(1, "Loading saved cookies")
-
-                with open(state_file_path, "rb") as f:
-                    cookies = requests.utils.cookiejar_from_dict(pickle.load(f))
-                    self._session = requests.Session()
-                    self._channel_id = 0
-                    self._session.cookies = cookies
-                    context_id = pickle.load(f)
+                cookie_data, context_id = state
+                self._session = requests.Session()
+                self._channel_id = 0
+                self._session.cookies = requests.utils.cookiejar_from_dict(cookie_data)
             else:
                 LmTools.log_debug(1, f"New session ({self._name})")
                 self._session = requests.Session()
                 self._channel_id = 0
 
                 LmTools.log_debug(1, "Authentication")
-                auth = f'{{"service":"sah.Device.Information","method":"createContext","parameters":{{"applicationName":"{APP_NAME}","username":"{user}","password":"{password}"}}}}'
+                auth_dict = {
+                    "service": "sah.Device.Information",
+                    "method": "createContext",
+                    "parameters": { 
+                            "applicationName": APP_NAME,
+                            "username": user,
+                            "password": password
+                    }
+                }
+
                 self._sah_service_headers = {"Accept":"*/*",
                                              "Authorization":"X-Sah-Login",
                                              "Content-Type":"application/x-sah-ws-4-call+json"}
 
+                auth = json.dumps(auth_dict)
                 LmTools.log_debug(2, "Auth with", auth)
                 try:
                     r = self._session.post(f"{self._url}ws",
@@ -122,19 +133,28 @@ class LmSession:
                     return -1
                 LmTools.log_debug(2, "Auth return", r.text)
 
-                resp_json = r.json()
+                try:
+                    resp_json = r.json()
+                except ValueError:
+                    LmTools.error("Auth error - invalid reply", str(r.text))
+                    self._session = None
+                    return -1
                 try:
                     context_id = resp_json["data"]["contextID"]
-                except KeyError:
+                except (KeyError, TypeError):
                     LmTools.error("Auth error", str(r.text))
                     break
 
                 # Saving cookie & contextID
                 LmTools.log_debug(1, "Setting cookies")
-                with open(state_file_path, "wb") as f:
-                    cookie_data = requests.utils.dict_from_cookiejar(self._session.cookies)
-                    pickle.dump(cookie_data, f, pickle.HIGHEST_PROTOCOL)
-                    pickle.dump(context_id, f, pickle.HIGHEST_PROTOCOL)
+                try:
+                    with open(state_file_path, "wb") as f:
+                        cookie_data = requests.utils.dict_from_cookiejar(self._session.cookies)
+                        pickle.dump(cookie_data, f, pickle.HIGHEST_PROTOCOL)
+                        pickle.dump(context_id, f, pickle.HIGHEST_PROTOCOL)
+                except OSError as e:
+                    LmTools.error(f"Cannot save session state file: {e}")
+                    LmSession.remove_state(state_file_path)
 
             self._sah_service_headers = {"Accept":"*/*",
                                          "Authorization":f"X-Sah {context_id}",
@@ -156,24 +176,59 @@ class LmSession:
             except Exception as e:
                 LmTools.error(str(e))
                 LmTools.error("Authentification check query failed.")
-                os.remove(state_file_path)
+                LmSession.remove_state(state_file_path)
                 self.close()
                 return -1
 
-            if r.json().get("status") is True:
+            try:
+                resp_json = r.json()
+            except ValueError:
+                LmTools.error("Authentification check query failed - invalid reply", str(r.text))
+                LmSession.remove_state(state_file_path)
+                self.close()
+                return -1
+
+            if isinstance(resp_json, dict) and resp_json.get("status") is True:
                 return 1
             else:
-                os.remove(state_file_path)
+                LmSession.remove_state(state_file_path)
 
         LmTools.error("Authentification failed.")
         return 0
+
+
+    ### Load saved session state - return (cookie_data, context_id) or None if missing/invalid
+    @staticmethod
+    def load_state(state_file_path):
+        if not os.path.exists(state_file_path):
+            return None
+        try:
+            with open(state_file_path, "rb") as f:
+                cookie_data = pickle.load(f)
+                context_id = pickle.load(f)
+            if not isinstance(cookie_data, dict) or not isinstance(context_id, str):
+                raise ValueError("unexpected content")
+        except Exception as e:
+            LmTools.error(f"Invalid session state file, ignoring it: {e}")
+            LmSession.remove_state(state_file_path)
+            return None
+        return cookie_data, context_id
+
+
+    ### Remove saved session state file, ignoring errors
+    @staticmethod
+    def remove_state(state_file_path):
+        try:
+            os.remove(state_file_path)
+        except OSError:
+            pass
 
 
     ### Close session
     def close(self):
         if self._session is not None:
             # Fails with access denied error (but same behavior from the web interface...)
-            self.request("sah.Device.Information:releaseContext", {"applicationName": APP_NAME})
+            self.request("sah.Device.Information", "releaseContext", {"applicationName": APP_NAME})
             self._session = None
             self._channel_id = 0
             self._sah_service_headers = None
@@ -296,7 +351,7 @@ class LmSession:
             t = self._session.post(f"{self._url}ws",
                                    data=json.dumps(data),
                                    headers=self._sah_event_headers,
-                                   timeout=timeout,
+                                   timeout=timeout + LmSession.TimeoutMargin,
                                    verify=self._verify)
             LmTools.log_debug(3, f"Request duration: {datetime.datetime.now() - timestamp}")
             t = t.content

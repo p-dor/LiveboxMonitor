@@ -8,8 +8,6 @@ import json
 import base64
 import hashlib
 
-from enum import IntEnum
-
 from PyQt6 import QtCore, QtGui, QtWidgets
 from cryptography.fernet import Fernet
 
@@ -695,12 +693,14 @@ class LmConf:
         if LmConf.CurrProfile is None:
             # First collect reachable profiles and those matching Livebox's MAC address
             LmQtTools.mouse_cursor_busy()
-            for p in LmConf.Profiles:
-                livebox_mac = LiveboxInfoApi.get_livebox_mac_nosign(p.get("Livebox URL"))
-                if (livebox_mac is not None) and (livebox_mac == p.get("Livebox MacAddr")):
-                    LmConf.CurrProfile = p
-                    break
-            LmQtTools.mouse_cursor_normal()
+            try:
+                for p in LmConf.Profiles:
+                    livebox_mac = LiveboxInfoApi.get_livebox_mac_nosign(p.get("Livebox URL"))
+                    if (livebox_mac is not None) and (livebox_mac == p.get("Livebox MacAddr")):
+                        LmConf.CurrProfile = p
+                        break
+            finally:
+                LmQtTools.mouse_cursor_normal()
 
         # If no match/default found or if Ctrl key pressed, ask for it
         modifiers = QtGui.QGuiApplication.queryKeyboardModifiers()
@@ -739,7 +739,7 @@ class LmConf:
 
 
     ### Create a new profile, return False is user cancelled
-    #staticmethod
+    @staticmethod
     def create_profile():
         # Loop until finding a unique name or user cancels
         while True:

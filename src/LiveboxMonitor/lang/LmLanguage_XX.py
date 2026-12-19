@@ -252,7 +252,6 @@ LABELS = {
         "ONT Information": "",
         "ONT": "",
         "SFP Status": "",
-        "Connection Status": "",
         "Operating State": "",
         "Orange": "",
         "Firmware 1 Version": "",

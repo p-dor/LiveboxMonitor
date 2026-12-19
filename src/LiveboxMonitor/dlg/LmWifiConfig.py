@@ -460,7 +460,7 @@ class WifiConfigDialog(QtWidgets.QDialog):
             if current_channel != "None":
                 self._chan_combo.addItem(current_channel)
                 selection = n
-                LmTools.log_debug(1, f"Warning - channel {secu} not in list")
+                LmTools.log_debug(1, f"Warning - channel {current_channel} not in list")
             elif n == 0:
                 LmTools.error("Internal error, unconsistent configuration - no channel")
                 self.reject()

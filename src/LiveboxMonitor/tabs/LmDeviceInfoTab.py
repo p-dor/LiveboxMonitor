@@ -1,7 +1,6 @@
 ### Livebox Monitor device info tab module ###
 
 import requests
-import json
 
 from PyQt6 import QtWidgets
 

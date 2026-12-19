@@ -1,6 +1,5 @@
 ### Livebox Monitor actions tab module ###
 
-import json
 import webbrowser
 
 from PyQt6 import QtCore, QtGui, QtWidgets

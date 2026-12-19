@@ -223,7 +223,6 @@ LABELS = {
         "Equipment ID": "ID Équipement",
         "Vendor ID": "ID Vendeur",
         "Vendor Product Code": "Code Produit Vendeur",
-        "Connection Status": "Status de la connexion",
         "SFP Status": "Status du SFP",
         "Operating State": "État Opérationnel",
         "Firmware 1 Version": "Version Firmware 1",

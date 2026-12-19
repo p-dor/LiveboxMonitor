@@ -41,7 +41,6 @@ class SchedulerDialog(QtWidgets.QDialog):
         self._mode = mode
         self._schedule = self.make_default_schedule() if schedule is None else self.convert_livebox_schedule(schedule)
         self.normalize_schedule()
-        schedule_type = self._schedule.get("Type")
 
         # Top controls: global enable checkbox
         self._global_enable_checkbox = QtWidgets.QCheckBox(lx("Enable Schedule"), objectName="globalEnable")

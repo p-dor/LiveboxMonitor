@@ -4,11 +4,10 @@ from enum import IntEnum
 from ipaddress import IPv4Network
 from ipaddress import IPv4Address
 
-from PyQt6 import QtCore, QtGui, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget, NumericSortItem
-from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.tabs.LmInfoTab import InfoCol
 from LiveboxMonitor.dlg.LmDhcpBinding import AddDhcpBindingDialog
 from LiveboxMonitor.dlg.LmDhcpLogs import DhcpLogsDialog
