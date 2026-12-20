@@ -8,7 +8,7 @@ L'application [LiveboxMonitor](https://github.com/p-dor/LiveboxMonitor) est une 
 - Obtenir beaucoup de détails sur la Livebox elle-même et contrôler la qualité de sa ligne fibre,
 - Avoir beaucoup de détails sur les appareils qui se connectent (actifs ou non),
 - Lire le journal des événements d'un appareil donné,
-- Contrôler de manière fine les réglages du serveur DHCP, des règles NAT/PAT, du DynDNS, de la DMZ, et de la table de routage,
+- Contrôler de manière fine les réglages du serveur DHCP, des règles NAT/PAT, du pare-feu, du DynDNS, de la DMZ, et de la table de routage,
 - Configurer le réseau Wifi et contrôler son état global,
 - Contrôler les appels téléphoniques ainsi que la liste des contacts,
 - Contrôler un ou plusieurs répéteurs Wifi Orange connectés,
@@ -40,17 +40,18 @@ L'application est dynamique car elle réagit aux événements envoyés par la Li
 15. [Événements - Liste des événements reçus pour chaque appareil connu](#events)
 16. [DHCP - Contrôle fin du serveur DHCP](#dhcp)
 17. [NAT/PAT - Règles de redirection de port et de protocole](#natpat)
-18. [Téléphone - Liste des appels téléphoniques / liste des contacts](#phone)
-19. [Actions - Boutons d'actions et de contrôle](#actions)
-20. [Onglets répéteurs Wifi](#repeaters)
-21. [Onglets décodeurs TV](#tvdecoders)
-22. [Gestion et personnalisation des icônes d'appareil](#icons)
-23. [Utiliser les APIs Livebox dans votre propre programme Python](#codingguide)
+18. [Pare-feu - Niveaux, réponses aux pings et règles de filtrage](#firewall)
+19. [Téléphone - Liste des appels téléphoniques / liste des contacts](#phone)
+20. [Actions - Boutons d'actions et de contrôle](#actions)
+21. [Onglets répéteurs Wifi](#repeaters)
+22. [Onglets décodeurs TV](#tvdecoders)
+23. [Gestion et personnalisation des icônes d'appareil](#icons)
+24. [Utiliser les APIs Livebox dans votre propre programme Python](#codingguide)
 
 
 ## Installation <a id="install"></a>
 
-L'application est écrite en [Python 3.11](https://www.python.org/downloads/) et est basée sur [PyQt6](https://pypi.org/project/PyQt6/) pour l'interface graphique et sur [PyQtGraph](https://www.pyqtgraph.org/) pour les graphes statistiques.
+L'application est écrite en [Python 3.14](https://www.python.org/downloads/) et est basée sur [PyQt6](https://pypi.org/project/PyQt6/) pour l'interface graphique et sur [PyQtGraph](https://www.pyqtgraph.org/) pour les graphes statistiques.
 
 Les autres dépendances sont `requests`, `cryptography`, `wakepy`, `xmltodict` et `python-dateutil`.
 
@@ -123,7 +124,7 @@ Lancement :
 
 ## Configuration minimale <a id="minimalconfig"></a>
 
-Étant donné les dépendances documentées de [Python 3.11](https://www.python.org/downloads/release/python-3110/), [PyInstaller](https://pyinstaller.org/en/stable/requirements.html) et de [PyQt6](https://www.qt.io/product/qt6/technical-specifications) la configuration minimale requise pour faire tourner cette application est :
+Étant donné les dépendances documentées de [Python 3.14](https://www.python.org/downloads/release/python-3110/), [PyInstaller](https://pyinstaller.org/en/stable/requirements.html) et de [PyQt6](https://www.qt.io/product/qt6/technical-specifications) la configuration minimale requise pour faire tourner cette application est :
 - Windows : **Windows 10** ou plus récent.
 - MacOS : **MacOS 13 (Ventura)** ou plus récent.
 
@@ -461,6 +462,7 @@ La liste sur la droite affiche de nombreux détails sur le serveur DHCP:
 ### Boutons
 Les boutons suivants sont proposés pour gérer la liste des baux :
 - **`Rafraîchir`** : rafraîchit la liste des informations DHCP.
+- **`Logs DHCP...`** : permet d'afficher les entrées du journal du serveur DHCP.
 - **`Réglages DHCP...`** : permet de configurer le serveur DHCP.
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_DHCP_Setup.png)
@@ -472,12 +474,12 @@ Les boutons suivants sont proposés pour gérer la liste des baux :
 
 ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_NatPat.png)
 
-Cet onglet permet de gérer de façon fine les règles de redirection de port et de protocole IPv4, IPv6 et UPnP de la Livebox. De par cette gestion fine il peut arriver que certaines règles, bien que correctement stockées et interprétées par la Livebox, ne s'affichent pas dans l'interface Web de la Livebox. Ceci est normal et ne représente pas vraiment de problème.
+Cet onglet permet de gérer de façon fine les règles de redirection de port et de protocole IPv4, IPv6, UPnPv4 et UPnPv6 de la Livebox. De par cette gestion fine il peut arriver que certaines règles, bien que correctement stockées et interprétées par la Livebox, ne s'affichent pas dans l'interface Web de la Livebox. Ceci est normal et ne représente pas de problème.
 
 ### Redirections de port
 La liste des règles de redirection de port, en haut, affiche les colonnes suivantes :
 - **A** : icône indiquant si la règle est active ou non.
-- **Type** : type de la règle, entre IPv4, IPv6 et UPnP. Les règles UPnP sont gérées automatiquement par la Livebox et vous ne devriez normalement pas avoir à les modifier.
+- **Type** : type de la règle, entre IPv4, IPv6, et UPnPv4 et UPnPv6. Les règles UPnP sont gérées automatiquement par la Livebox et vous ne devriez normalement pas avoir à les modifier.
 - **Nom** : nom de la règle.
 - **Description** : description de la règle.
 - **Protocoles** : liste des protocoles concernés par la règle. 
@@ -527,6 +529,56 @@ Les boutons suivants sont proposés pour gérer la liste des règles :
 - **`Tout Supprimer...`** : permet de supprimer toutes les règles de redirection de protocole. Il est possible de supprimer uniquement une sélection de types de règle. Si une ou plusieurs règles posent problème à la Livebox (par exemple lorsque leur nom contient des caractères spéciaux) ce bouton peut permettre de revenir à une situation saine.
 - **`Export...`** : permet d'exporter dans un fichier les règles de redirection de protocole d'un ou plusieurs types choisis.
 - **`Import...`** : permet de réimporter des règles de redirection de protocole précédemment exportées dans un fichier. Si des règles de même nom existent déjà elles seront écrasées par celles importées.
+
+
+## Pare-feu - Niveaux, réponses aux pings et règles de filtrage <a id="firewall"></a>
+
+![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Firewall.png)
+
+Cet onglet permet de régler les niveaux des pare-feux IPv4 et IPv6 de la Livebox, ses réponses aux requêtes de ping, et de gérer de façon fine les règles de filtrage personnalisées IPv4 et IPv6.
+
+### Niveaux de pare-feu
+La zone en haut à gauche affiche les niveaux actuels des pare-feux :
+- **Niveau IPv4** : niveau de pare-feu IPv4, entre `Élevé`, `Moyen`, `Faible` et `Personnalisé`. Les règles de filtrage IPv4 ci-dessous s'appliquent uniquement si le niveau est réglé sur "Personnalisé".
+- **Niveau IPv6** : niveau de pare-feu IPv6, entre `Élevé`, `Moyen`, `Faible` et `Personnalisé`. Les règles de filtrage IPv6 ci-dessous s'appliquent uniquement si le niveau est réglé sur "Personnalisé".
+
+Les boutons suivants sont proposés :
+- **`Changer...`** : permet de régler les niveaux des pare-feux IPv4 et IPv6.
+
+    ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_FirewallLevels.png)
+- **`Réponses aux pings...`** : permet de régler les réponses aux requêtes de ping IPv4 et IPv6.
+
+    ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_PingResponses.png)
+
+### Règles de pare-feu
+**Attention** : les règles ne s'appliquent que si le niveau du pare-feu correspondant est réglé sur "Personnalisé".
+
+La liste des règles de pare-feu affiche les colonnes suivantes :
+- **A** : icône indiquant si la règle est active ou non.
+- **Type** : type de la règle, entre IPv4 et IPv6.
+- **Direction** : indique si la règle filtre le trafic entrant ou sortant. Une règle IPv4 ne peut concerner que le trafic sortant.
+- **Nom** : nom de la règle.
+- **Description** : description de la règle.
+- **Protocoles** : liste des protocoles filtrés par la règle.
+- **IP Source** : adresse IP source (ou préfix) pour laquelle le trafic doit être filtré.
+- **Port Source** : ports sources pour lesquels le trafic doit être filtré.
+- **IP Dest** : adresse IP de destination (ou préfix) pour laquelle le trafic doit être filtré.
+- **Port Dest** : ports de destination pour lesquels le trafic doit être filtré.
+- **Appareil** : appareil pour lequel le trafic est filtré, déterminé à partir de l'adresse IP source pour une règle sortante ou de l'adresse IP de destination pour une règle entrante.
+- **Action** : indique si le trafic doit être accepté (`Accepter`), rejeté avec une erreur (`Refuser`) ou ignoré sans erreur (`Ignorer`).
+
+Un **double clic** sur une règle permet de facilement l'éditer.
+
+### Boutons
+Les boutons suivants sont proposés pour gérer la liste des règles :
+- **`Rafraîchir`** : rafraîchit la liste des règles de pare-feu.
+- **`Activer/Désactiver`** : active/désactive la règle sélectionnée.
+- **`Ajouter...`** : permet d'ajouter une règle de pare-feu.
+- **`Modifier...`** : permet de modifier la règle de pare-feu sélectionnée. Le nom de la règle doit être unique : si une règle du même nom, du même type et de la même direction existe déjà elle sera écrasée. Pour les ports, utiliser le caractère `-` entre deux ports pour spécifier une plage et le caractère `,` entre ports ou plages pour spécifier une liste. Pour les adresses IP, il est aussi possible d'indiquer un préfix.
+- **`Supprimer`** : supprime la règle de pare-feu sélectionnée.
+- **`Tout Supprimer...`** : permet de supprimer toutes les règles de pare-feu. Il est possible de supprimer uniquement une sélection de types de règle.
+- **`Export...`** : permet d'exporter dans un fichier les règles de pare-feu d'un ou plusieurs types choisis.
+- **`Import...`** : permet de réimporter des règles de pare-feu précédemment exportées dans un fichier. Si des règles de même nom existent déjà elles seront écrasées par celles importées.
 
 
 ## Téléphone - Liste des appels téléphoniques / liste des contacts <a id="phone"></a>
@@ -635,12 +687,6 @@ Les actions concernant les **Redémarrages** :
     - **Raison Arrêt** : la raison de cet arrêt. Typiquement vide pour une coupure de courant, "Upgrade" pour une mise à jour logiciel et "GUI_Reboot" pour un redémarrage demandé depuis l'interface Web ou LiveboxMonitor.
 
 Les actions concernant le **Réseau** :
-- **`Niveaux de pare-feu...`** : permet de régler les niveaux des pare-feux IPv4 et IPv6.
-
-    ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_FirewallLevels.png)
-- **`Réponses aux pings...`** : permet de régler les réponses aux requêtes de ping IPv4 et IPv6.
-
-    ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_PingResponses.png)
 - **`Test de débits...`** : permet d'effectuer des tests de débit rapides proposés par Orange. Cela peut être utile pour des tests rapides cependant des sites comme nperf.com ou speedtest.net proposent des résultats bien plus fiables.
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_SpeedTests.png)
@@ -740,7 +786,7 @@ Les actions techniques de **Débogage** :
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_CallAPIs.png)
  
-- **`Générer documentation APIs...`** : permet de générer dans des fichiers texte l'ensemble de la documentation accessible sur les APIs de la Livebox, par module. Le programme génère un fichier par module connu, un fichier "_ALL_MODULES_" contenant l'ensemble des modules en un seul fichier, et un fichier "_PROCESSES_" qui permet d'avoir la liste des tâches tournant sur la Livebox. Certains fichiers ne contiennent qu'une erreur "Permission denied" : c'est normal, ces modules sont protégés et donc non accessibles (mais qui sait dans une prochaine version du firmware ?). Les paramètres de fonction indiqués entre parenthèses sont optionnels. Par défaut le programme génère l'ensemble des instances trouvées par type de ressources (ou "object") ainsi que toutes les valeurs trouvées par paramètres, mais ces valeurs sont filtrées si on maintient la touche `Ctrl` en cliquant sur le bouton. Cela permet de partager librement ces fichiers sans divulguer d'informations spécifiques à sa configuration, cependant avoir la liste des instances reste crucial pour une documentation vraiment complète. Malheureusement Orange a décidé de bloquer cette possibilité sur les dernières Livebox W7 et S.  
+- **`Générer documentation APIs...`** : permet de générer dans des fichiers texte l'ensemble de la documentation accessible sur les APIs de la Livebox, par module. Le programme génère un fichier par module connu, un fichier "_ALL_MODULES_" contenant l'ensemble des modules en un seul fichier, et un fichier "_PROCESSES_" qui permet d'avoir la liste des tâches tournant sur la Livebox. Certains fichiers ne contiennent qu'une erreur "Permission denied" : c'est normal, ces modules sont protégés et donc non accessibles (mais qui sait dans une prochaine version du firmware ?). Les paramètres de fonction indiqués entre parenthèses sont optionnels. Par défaut le programme génère l'ensemble des instances trouvées par type de ressources (ou "object") ainsi que toutes les valeurs trouvées par paramètres, mais ces valeurs sont filtrées si on maintient la touche `Ctrl` en cliquant sur le bouton. Cela permet de partager librement ces fichiers sans divulguer d'informations spécifiques à sa configuration, cependant avoir la liste des instances reste crucial pour une documentation vraiment complète. Malheureusement Orange a décidé de bloquer cette possibilité sur certains firmwares, il est donc possible que cela ne fonctionne pas ou seulement partiellement en fonction de la configuration.  
 
 Autres actions :
 - **Quitter l'application** : pour quitter l'application. Strictement équivalent à fermer la fenêtre de l'application.
