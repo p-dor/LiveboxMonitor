@@ -627,7 +627,7 @@ TOOLTIPS = {
                        "This level is stored in the program configuration and will be retained at the next launch.",
         "callApis": "Allows you to call the REST/JSON Livebox APIs.",
         "getApiDoc": "Allows you to export the available documentation on the Livebox REST/JSON APIs\n"
-                     "into a set of files. This feature is blocked on Livebox W7 & S.",
+                     "into a set of files. Functionality blocked on certain firmwares.",
         "quit": "To quit the application. Strictly equivalent to closing the application window."
     },
 

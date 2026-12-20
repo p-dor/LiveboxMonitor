@@ -1791,8 +1791,8 @@ TOOLTIPS = {
         "setLogLevel": "Permet de changer le niveau de logs dans la console.\n"
                        "Ce niveau est stocké dans la configuration du programme et sera donc conservé au prochain lancement.",
         "callApis": "Permet d'appeler les APIs REST/JSON de la Livebox.",
-        "getApiDoc": "Permet d'exporter dans un ensemble de fichiers la documentation disponible\n"
-                     "sur les API REST/JSON de la Livebox. Fonctionalité bloquée sur les Livebox W7 et S.",
+        "getApiDoc": "Permet d'exporter dans un ensemble de fichiers la documentation disponible sur\n"
+                     "les API REST/JSON de la Livebox. Fonctionalité bloquée sur certains firmwares.",
         "quit": "Pour quitter l'application. Strictement équivalent à fermer la fenêtre de l'application."
     },
 
