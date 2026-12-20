@@ -35,9 +35,10 @@ class PrefsDialog(QtWidgets.QDialog):
         add_profile_button = QtWidgets.QPushButton(lx("Add"), objectName="addProfile")
         add_profile_button.clicked.connect(self.add_profile_button_click)
         profile_button_box.addWidget(add_profile_button)
-        del_profile_button = QtWidgets.QPushButton(lx("Delete"), objectName="delProfile")
-        del_profile_button.clicked.connect(self.del_profile_button_click)
-        profile_button_box.addWidget(del_profile_button)
+        self._del_profile_button = QtWidgets.QPushButton(lx("Delete"), objectName="delProfile")
+        self._del_profile_button.clicked.connect(self.del_profile_button_click)
+        profile_button_box.addWidget(self._del_profile_button)
+        self._profile_list.currentRowChanged.connect(self.update_profile_buttons)
         profile_list_layout.addLayout(profile_button_box, 0)
         profile_layout.addLayout(profile_list_layout, 0)
 
@@ -202,6 +203,7 @@ class PrefsDialog(QtWidgets.QDialog):
         self.setWindowTitle(lx("Preferences"))
         self.setModal(True)
         self.load_prefs()
+        self.update_profile_buttons()
         self.show()
 
 
@@ -276,9 +278,16 @@ class PrefsDialog(QtWidgets.QDialog):
         LmConf.SavePasswords = self._save_passwords.isChecked()
 
 
+    ### Enable or disable profile buttons according to selection
+    def update_profile_buttons(self):
+        self._del_profile_button.setDisabled(self._profile_list.currentRow() < 0)
+
+
     ### Click on profile list item
     def profile_list_click(self):
         new_selection = self._profile_list.currentRow()
+        if new_selection < 0:
+            return
 
         # Save previous values before switch to new
         if self._profile_selection >= 0:
@@ -375,8 +384,11 @@ class PrefsDialog(QtWidgets.QDialog):
             self.parent().display_error(mx("You must have at least one profile.", "profileOne"))
             return
 
-        # Delete the list line
         i = self._profile_selection
+        if i < 0:
+            return
+
+        # Delete the list line
         self._profile_selection = -1    # Inhibit event handling
         self._profile_list.takeItem(i)
 

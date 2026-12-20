@@ -135,6 +135,7 @@ class DynDnsSetupDialog(QtWidgets.QDialog):
         self.setWindowTitle(lx("DynDNS"))
         self.setModal(True)
         self.load_hosts()
+        self.update_host_buttons()
         self.show()
 
         self._init = False
@@ -179,7 +180,12 @@ class DynDnsSetupDialog(QtWidgets.QDialog):
             return
         self._host_selection = new_selection
 
-        self._del_host_button.setDisabled(new_selection < 0)
+        self.update_host_buttons()
+
+
+    ### Enable or disable buttons according to selection
+    def update_host_buttons(self):
+        self._del_host_button.setDisabled(self._host_selection < 0)
 
 
     ### Load service combo box
@@ -210,6 +216,7 @@ class DynDnsSetupDialog(QtWidgets.QDialog):
         self._host_selection = -1
         self._init = True
         self.load_hosts()
+        self.update_host_buttons()
         self._init = False
 
 
@@ -248,6 +255,7 @@ class DynDnsSetupDialog(QtWidgets.QDialog):
         # Update selection
         self._host_list.setFocus()  # To ensure new selection is highlighted with focus
         self._host_selection = self._host_list.currentRow()
+        self.update_host_buttons()
 
 
     ### Click on add host button

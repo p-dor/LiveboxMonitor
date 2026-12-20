@@ -2209,7 +2209,6 @@ MESSAGES = {
 
     # Graph
     "graph": {
-        "lineSelect": "Vous devez sélectionner une ligne.",
         "noGraph": "Aucun graphe à exporter.",
         "createFileErr": "Impossible de créer le fichier.",
         "saveFileErr": "Impossible d'enregistrer le fichier."
@@ -2217,7 +2216,6 @@ MESSAGES = {
 
     # Device infos
     "dinfo": {  
-        "devSelect": "Vous devez sélectionner un appareil.",
         "devWOL": "Signal de réveil sur réseau envoyé à l'appareil [{}].",
         "devForget": "Êtes-vous sûr de vouloir oublier l'appareil [{}]?",
         "devBlocked": "L'appareil [{}] est maintenant bloqué.",
@@ -2228,8 +2226,6 @@ MESSAGES = {
 
     # Events
     "events": {
-        "devSelect": "Vous devez sélectionner un appareil.",
-        "evtSelect": "Vous devez sélectionner un événement.",
         "evtNotFound": "Entrée de l'événement non trouvée.",
         "email": "Vous avez configuré au moins une règle avec l'envoi d'emails comme action "
                  "mais vous n'avez pas configuré comment envoyer des e-mails. "
@@ -2243,7 +2239,6 @@ MESSAGES = {
 
     # DHCP
     "dhcp": {
-        "dhcpSelect": "Vous devez sélectionner un bail DHCP.",
         "dhcpLoad": "Impossible d'obtenir les informations DHCP.",
         "deactiv": "La désactivation du serveur DHCP est susceptible de déconnecter vos appareils "
                    "domestiques. Continuer ?",
@@ -2297,11 +2292,9 @@ MESSAGES = {
     # Phone
     "phone": {
         "callFilterAPIKeyErr": "Vous devez d'abord configurer une API Key CallFilter dans les préférences.",
-        "callSelect": "Vous devez sélectionner un appel téléphonique.",
         "delAllCalls": "Êtes-vous sûr de vouloir supprimer tous les appels téléphoniques ?",
         "callLoad": "Impossible de charger la liste des appels téléphoniques.",
         "spamCount": "Nombre de numéros identifiés comme spams : {}.",
-        "contactSelect": "Vous devez sélectionner un contact.",
         "delAllContacts": "Êtes-vous sûr de vouloir supprimer tous les contacts ?",
         "ring": "Le téléphone devrait sonner.",
         "createFileErr": "Impossible de créer le fichier.",

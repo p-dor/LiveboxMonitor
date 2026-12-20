@@ -2349,7 +2349,6 @@ MESSAGES = {
 
     # Graph
     "graph": {
-        "lineSelect": "",
         "noGraph": "",
         "createFileErr": "",
         "saveFileErr": ""
@@ -2357,7 +2356,6 @@ MESSAGES = {
 
     # Device infos
     "dinfo": {  
-        "devSelect": "",
         "devWOL": "",
         "devForget": "",
         "devBlocked": "",
@@ -2368,8 +2366,6 @@ MESSAGES = {
 
     # Events
     "events": {
-        "devSelect": "",
-        "evtSelect": "",
         "evtNotFound": "",
         "email": "",
         "macErr": "",
@@ -2379,7 +2375,6 @@ MESSAGES = {
 
     # DHCP
     "dhcp": {
-        "dhcpSelect": "",
         "dhcpLoad": "",
         "deactiv": "",
         "addrChange": "",
@@ -2430,11 +2425,9 @@ MESSAGES = {
     # Phone
     "phone": {
         "callFilterAPIKeyErr": "",
-        "callSelect": "",
         "delAllCalls": "",
         "callLoad": "",
         "spamCount": "",
-        "contactSelect": "",
         "delAllContacts": "",
         "ring": "",
         "createFileErr": "",

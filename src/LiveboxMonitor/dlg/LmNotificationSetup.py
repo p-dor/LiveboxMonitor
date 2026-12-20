@@ -579,6 +579,8 @@ class NotificationSetupDialog(QtWidgets.QDialog):
     ### Click on delete rule button
     def del_rule_button_click(self):
         i = self._rule_selection
+        if i < 0:
+            return
 
         # Delete the list line
         self._rule_selection = -1

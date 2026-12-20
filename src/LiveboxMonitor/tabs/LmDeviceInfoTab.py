@@ -45,6 +45,7 @@ class LmDeviceInfo:
         self._info_dlist.set_standard_setup(self)
         self._info_dlist.setMinimumWidth(350)
         self._info_dlist.itemSelectionChanged.connect(self.info_device_list_click)
+        self._info_dlist.currentCellChanged.connect(self.update_device_info_buttons)
 
         # Attribute list
         self._info_alist = LmTableWidget(objectName="infoAList")
@@ -65,21 +66,21 @@ class LmDeviceInfo:
         refresh_device_info_button = QtWidgets.QPushButton(lx("Refresh"), objectName="refresh")
         refresh_device_info_button.clicked.connect(self.refresh_device_info_button_click)
         buttons_box.addWidget(refresh_device_info_button)
-        assign_name_button = QtWidgets.QPushButton(lx("Assign Name..."), objectName="assignName")
-        assign_name_button.clicked.connect(self.assign_name_button_click)
-        buttons_box.addWidget(assign_name_button)
-        assign_type_button = QtWidgets.QPushButton(lx("Assign Type..."), objectName="assignType")
-        assign_type_button.clicked.connect(self.assign_type_button_click)
-        buttons_box.addWidget(assign_type_button)
-        forget_button = QtWidgets.QPushButton(lx("Forget..."), objectName="forget")
-        forget_button.clicked.connect(self.forget_button_click)
-        buttons_box.addWidget(forget_button)
-        wol_button = QtWidgets.QPushButton(lx("WakeOnLAN"), objectName="wol")
-        wol_button.clicked.connect(self.wol_button_click)
-        buttons_box.addWidget(wol_button)
-        scheduler_button = QtWidgets.QPushButton(lx("Scheduler..."), objectName="scheduler")
-        scheduler_button.clicked.connect(self.scheduler_button_click)
-        buttons_box.addWidget(scheduler_button)
+        self._assign_name_button = QtWidgets.QPushButton(lx("Assign Name..."), objectName="assignName")
+        self._assign_name_button.clicked.connect(self.assign_name_button_click)
+        buttons_box.addWidget(self._assign_name_button)
+        self._assign_type_button = QtWidgets.QPushButton(lx("Assign Type..."), objectName="assignType")
+        self._assign_type_button.clicked.connect(self.assign_type_button_click)
+        buttons_box.addWidget(self._assign_type_button)
+        self._forget_button = QtWidgets.QPushButton(lx("Forget..."), objectName="forget")
+        self._forget_button.clicked.connect(self.forget_button_click)
+        buttons_box.addWidget(self._forget_button)
+        self._wol_button = QtWidgets.QPushButton(lx("WakeOnLAN"), objectName="wol")
+        self._wol_button.clicked.connect(self.wol_button_click)
+        buttons_box.addWidget(self._wol_button)
+        self._scheduler_button = QtWidgets.QPushButton(lx("Scheduler..."), objectName="scheduler")
+        self._scheduler_button.clicked.connect(self.scheduler_button_click)
+        buttons_box.addWidget(self._scheduler_button)
         self._block_device_button = QtWidgets.QPushButton(lx("Block"), objectName="block")
         self._block_device_button.clicked.connect(self.block_device_button_click)
         buttons_box.addWidget(self._block_device_button)
@@ -96,6 +97,7 @@ class LmDeviceInfo:
 
         # Init context
         self.init_device_context()
+        self.update_device_info_buttons()
 
 
     ### Init selected device context
@@ -107,24 +109,31 @@ class LmDeviceInfo:
         self._current_device_blocked = False
 
 
+    ### Enable or disable device action buttons according to selection
+    def update_device_info_buttons(self):
+        selected = self._info_dlist.currentRow() >= 0
+        self._assign_name_button.setEnabled(selected)
+        self._assign_type_button.setEnabled(selected)
+        self._forget_button.setEnabled(selected)
+        self._wol_button.setEnabled(selected)
+        self._scheduler_button.setEnabled(selected)
+        self._block_device_button.setEnabled(selected)
+
+
     ### Get selected device key - returns None if no selection
-    def get_selected_device_key(self, display_error=True):
+    def get_selected_device_key(self):
         current_selection = self._info_dlist.currentRow()
         if current_selection >= 0:
             return self._info_dlist.item(current_selection, DSelCol.Key).text()
-        if display_error:
-            self.display_error(mx("Please select a device.", "devSelect"))
         return None
 
 
     ### Get selected device key & mac addr - returns None, None if no selection
-    def get_selected_device_key_mac(self, display_error=True):
+    def get_selected_device_key_mac(self):
         current_selection = self._info_dlist.currentRow()
         if current_selection >= 0:
             return (self._info_dlist.item(current_selection, DSelCol.Key).text(),
                     self._info_dlist.item(current_selection, DSelCol.MAC).text())
-        if display_error:
-            self.display_error(mx("Please select a device.", "devSelect"))
         return None, None
 
 
@@ -139,7 +148,7 @@ class LmDeviceInfo:
             self._info_alist.clearContents()
             self._info_alist.setRowCount(0)
 
-            key = self.get_selected_device_key(False)
+            key = self.get_selected_device_key()
             if key:
                 self.update_device_info(key)
         finally:
@@ -192,7 +201,7 @@ class LmDeviceInfo:
 
     ### Refresh device info if the passed key is the selected one
     def refresh_device_if_selected(self, device_key, name=None):
-        key = self.get_selected_device_key(False)
+        key = self.get_selected_device_key()
         if key and (key == device_key):
             self.info_device_list_click()
             if name is not None:

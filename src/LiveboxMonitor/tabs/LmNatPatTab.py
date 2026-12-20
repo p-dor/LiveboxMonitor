@@ -75,6 +75,7 @@ class LmNatPat:
         self._pat_list.set_standard_setup(self)
         self._pat_list.setItemDelegate(CenteredIconsDelegate(self, PAT_ICON_COLUMNS))
         self._pat_list.itemSelectionChanged.connect(self.pat_list_click)
+        self._pat_list.currentCellChanged.connect(self.pat_list_click)
         self._pat_list.doubleClicked.connect(self.edit_pat_rule_button_click)
 
         # PAT - port forwarding button bar
@@ -120,6 +121,7 @@ class LmNatPat:
         self._ptf_list.set_standard_setup(self)
         self._ptf_list.setItemDelegate(CenteredIconsDelegate(self, PTF_ICON_COLUMNS))
         self._ptf_list.itemSelectionChanged.connect(self.ptf_list_click)
+        self._ptf_list.currentCellChanged.connect(self.ptf_list_click)
         self._ptf_list.doubleClicked.connect(self.edit_ptf_rule_button_click)
         list_size = LmConfig.table_height(5)
         self._ptf_list.setMinimumHeight(list_size)
@@ -174,6 +176,8 @@ class LmNatPat:
 
         # Init context
         self.nat_pat_tab_init()
+        self.pat_list_click()
+        self.ptf_list_click()
 
 
     ### Init NAT/PAT tab context

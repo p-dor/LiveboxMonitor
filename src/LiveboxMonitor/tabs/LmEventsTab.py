@@ -62,6 +62,7 @@ class LmEvents:
         self._event_list.set_header_resize([EventCol.Attribute])
         self._event_list.set_standard_setup(self)
         self._event_list.doubleClicked.connect(self.display_event_button_click)
+        self._event_list.currentCellChanged.connect(self.update_event_buttons)
 
         # Lists layout
         list_box = QtWidgets.QHBoxLayout()
@@ -75,9 +76,9 @@ class LmEvents:
         notifications_button = QtWidgets.QPushButton(lx("Notifications..."), objectName="notifications")
         notifications_button.clicked.connect(self.notifications_button_click)
         buttons_box.addWidget(notifications_button)
-        display_event_button = QtWidgets.QPushButton(lx("Display Event..."), objectName="displayEvent")
-        display_event_button.clicked.connect(self.display_event_button_click)
-        buttons_box.addWidget(display_event_button)
+        self._display_event_button = QtWidgets.QPushButton(lx("Display Event..."), objectName="displayEvent")
+        self._display_event_button.clicked.connect(self.display_event_button_click)
+        buttons_box.addWidget(self._display_event_button)
 
         # Layout
         vbox = QtWidgets.QVBoxLayout()
@@ -88,6 +89,8 @@ class LmEvents:
 
         LmConfig.set_tooltips(self._events_tab, "events")
         self._tab_widget.addTab(self._events_tab, lx("Events"))
+
+        self.update_event_buttons()
 
 
     ### Init the Livebox event collector thread
@@ -155,6 +158,14 @@ class LmEvents:
             self.update_event_list(aKey)
             self._event_list.setSortingEnabled(True)
 
+        self.update_event_buttons()
+
+
+    ### Enable or disable event buttons according to selection
+    def update_event_buttons(self):
+        self._display_event_button.setEnabled((self._event_dlist.currentRow() >= 0) and
+                                              (self._event_list.currentRow() >= 0))
+
 
     ### Click on notifications button
     def notifications_button_click(self):
@@ -173,17 +184,11 @@ class LmEvents:
     ### Click on display event button
     def display_event_button_click(self):
         curr_device_selection = self._event_dlist.currentRow()
-        if curr_device_selection < 0:
-            self.display_error(mx("Please select a device.", "devSelect"))
+        curr_event_selection = self._event_list.currentRow()
+        if (curr_device_selection < 0) or (curr_event_selection < 0):
             return
 
         device_key = self._event_dlist.item(curr_device_selection, DSelCol.Key).text()
-
-        curr_event_selection = self._event_list.currentRow()
-        if curr_event_selection < 0:
-            self.display_error(mx("No event selected.", "evtSelect"))
-            return
-
         event_key = int(self._event_list.item(curr_event_selection, EventCol.Key).text())
         device_event_dict = self._event_buffer.get(device_key, {})
         event_array = device_event_dict.get("Events", [])

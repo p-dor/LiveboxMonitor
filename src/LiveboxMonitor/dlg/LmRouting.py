@@ -191,6 +191,7 @@ class RoutingSetupDialog(QtWidgets.QDialog):
             self.rule_list_click()
 
         finally:
+            self.update_buttons_state(True)     # Also when the list is empty or failed to load
             self._app._task.end()
 
 

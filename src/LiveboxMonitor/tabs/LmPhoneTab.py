@@ -89,6 +89,7 @@ class LmPhone:
         self._call_list.set_header_resize([CallCol.Contact])
         self._call_list.set_standard_setup(self)
         self._call_list.itemSelectionChanged.connect(self.call_list_click)
+        self._call_list.currentCellChanged.connect(self.call_list_click)
         self._call_list.doubleClicked.connect(self.edit_contact_from_call_list_click)
         self._call_list.setMinimumWidth(480)
         self._call_list.setMaximumWidth(540)
@@ -145,6 +146,7 @@ class LmPhone:
         self._contact_list.set_header_resize([ContactCol.Name])
         self._contact_list.set_standard_setup(self)
         self._contact_list.itemSelectionChanged.connect(self.contact_list_click)
+        self._contact_list.currentCellChanged.connect(self.contact_list_click)
         self._contact_list.doubleClicked.connect(self.edit_contact_button_click)
 
         # Contact button bar
@@ -221,6 +223,8 @@ class LmPhone:
 
         # Init context
         self.phone_tab_init()
+        self.call_list_click()
+        self.contact_list_click()
 
 
     ### Init phone tab context
@@ -306,27 +310,24 @@ class LmPhone:
             intl_phone_nb = LmPhone.intl_phone_number(phone_nb, False)
             for spam_web in CHECK_SPAM_URLS:
                 webbrowser.open_new_tab(spam_web["url"].format(intl_phone_nb if spam_web["intl"] else phone_nb))
-        else:
-            self.display_error(mx("Please select a phone call.", "callSelect"))
 
 
     ### Click on set/unset spam call button
     def set_spam_call_button_click(self):
         i = self._call_list.currentRow()
-        if i >= 0:
-            call_type = self._call_list.item(i, CallCol.Type).data(QtCore.Qt.ItemDataRole.UserRole)
-            if (call_type == CallType.Missed) or (call_type == CallType.Received):
-                phone_nb = LmPhone.intl_phone_number(self._call_list.item(i, CallCol.Number).text())
-                source = self._call_list.item(i, CallCol.ContactSource).text()
-                if source == Source.Spam:
-                    LmConf.unset_spam_call(phone_nb)
-                    set_as_spam = False
-                else:
-                    LmConf.set_spam_call(phone_nb)
-                    set_as_spam = True
-        else:
-            self.display_error(mx("Please select a phone call.", "callSelect"))
+        if i < 0:
             return
+        call_type = self._call_list.item(i, CallCol.Type).data(QtCore.Qt.ItemDataRole.UserRole)
+        if (call_type != CallType.Missed) and (call_type != CallType.Received):
+            return
+        phone_nb = LmPhone.intl_phone_number(self._call_list.item(i, CallCol.Number).text())
+        source = self._call_list.item(i, CallCol.ContactSource).text()
+        if source == Source.Spam:
+            LmConf.unset_spam_call(phone_nb)
+            set_as_spam = False
+        else:
+            LmConf.set_spam_call(phone_nb)
+            set_as_spam = True
 
         # Update all lines with same number
         self._call_list.setSortingEnabled(False)
@@ -353,8 +354,6 @@ class LmPhone:
                 return
 
             self._call_list.removeRow(current_selection)
-        else:
-            self.display_error(mx("Please select a phone call.", "callSelect"))
 
 
     ### Click on delete all calls button
@@ -603,8 +602,6 @@ class LmPhone:
         current_selection = self._contact_list.currentRow()
         if current_selection >= 0:
             self.edit_contact_dialog(current_selection)
-        else:
-            self.display_error(mx("Please select a contact.", "contactSelect"))
 
 
     ### Click on delete contact button
@@ -622,8 +619,6 @@ class LmPhone:
             self.rmv_contact_from_matching_index(contact)
             self._contact_list.removeRow(current_selection)
             self.assign_contact_to_calls()
-        else:
-            self.display_error(mx("Please select a contact.", "contactSelect"))
 
 
     ### Click on delete all contacts button

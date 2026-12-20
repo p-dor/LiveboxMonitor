@@ -130,6 +130,7 @@ class DmzSetupDialog(QtWidgets.QDialog):
         self._app.load_device_ip_name_map()
         self.load_device_list()
         self.load_dmz()
+        self.update_dmz_buttons()
         self.show()
 
         self._init = False
@@ -182,7 +183,12 @@ class DmzSetupDialog(QtWidgets.QDialog):
             return
         self._dmz_selection = new_selection
 
-        self._del_dmz_button.setDisabled(new_selection < 0)
+        self.update_dmz_buttons()
+
+
+    ### Enable or disable buttons according to selection
+    def update_dmz_buttons(self):
+        self._del_dmz_button.setDisabled(self._dmz_selection < 0)
 
 
     ### Click on refresh button
@@ -193,6 +199,7 @@ class DmzSetupDialog(QtWidgets.QDialog):
         self._init = True
         self._app.load_device_ip_name_map()
         self.load_dmz()
+        self.update_dmz_buttons()
         self._init = False
 
 
@@ -219,6 +226,7 @@ class DmzSetupDialog(QtWidgets.QDialog):
 
         # Update selection
         self._dmz_selection = self._dmz_list.currentRow()
+        self.update_dmz_buttons()
 
 
     ### Click on add DMZ button

@@ -47,6 +47,7 @@ class LmDhcp:
         self._dhcp_dlist.set_header_resize([DhcpCol.Name])
         self._dhcp_dlist.set_standard_setup(self)
         self._dhcp_dlist.setMinimumWidth(515)
+        self._dhcp_dlist.currentCellChanged.connect(self.update_dhcp_binding_buttons)
 
         # DHCP binding button bar
         binding_buttons_box = QtWidgets.QHBoxLayout()
@@ -57,9 +58,9 @@ class LmDhcp:
         add_binding_button = QtWidgets.QPushButton(lx("Add..."), objectName="addBinding")
         add_binding_button.clicked.connect(self.add_dhcp_binding_button_click)
         binding_buttons_box.addWidget(add_binding_button)
-        del_binding_button = QtWidgets.QPushButton(lx("Delete"), objectName="delBinding")
-        del_binding_button.clicked.connect(self.del_dhcp_binding_button_click)
-        binding_buttons_box.addWidget(del_binding_button)
+        self._del_binding_button = QtWidgets.QPushButton(lx("Delete"), objectName="delBinding")
+        self._del_binding_button.clicked.connect(self.del_dhcp_binding_button_click)
+        binding_buttons_box.addWidget(self._del_binding_button)
 
         # DHCP binding layout
         binding_box = QtWidgets.QVBoxLayout()
@@ -118,6 +119,7 @@ class LmDhcp:
 
         # Init context
         self.dhcp_tab_init()
+        self.update_dhcp_binding_buttons()
 
 
     ### Init DHCP tab context
@@ -131,6 +133,11 @@ class LmDhcp:
             self._dhcp_data_loaded = True    # Must be first to avoid reentrency during tab drag&drop
             self.load_dhcp_info()            # Load first as home/guest server, start & mask must be known before DHCP bindings
             self.load_dhcp_bindings()
+
+
+    ### Enable or disable DHCP binding buttons according to selection
+    def update_dhcp_binding_buttons(self):
+        self._del_binding_button.setEnabled(self._dhcp_dlist.currentRow() >= 0)
 
 
     ### Click on refresh DHCP binding button
@@ -180,8 +187,6 @@ class LmDhcp:
             except Exception as e:
                 self.display_error(str(e))
             self.refresh_dhcp_binding_button_click()
-        else:
-            self.display_error(mx("Please select a DHCP binding.", "dhcpSelect"))
 
 
     ### Click on refresh DHCP attributes button

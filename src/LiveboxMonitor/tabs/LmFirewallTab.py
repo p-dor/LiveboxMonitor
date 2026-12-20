@@ -111,6 +111,7 @@ class LmFirewall:
         self._fwl_list.set_standard_setup(self)
         self._fwl_list.setItemDelegate(CenteredIconsDelegate(self, FWL_ICON_COLUMNS))
         self._fwl_list.itemSelectionChanged.connect(self.fwl_list_click)
+        self._fwl_list.currentCellChanged.connect(self.fwl_list_click)
         self._fwl_list.doubleClicked.connect(self.edit_fwl_rule_button_click)
 
         # Button bar
@@ -161,6 +162,7 @@ class LmFirewall:
 
         # Init context
         self.firewall_tab_init()
+        self.fwl_list_click()
 
 
     ### Init firewall tab context

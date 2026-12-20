@@ -69,6 +69,7 @@ class LmGraph:
         self._graph_list.setMinimumHeight(graph_list_size)
         self._graph_list.setMaximumHeight(graph_list_size)
         self._graph_list.setMinimumWidth(380)
+        self._graph_list.currentCellChanged.connect(self.update_graph_list_buttons)
         graph_list_layout.addWidget(self._graph_list, 0, QtCore.Qt.AlignmentFlag.AlignTop)
 
         # Interface / device graph list button bar
@@ -77,9 +78,9 @@ class LmGraph:
         add_graph_button = QtWidgets.QPushButton(lx("Add..."), objectName="addGraph")
         add_graph_button.clicked.connect(self.add_graph_button_click)
         graph_list_button_box.addWidget(add_graph_button)
-        del_graph_button = QtWidgets.QPushButton(lx("Delete"), objectName="delGraph")
-        del_graph_button.clicked.connect(self.del_graph_button_click)
-        graph_list_button_box.addWidget(del_graph_button)
+        self._del_graph_button = QtWidgets.QPushButton(lx("Delete"), objectName="delGraph")
+        self._del_graph_button.clicked.connect(self.del_graph_button_click)
+        graph_list_button_box.addWidget(self._del_graph_button)
         graph_list_layout.addLayout(graph_list_button_box, 0)
 
         # Setup grid
@@ -166,6 +167,7 @@ class LmGraph:
 
         # Init context
         self.graph_tab_init()
+        self.update_graph_list_buttons()
 
 
     ### Init graph tab context
@@ -238,13 +240,16 @@ class LmGraph:
         self._graph_list.setItem(i, GraphCol.Color, color_item)
 
 
+    ### Enable or disable graph list buttons according to selection
+    def update_graph_list_buttons(self):
+        self._del_graph_button.setEnabled(self._graph_list.currentRow() >= 0)
+
+
     ### Click on delete graph button
     def del_graph_button_click(self):
         current_selection = self._graph_list.currentRow()
         if current_selection >= 0:
             self._graph_list.removeRow(current_selection)
-        else:
-            self.display_error(mx("Please select a line.", "lineSelect"))
 
 
     ### Click on apply button
