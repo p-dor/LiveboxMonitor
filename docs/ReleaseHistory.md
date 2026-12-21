@@ -1,6 +1,52 @@
 # ![Icone](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_AppIcon.png) LiveboxMonitor - historique des versions
 
 
+## v1.8 - 21/12/2026
+
+## ✨ Nouveautés
+
+### Wifi
+- **Mode éco Wifi** : configuration du mode éco pour les bandes 5 GHz et 6 GHz, y compris sur Livebox 4 et 5. ([#125](https://github.com/p-dor/LiveboxMonitor/pull/125))
+- **Planificateur Wifi** : configuration des plages horaires Wifi, pour la Livebox comme pour les répéteurs Wifi.
+
+### Appareils & DHCP
+- **Planificateur d'appareils** : configuration des plages horaires d'accès par appareil. ([#105](https://github.com/p-dor/LiveboxMonitor/issues/105))
+- **Bouton « Logs DHCP... »** dans l'onglet DHCP, pour afficher toutes les requêtes émises par les appareils.
+
+### Pare-feu
+- **Nouvel onglet Pare-feu** pour créer des règles personnalisées. Les réglages *Niveaux de pare-feu* et *Réponses au ping* quittent l'onglet Actions et sont désormais regroupés dans ce nouvel onglet. ([#91](https://github.com/p-dor/LiveboxMonitor/discussions/91))
+
+### Actions
+- **Tests de débit Livebox** : nouvelles fonctionnalités de test de débit dans l'onglet Actions. ([#117](https://github.com/p-dor/LiveboxMonitor/discussions/117))
+- **Génération de la documentation API** de nouveau disponible pour tous les modèles, Livebox 7 et Livebox W7 compris. La génération va jusqu'au bout même en cas d'erreur, puis affiche un court rapport des erreurs rencontrées. ([#120](https://github.com/p-dor/LiveboxMonitor/issues/120))
+
+### Interface
+- **Mémorisation de la fenêtre principale** : sa position et sa taille à l'écran sont sauvegardées puis restaurées au démarrage suivant. ([#123](https://github.com/p-dor/LiveboxMonitor/discussions/123))
+- **Choix de l'unité des débits** : tous les débits et graphiques peuvent s'afficher en octets/s ou en bits/s (bps). ([#122](https://github.com/p-dor/LiveboxMonitor/issues/122))
+
+## 🔧 Améliorations
+- **Recherche de spam (onglet Téléphone)** : le format des numéros est vérifié avant leur envoi à CallFilter, et les appels « Privé » ne sont plus soumis.
+- **Onglet NAT/PAT piloté par événements** : les règles se mettent à jour en temps réel.
+- **Règles PAT UPnP** : prise en charge des règles en IPv4 comme en IPv6.
+- **Règles NAT** : les colonnes *Port interne* et *Port externe* ont été inversées pour plus de clarté.
+- **Score de connexion Wifi** : calcul amélioré lorsque la force du signal ou le rapport signal/bruit vaut 0.
+- **Identification des répéteurs Wifi** : détection générique des répéteurs. LiveboxMonitor ne tente plus de se connecter aux modèles non pris en charge, notamment le WR7. La prise en charge des appareils prplOS arrivera dans la prochaine version.
+- **Fabricant des adresses MAC** : passage de macaddress.io à macvendors.com. La clé API n'est plus obligatoire mais reste nécessaire en cas de gros volumes d'utilisation.
+- **Boutons contextuels** : dans tous les écrans et toutes les boîtes de dialogue, les boutons qui demandent une sélection sont grisés tant qu'aucun élément n'est sélectionné.
+- **Erreur au démarrage** : un message s'affiche si le fichier de configuration ne peut pas être créé ou enregistré.
+
+## 🐛 Corrections
+- **macOS** : correction des plantages de PyQt6 sur les versions récentes de macOS.
+- **Informations appareil** : lorsqu'on renommait un appareil, toutes les lignes du tableau apparaissaient trois fois. C'est corrigé.
+- **Clé d'appareil ≠ adresse MAC** : prise en charge des appareils dont la clé diffère de l'adresse MAC, ce qui évite des noms introuvables dans la table DHCP ou dans les onglets.
+- **Onglets** : leur ordre ne change plus de façon aléatoire quand on clique dessus.
+- Nombreuses autres petites corrections et améliorations.
+
+## ⚙️ Technique
+- **Python 3.14** est désormais utilisé dans les versions distribuées.
+- Les logs de requêtes et réponses d'événements passent au niveau de debug 3, pour ne pas encombrer les logs de transactions (niveau 2).
+
+
 ## v1.7 - 26/04/2026
 
 ### Gestion du matériel
