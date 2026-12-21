@@ -8,7 +8,7 @@ a = Analysis(
     ['../__main__.py'],
     pathex=['.'],
     binaries=[],
-    datas=[ ('/opt/homebrew/lib/python3.11/site-packages/certifi/cacert.pem', 'certifi') ],
+    datas=[ ('/opt/homebrew/lib/python3.14/site-packages/certifi/cacert.pem', 'certifi') ],
     hiddenimports=['_cffi_backend'],
     hookspath=[],
     hooksconfig={},
@@ -46,4 +46,4 @@ exe = EXE(
 app = BUNDLE(exe,
         name='LiveboxMonitor.app',
         icon='../../../ico/LiveboxMonitor.ico',
-        version='1.7')
+        version='1.8')
