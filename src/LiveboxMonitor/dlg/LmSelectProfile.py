@@ -90,7 +90,7 @@ class SelectProfileDialog(QtWidgets.QDialog):
             self._ass_mac.setStyleSheet("QLabel { color : green }")
         else:
             self._ass_mac.setText(associated_livebox_mac)
-            self._ass_mac.setStyleSheet("QLabel { color : black }")
+            self._ass_mac.setStyleSheet("")
 
         LmQtTools.mouse_cursor_busy()
         try:
@@ -111,7 +111,7 @@ class SelectProfileDialog(QtWidgets.QDialog):
             elif detected_livebox_mac == associated_livebox_mac:
                 self._det_mac.setStyleSheet("QLabel { color : green }")
                 self._warning.setText("")
-                self._warning.setStyleSheet("QLabel { color : black }")
+                self._warning.setStyleSheet("")
             else:
                 self._det_mac.setStyleSheet("QLabel { color : red }")
                 self._warning.setText(lx("Warning: another Livebox is associated to this profile."))

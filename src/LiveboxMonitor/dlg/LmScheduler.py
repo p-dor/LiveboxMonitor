@@ -761,6 +761,7 @@ class WeeklyTimelineWidget(QtWidgets.QWidget):
         active_color = QtGui.QColor(200, 255, 200)
         inactive_color = QtGui.QColor(255, 200, 200)
         border_color = QtGui.QColor(150, 150, 150)
+        text_color = self.palette().color(QtGui.QPalette.ColorRole.WindowText)
 
         # Retrieve intervals to draw (use temporary grid if dragging, otherwise self._schedule)
         if self._is_dragging and self._working_grid:
@@ -779,7 +780,7 @@ class WeeklyTimelineWidget(QtWidgets.QWidget):
             qp.drawRect(self.LEFT_MARGIN, y_row, total_width, row_height - 4)
 
             # Day label
-            qp.setPen(QtGui.QPen(QtGui.QColor(0, 0, 0)))
+            qp.setPen(QtGui.QPen(text_color))
             qp.drawText(8, y_row + (row_height // 2) + 5, day_names[day_idx])
 
             # Draw active/inactive intervals
@@ -799,7 +800,7 @@ class WeeklyTimelineWidget(QtWidgets.QWidget):
             qp.drawLine(x, y - 5, x, y + (7 * row_height) - 4)
 
             # Hour label
-            qp.setPen(QtGui.QPen(QtGui.QColor(0, 0, 0)))
+            qp.setPen(QtGui.QPen(text_color))
             qp.drawText(x - 8, y - 6, f"{h}h")
 
         qp.end()

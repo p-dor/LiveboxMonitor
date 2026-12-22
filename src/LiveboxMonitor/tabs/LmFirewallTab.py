@@ -489,14 +489,14 @@ class LmFirewall:
     def process_firewall_v4_level_change(self, level):
         if self._firewall_data_loaded:
             self._ipv4_fwl_level.setText(lx(level))
-            self._ipv4_fwl_level.setStyleSheet("font-weight: bold; color: black;")
+            self._ipv4_fwl_level.setStyleSheet("font-weight: bold;")
 
 
     ### Process a IPv6 firewall level change event
     def process_firewall_v6_level_change(self, level):
         if self._firewall_data_loaded:
             self._ipv6_fwl_level.setText(lx(level))
-            self._ipv6_fwl_level.setStyleSheet("font-weight: bold; color: black;")
+            self._ipv6_fwl_level.setStyleSheet("font-weight: bold;")
 
 
     ### Load protocol name to number reverse map from number to name

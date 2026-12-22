@@ -905,7 +905,7 @@ class LmTvHandler:
             field.setStyleSheet("QLabel {color:red}")
         else:
             field.setText(value)
-            field.setStyleSheet("QLabel {color:black}")
+            field.setStyleSheet("")
 
 
     ### Process an update of the device name
