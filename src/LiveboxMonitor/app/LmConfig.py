@@ -1021,7 +1021,7 @@ class LmConf:
         if LmConf.Repeaters is not None:
             repeater_conf = LmConf.Repeaters.get(mac_addr, None)
             if repeater_conf is not None:
-                user = repeater_conf.get("User", "")
+                user = repeater_conf.get("User") or LmConf.LiveboxUser
                 p = repeater_conf.get("Password")
                 if p is None:
                     password = LmConf.LiveboxPassword
@@ -1062,6 +1062,30 @@ class LmConf:
             repeater_conf["Password"] = None
 
         # Save to config file
+        LmConf.save()
+
+
+    ### Check if a device is declared as a Wifi repeater given its MAC address
+    # Any entry in the repeaters configuration declares the device as a repeater, even if not detected as such
+    @staticmethod
+    def is_declared_repeater(mac_addr):
+        return bool(mac_addr) and (LmConf.Repeaters is not None) and (mac_addr in LmConf.Repeaters)
+
+
+    ### Declare or undeclare a device as a Wifi repeater given its MAC address
+    # Undeclaring removes the whole repeater configuration entry, including its credentials
+    @staticmethod
+    def declare_repeater(mac_addr, declared):
+        if declared:
+            if LmConf.is_declared_repeater(mac_addr):
+                return
+            if LmConf.Repeaters is None:
+                LmConf.Repeaters = {}
+            LmConf.Repeaters[mac_addr] = {}
+        else:
+            if not LmConf.is_declared_repeater(mac_addr):
+                return
+            del LmConf.Repeaters[mac_addr]
         LmConf.save()
 
 

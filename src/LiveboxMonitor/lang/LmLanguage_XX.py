@@ -379,6 +379,7 @@ LABELS = {
         "Scheduler...": "",
         "Block": "",
         "Unblock": "",
+        "Wifi Repeater": "",
         "Device Infos": "",
         "Loading device icons...": "",
         "Getting device scheduler configuration...": "",
@@ -1502,7 +1503,8 @@ TOOLTIPS = {
         "forget": "",
         "wol": "",
         "scheduler": "",
-        "block": ""
+        "block": "",
+        "repeater": ""
     },
 
     # Device infos - Assign name dialog
@@ -2361,7 +2363,11 @@ MESSAGES = {
         "devBlocked": "",
         "devUnblocked": "",
         "devNotBlocked": "",
-        "devInfoErr": ""
+        "devInfoErr": "",
+        "repDeclared": "",
+        "repUnsupported": "",
+        "repUndeclared": "",
+        "repUndeclaredTab": ""
     },
 
     # Events

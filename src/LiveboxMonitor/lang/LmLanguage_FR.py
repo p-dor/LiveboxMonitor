@@ -322,6 +322,7 @@ LABELS = {
         "Scheduler...": "Planificateur...",
         "Block": "Bloquer",
         "Unblock": "Débloquer",
+        "Wifi Repeater": "Répéteur Wifi",
         "Device Infos": "Infos Appareil",
         "Loading device icons...": "Chargement des icônes...",
         "Getting device scheduler configuration...": "Chargement de la configuration du planificateur...",
@@ -1409,7 +1410,12 @@ TOOLTIPS = {
         "scheduler": "Permet de configurer le planificateur d'accès au réseau.\n"
                      "L'état du planificateur s'affiche dans les informations de l'appareil.",
         "block": "Permet de bloquer/débloquer la connexion de l'appareil sélectionné.\n"
-                 "L'état bloqué ou non s'affiche dans les informations de l'appareil, champ \"Bloqué\"."
+                 "L'état bloqué ou non s'affiche dans les informations de l'appareil, champ \"Bloqué\".",
+        "repeater": "Cocher la case pour déclarer l'appareil sélectionné comme répéteur Wifi,\n"
+                    "pour les répéteurs non détectés automatiquement (par exemple avec un firmware spécifique).\n"
+                    "Un onglet est alors immédiatement créé pour ce répéteur.\n"
+                    "La décocher pour supprimer la déclaration, l'onglet disparaîtra alors au prochain redémarrage.\n"
+                    "La case ne peut pas être changée pour les répéteurs détectés automatiquement."
     },
 
     # Device infos - Assign name dialog
@@ -2221,7 +2227,11 @@ MESSAGES = {
         "devBlocked": "L'appareil [{}] est maintenant bloqué.",
         "devUnblocked": "L'appareil [{}] est maintenant débloqué.",
         "devNotBlocked": "L'appareil [{}] n'est pas bloqué.",
-        "devInfoErr": "Impossible d'obtenir les informations sur l'appareil."
+        "devInfoErr": "Impossible d'obtenir les informations sur l'appareil.",
+        "repDeclared": "L'appareil [{}] est déclaré comme répéteur Wifi.",
+        "repUnsupported": "L'appareil [{}] est déclaré comme répéteur Wifi, mais son modèle n'est pas supporté.",
+        "repUndeclared": "L'appareil [{}] n'est plus déclaré comme répéteur Wifi.",
+        "repUndeclaredTab": "L'appareil [{}] n'est plus déclaré comme répéteur Wifi. Son onglet sera supprimé au prochain redémarrage."
     },
 
     # Events

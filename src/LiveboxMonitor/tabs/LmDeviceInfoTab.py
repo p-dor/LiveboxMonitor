@@ -84,6 +84,9 @@ class LmDeviceInfo:
         self._block_device_button = QtWidgets.QPushButton(lx("Block"), objectName="block")
         self._block_device_button.clicked.connect(self.block_device_button_click)
         buttons_box.addWidget(self._block_device_button)
+        self._repeater_checkbox = QtWidgets.QCheckBox(lx("Wifi Repeater"), objectName="repeater")
+        self._repeater_checkbox.clicked.connect(self.repeater_checkbox_click)
+        buttons_box.addWidget(self._repeater_checkbox)
 
         # Layout
         vbox = QtWidgets.QVBoxLayout()
@@ -107,6 +110,7 @@ class LmDeviceInfo:
         self._current_device_dns_name = None
         self._current_device_type = ""
         self._current_device_blocked = False
+        self._current_device_info = None
 
 
     ### Enable or disable device action buttons according to selection
@@ -118,6 +122,8 @@ class LmDeviceInfo:
         self._wol_button.setEnabled(selected)
         self._scheduler_button.setEnabled(selected)
         self._block_device_button.setEnabled(selected)
+        if not selected:
+            self.update_repeater_checkbox()
 
 
     ### Get selected device key - returns None if no selection
@@ -147,6 +153,8 @@ class LmDeviceInfo:
         try:
             self._info_alist.clearContents()
             self._info_alist.setRowCount(0)
+            self._current_device_info = None
+            self.update_repeater_checkbox()
 
             key = self.get_selected_device_key()
             if key:
@@ -352,6 +360,52 @@ class LmDeviceInfo:
                     self.display_status(mx("Device [{}] is not blocked.", "devNotBlocked").format(key))
 
 
+    ### Update Wifi repeater checkbox according to current device
+    # Checked & disabled if automatically detected, as unchecking would remove its repeater configuration
+    def update_repeater_checkbox(self):
+        d = self._current_device_info
+        if d is None:
+            self._repeater_checkbox.setChecked(False)
+            self._repeater_checkbox.setEnabled(False)
+        elif self.is_detected_repeater(d):
+            self._repeater_checkbox.setChecked(True)
+            self._repeater_checkbox.setEnabled(False)
+        else:
+            mac_addr = d.get("PhysAddress")
+            self._repeater_checkbox.setChecked(LmConf.is_declared_repeater(mac_addr))
+            self._repeater_checkbox.setEnabled(bool(mac_addr))
+
+
+    ### Click on Wifi repeater checkbox - declare or undeclare the device as a Wifi repeater
+    def repeater_checkbox_click(self):
+        d = self._current_device_info
+        if d is None:
+            return
+        key = d.get("Key") or self.get_selected_device_key()
+        mac_addr = d.get("PhysAddress")
+        if not mac_addr:
+            return
+
+        if self._repeater_checkbox.isChecked():
+            LmConf.declare_repeater(mac_addr, True)
+            if self.find_repeater(key):
+                self.display_status(mx("Device [{}] declared as Wifi repeater.", "repDeclared").format(key))
+            else:
+                repeater = self.identify_repeater(d)
+                if repeater:
+                    self.create_repeater_tab(repeater)
+                    repeater.signin()
+                    self.display_status(mx("Device [{}] declared as Wifi repeater.", "repDeclared").format(key))
+                else:
+                    self.display_error(mx("Device [{}] declared as Wifi repeater, but its model is not supported.", "repUnsupported").format(key))
+        else:
+            LmConf.declare_repeater(mac_addr, False)
+            if self.find_repeater(key):
+                self.display_status(mx("Device [{}] no longer declared as Wifi repeater. Its tab will be removed at next restart.", "repUndeclaredTab").format(key))
+            else:
+                self.display_status(mx("Device [{}] no longer declared as Wifi repeater.", "repUndeclared").format(key))
+
+
     ### Query macvendors.com for the manufacturer of a MAC address - returns (manufacturer, qualifier)
     # Uses the authenticated JSON API if an API Key is configured, the free plain text API otherwise
     def query_mac_vendor(self, mac_addr):
@@ -447,6 +501,8 @@ class LmDeviceInfo:
                 i = self.add_info_line(self._info_alist, i, lx("DNS Name"), f"{dns_name.get('Name', '')} ({dns_name.get('ServiceName', '')})")
 
             self._current_device_type = d.get("DeviceType", "")
+            self._current_device_info = d
+            self.update_repeater_checkbox()
 
             type_list = d.get("DeviceTypes", [])
             for type in type_list:

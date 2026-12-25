@@ -248,7 +248,12 @@ TOOLTIPS = {
         "scheduler": "Allows you to configure the network access scheduler.\n"
                      "The scheduler status is displayed in the device information.",
         "block": "Allows you to block/unblock the connection of the selected device.\n"
-                 "The blocked or unblocked state is shown in the device information, \"Blocked\" field."
+                 "The blocked or unblocked state is shown in the device information, \"Blocked\" field.",
+        "repeater": "Check the box to declare the selected device as a Wifi repeater,\n"
+                    "for repeaters that are not detected automatically (e.g. with a specific firmware).\n"
+                    "A tab is then immediately created for this repeater.\n"
+                    "Uncheck it to remove the declaration, the tab will then disappear at next restart.\n"
+                    "The box cannot be changed for repeaters detected automatically."
     },
 
     # Device infos - Assign name dialog

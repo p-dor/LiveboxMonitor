@@ -226,12 +226,20 @@ class LmRepeater:
         repeater.set_tab_icon()
 
 
-    ### Identify potential Wifi Repeater device & add it to the list
+    ### Check if a device is automatically detected as a Wifi Repeater
     # PowerManagement:getElements() method returns a "REPEATER_DEVICES" entry that suggests that a generic way to
     # identify repeaters is to check the tags with the expression "ssw and (wifi or eth)"
-    def identify_repeater(self, device):
+    @staticmethod
+    def is_detected_repeater(device):
         device_tags = set(device.get("Tags", "").split())
-        if ("ssw" in device_tags) and (("wifi" in device_tags) or ("eth" in device_tags)):
+        return ("ssw" in device_tags) and (("wifi" in device_tags) or ("eth" in device_tags))
+
+
+    ### Identify potential Wifi Repeater device & add it to the list
+    # A device is a repeater if automatically detected or if declared as such in the configuration
+    def identify_repeater(self, device):
+        mac_addr = device.get("PhysAddress", "")
+        if self.is_detected_repeater(device) or LmConf.is_declared_repeater(mac_addr):
             key = device.get("Key", "")
 
             # Check if not already there
@@ -240,8 +248,6 @@ class LmRepeater:
                     return None
 
             index = len(self._repeaters)
-
-            mac_addr = device.get("PhysAddress", "")
 
             # Assign name by key or mac addr
             name = LmConf.MacAddrTable.get(key)
