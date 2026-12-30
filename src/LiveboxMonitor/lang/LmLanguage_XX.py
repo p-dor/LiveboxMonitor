@@ -8,6 +8,12 @@ LABELS = {
     "main": {
         "Terminating threads...": "",
         "Signing in...": "",
+        "Monitoring": "",
+        "Network": "",
+        "Equipment": "",
+        "Collapse": "",
+        "Expand": "",
+        "Devices: {}   Active: {}   Unknown: {}": "",
         "Fatal Error": "",
         "Export...": ""
     },

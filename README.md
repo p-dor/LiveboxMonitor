@@ -155,6 +155,7 @@ Les points importants à comprendre avant de commencer :
 - Il est normal que lors du premier lancement de l'application tous les appareils soient marqués comme inconnus (**INCONNU** en rouge). En effet un des buts de ce programme est d'identifier rapidement des appareils inconnus connectés sur le réseau grâce à une base de noms locale (le fichier `MacAddrTable.txt`). Il faut donc commencer par nommer chaque appareil que vous jugez légitime grâce au bouton `Assigner Nom...` de l'onglet `Infos Appareil`. Cette base locale constituera la référence de confiance de tous les appareils légitimes sur votre réseau. Le bouton `Assigner Noms...` de l'onglet `Appareils` vous permettra aussi de facilement assigner le même nom que celui qui a été donné à la Livebox automatiquement pour tous vos appareils.
 - Il est normal que les statistiques réseau apparaissent et disparaissent. En effet le programme rafraîchit ces statistiques toutes les 3 secondes par défaut (ou toutes les 30 secondes dans certains cas), et si d'un rafraîchissement à l'autre il n'y a pas eu de transfert la case devient vide. Ce choix a été fait pour permettre de mieux visualiser les cases non vides, là où il se passe quelque chose.
 - Tous les onglets peuvent être déplacés à la souris pour être mis dans l'ordre qui vous convient. Cet ordre sera restauré au prochain lancement du programme.
+- Avec le style d'interface moderne les onglets sont présentés dans une barre latérale, regroupés par thème. Ils peuvent être déplacés à la souris à l'intérieur de leur groupe. Le bouton en haut de la barre permet de la réduire pour n'afficher que les icônes. Le style classique, avec les onglets en haut de la fenêtre, peut être sélectionné dans les préférences.
 - Toutes les colonnes dans le programme sont redimensionnables à la souris sauf certaines qui s'élargissent dynamiquement en fonction de la taille de la fenêtre. Donc, en fonction de la situation, vous pouvez soit redimensionner la colonne soit la fenêtre avec la souris pour ajuster la largeur d'une colonne.
 - On peut copier la valeur de n'importe quelle cellule de liste dans le presse-papiers. Pour cela il suffit de cliquer sur la cellule et de taper Ctrl-C.
 - Le contenu de toutes les listes du programme, y compris celles dans les dialogues, peut être exporté dans un fichier au format CSV exploitable par n'importe quel tableur (type Excel). Il suffit d'un clic droit sur la liste, de sélectionner "Export...", et de choisir ses options et colonnes à exporter.
@@ -257,7 +258,7 @@ La liste des appareils affiche les colonnes suivantes :
 - **Nom** : nom local de l'appareil. Ce nom peut être attribué, changé ou supprimé via le bouton `Assigner Nom...` de l'onglet `Infos Appareil`.
 - **Nom Livebox** : nom de l'appareil tel que paramétré dans la Livebox et visible dans l'interface Web de la Livebox. Ce nom peut être attribué, changé ou supprimé via le bouton `Assigner Nom...` de l'onglet `Infos Appareil`.
 - **MAC** : adresse MAC, aussi appelée adresse physique de l'appareil.
-- **IP** : adresse IP v4 de l'appareil sur le LAN. Cette adresse s'affiche en caractères gras si cette adresse est réservée pour cet appareil dans la configuration DHCP de la Livebox. Et elle s'affiche en rouge si l'adresse n'est pas atteignable sur le réseau (unreachable), typiquement lorsque l'appareil n'est pas actif.
+- **IP** : adresse IP v4 de l'appareil sur le LAN. Cette adresse s'affiche en caractères gras si cette adresse est réservée pour cet appareil dans la configuration DHCP de la Livebox. Et elle s'affiche en rouge si l'adresse n'est pas atteignable sur le réseau (unreachable), typiquement lorsque l'appareil n'est pas actif. Avec le style moderne une icône de lien brisé est alors aussi affichée à côté de l'adresse.
 - **Accès** : point d'accès de l'appareil sur le réseau. D'abord le nom de l'appareil, c'est-à-dire la Livebox elle-même ou le nom d'un des répéteurs Wifi Orange connectés, et ensuite l'interface sur cet appareil. `Eth` signifie une des prises Ethernet suivi du numéro de prise. `Wifi` signifie une connexion Wifi suivi par la bande de connexion.
 - **A** : indique par une icône si l'appareil est actif ou non. Par défaut la liste est triée pour montrer d'abord les appareils actifs.
 - **Wifi** : qualité de la connexion Wifi.
@@ -735,7 +736,12 @@ Les actions concernant les **Réglages** :
     - `Unité Débits` : unité d'affichage des débits de transmission, `Octets par seconde` (par défaut) ou `Bits par seconde`. S'applique aux colonnes TauxRx et TauxTx des onglets `Appareils`, `Stats/Infos Livebox` et des répéteurs, ainsi qu'aux graphiques de l'onglet `Graphe`. Les octets utilisent des multiples binaires (1 Ko/s = 1024 o/s), les bits des multiples décimaux (1 Mb/s = 1000 Kb/s) comme les débits annoncés par les opérateurs.
     - `Statistiques temps réel des appareils wifi` : active ou non les statistiques en temps réel pour les appareils wifi. Celles-ci s'affichent en bleu dans l'onglet `Appareils` et viennent recouvrir les statistiques standards qui s'affichent en noir toutes les 30 secondes.
     - `Empêcher la mise en veille` : permet d'empêcher votre ordinateur de se mettre en veille pendant l'exécution de ce programme. Utile pour laisser tourner l'application en permanence, par exemple pour l'export des statistiques ou pour la génération de notifications en temps réel.
-    - `Utiliser le style d'interface graphique natif` : par défaut le style "Fusion" est utilisé sur toutes les plateformes. Cette option permet sur les plateformes Windows et MacOS d'utiliser un style graphique plus natif. Cette option n'a aucun effet sur les plateformes Linux.
+    - `Style Interface` : style graphique de l'interface.
+        - `Moderne` (par défaut) : style identique sur toutes les plateformes, avec un thème clair ou sombre et une barre latérale à la place des onglets.
+        - `Classique` : style "Fusion" utilisé par défaut dans les versions précédentes.
+        - `Natif` : style graphique plus natif sur les plateformes Windows et MacOS. Équivalent au style classique sur les plateformes Linux.
+    - `Thème` : thème de couleurs du style moderne, `Clair`, `Sombre` ou `Système` (par défaut) pour reprendre celui du système d'exploitation au lancement du programme.
+    - `Icônes Appareils` : jeu d'icônes utilisé pour les types d'appareils, `Moderne` (par défaut) pour des icônes génériques ou `Livebox` pour les icônes natives de la Livebox. Les icônes personnalisées sont toujours prioritaires, voir la section [Gestion et personnalisation des icônes d'appareil](#icons).
     - `Sauver les mots de passe` : permet de sauver les mots de passe dans la configuration (chiffrés) pour éviter d'avoir à les retaper à chaque lancement.  
 
 - **`Changer de profil...`** : affiche un dialogue permettant de changer le profil en cours et de relancer le programme.
@@ -800,7 +806,7 @@ Autres actions :
 Le programme créé dynamiquement un onglet par répéteur Orange connecté. Si le répéteur a un nom local, celui-ci est utilisé dans l'onglet, sinon le nom par défaut est de type "RW #" suivit du numéro de répéteur dans l'ordre de détection.
 Les répéteurs font aussi partie des appareils connus, ils sont donc visibles dans l'onglet `Appareils` et leur nom peut être changé via le bouton `Assigner Nom...` de l'onglet `Infos Appareil`.
 
-Une icône dans le nom de l'onglet permet de connaître l'état de la connexion avec le répéteur :
+Une icône dans le nom de l'onglet permet de connaître l'état de la connexion avec le répéteur (avec le style moderne respectivement un cercle vide, une clé orange et un point vert) :
 - ![Icone](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Icon_Cross.png) : le répéteur est inactif ou n'a pas d'adresse IP attribuée.
 - ![Icone](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Icon_Prohibition.png) : le répéteur est actif mais aucune session n'est ouverte. Si cet état subsiste vous pouvez essayer de forcer la création d'une session en cliquant sur le bouton `Réauthentifier...`.
 - ![Icone](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Icon_Tick.png) : le répéteur est actif et une session a été créée pour communiquer avec lui.
@@ -868,7 +874,7 @@ Les onglets de répéteur Wifi proposent les boutons suivants :
 Le programme créé dynamiquement un onglet par décodeur TV Orange connecté. Si le décodeur a un nom local, celui-ci est utilisé dans l'onglet, sinon le nom par défaut est de type "TV #" suivit du numéro de décodeur dans l'ordre de détection.
 Les décodeurs font aussi partie des appareils connus, ils sont donc visibles dans l'onglet `Appareils` et leur nom peut être changé via le bouton `Assigner Nom...` de l'onglet `Infos Appareil`.
 
-Une icône dans le nom de l'onglet permet de connaître l'état de la connexion avec le décodeur :
+Une icône dans le nom de l'onglet permet de connaître l'état de la connexion avec le décodeur (avec le style moderne respectivement un cercle vide et un point vert) :
 - ![Icone](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Icon_Cross.png) : le décodeur est inactif ou n'a pas d'adresse IP attribuée.
 - ![Icone](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Icon_Tick.png) : le décodeur est actif.
 
@@ -886,7 +892,9 @@ Une icône dans le nom de l'onglet permet de connaître l'état de la connexion 
 
 ## Gestion et personnalisation des icônes d'appareil <a id="icons"></a>
 
-Toutes les icônes d'appareil sont initialement stockées par la Livebox et le programme va les chercher une à une, ce qui peut provoquer une certaine latence (par exemple lorsque l'on clique une première fois sur le bouton `Assigner Type...` pour changer le type d'un appareil).
+Par défaut le programme utilise ses propres icônes génériques. Les icônes natives de la Livebox peuvent être sélectionnées avec l'option `Icônes Appareils` des préférences.
+
+Les icônes natives sont initialement stockées par la Livebox et le programme va les chercher une à une, ce qui peut provoquer une certaine latence (par exemple lorsque l'on clique une première fois sur le bouton `Assigner Type...` pour changer le type d'un appareil).
 Pour éviter cette latence, le programme stocke dans un cache local toutes les icônes téléchargées de la Livebox pour pouvoir les retrouver plus rapidement au prochain lancement. Ce cache est contenu dans un répertoire appelé `lbcache_` suivie de la version du firmware de la Livebox (ce qui fait que plusieurs caches peuvent être maintenu si vous accédez à plusieurs Livebox de versions différentes).
 Ce répertoire est créé automatiquement dans [le répertoire de configuration du programme](#configuration).
 

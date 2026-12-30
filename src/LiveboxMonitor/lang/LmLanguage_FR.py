@@ -7,7 +7,13 @@ LABELS = {
     # Main window
     "main": {
         "Terminating threads...": "Fermeture des threads...",
-        "Signing in...": "Authentification..."
+        "Signing in...": "Authentification...",
+        "Monitoring": "Surveillance",
+        "Network": "Réseau",
+        "Equipment": "Équipements",
+        "Collapse": "Réduire",
+        "Expand": "Agrandir",
+        "Devices: {}   Active: {}   Unknown: {}": "Appareils : {}   Actifs : {}   Inconnus : {}"
     },
 
     # Export table dialog
@@ -1194,13 +1200,13 @@ TOOLTIPS = {
         "actionTab": "Actions variées, préférences et informations sur l'application.",
         "repeaterTab": "Informations détaillées sur le répéteur Wifi et statistiques de trafic.\n"
                        "État de la connexion avec le répéteur :\n"
-                       "- Croix rouge : le répéteur est inactif ou n'a pas d'adresse IP attribuée.\n"
-                       "- Rouge barré : le répéteur est actif mais aucune session n'est ouverte.\n"
+                       "- Croix rouge ou cercle vide : le répéteur est inactif ou n'a pas d'adresse IP attribuée.\n"
+                       "- Rouge barré ou clé orange : le répéteur est actif mais aucune session n'est ouverte.\n"
                        "Si cet état subsiste vous pouvez essayer de forcer la création d'une session en cliquant sur le bouton \"Réauthentifier...\".\n"
                        "- Vert : le répéteur est actif et une session a été créée pour communiquer avec lui.",
         "tvdecoderTab": "Gérer le décodeur TV.\n"
                         "État de la connexion avec le décodeur :\n"
-                        "- Croix rouge : le décodeur est inactif ou n'a pas d'adresse IP attribuée.\n"
+                        "- Croix rouge ou cercle vide : le décodeur est inactif ou n'a pas d'adresse IP attribuée.\n"
                         "- Vert : le décodeur est actif."
     },
 

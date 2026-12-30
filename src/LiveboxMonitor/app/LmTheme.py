@@ -255,7 +255,15 @@ MODERN_STYLESHEET = """
     QTabBar::tab:hover {{ color: {text}; background: {press}; }}
     QTabBar::tab:selected {{ color: {accent}; border-bottom-color: {accent}; }}
 
-    QPushButton {{ background: {field}; color: {text}; border: 1px solid {border}; border-radius: 6px; padding: 5px 12px; }}
+    #sidebar {{ background: {surface}; border: 0; border-right: 1px solid {line}; }}
+    #sidebarScroll, #sidebarContent {{ background: transparent; }}
+    #sidebarTitle {{ font-weight: 600; }}
+    #sidebarGroup {{ color: {muted}; padding: 10px 0 3px 8px; }}
+    #pageSubtitle {{ color: {muted}; padding-bottom: 2px; }}
+    LmTabWidget::pane {{ border: 0; }}
+
+    QPushButton {{ background: {field}; color: {text}; border: 1px solid {border}; border-radius: 6px; padding: 5px 6px; }}
+    QDialog QPushButton {{ padding: 5px 12px; }}
     QPushButton:hover {{ background: {hover}; }}
     QPushButton:pressed {{ background: {press}; }}
     QPushButton:focus {{ border-color: {accent}; }}
@@ -264,8 +272,15 @@ MODERN_STYLESHEET = """
     QPushButton[role="danger"] {{ color: {error}; }}
     QPushButton:disabled {{ background: transparent; color: {disabled}; border-color: {line}; }}
     QPushButton#passShow {{ padding: 4px 0; }}
+    QPushButton#sidebarButton {{ text-align: left; background: transparent; border: 1px solid transparent; padding: 0 9px; }}
+    QPushButton#sidebarButton:hover {{ background: {hover}; }}
+    QPushButton#sidebarButton:focus {{ border-color: {accent}; }}
+    QPushButton#sidebarButton:checked {{ background: {accent_bg}; color: {accent}; }}
+    QPushButton#sidebarCollapse {{ background: transparent; border: 1px solid transparent; padding: 0; }}
+    QPushButton#sidebarCollapse:hover {{ background: {hover}; }}
+    QPushButton#sidebarCollapse:focus {{ border-color: {accent}; }}
 
-    QGroupBox {{ background: {surface}; border: 1px solid {line}; border-radius: 10px; margin-top: 20px; }}
+    QGroupBox {{ background: {surface}; border: 1px solid {line}; border-radius: 10px; margin-top: 17px; }}
     QGroupBox::title {{ subcontrol-origin: margin; subcontrol-position: top left; left: 2px; color: {muted}; }}
 
     QLineEdit, QPlainTextEdit, QTextEdit, QListWidget {{ background: {field}; color: {text}; border: 1px solid {border}; border-radius: 6px; }}
@@ -360,7 +375,10 @@ class LmTheme:
         # Setting color scheme is useful for elements drawn by the system like window title bars
         if can_set_scheme:
             hints.setColorScheme(QtCore.Qt.ColorScheme.Dark if LmTheme.Dark else QtCore.Qt.ColorScheme.Light)
-        app.setPalette(LmTheme.create_palette())
+        palette = LmTheme.create_palette()
+        app.setPalette(palette)
+        palette.setColor(QtGui.QPalette.ColorRole.Button, LmTheme.color("accent"))
+        app.setPalette(palette, "QSlider")      # Have a visible handle
         app.setStyleSheet(LmTheme.create_stylesheet())
 
 

@@ -15,6 +15,8 @@
 	- MacOS : `~/Library/Application Support/LiveboxMonitor`
 
 ## Personnalisation des icônes d'appareil existant <a id="perso"></a>
+Les icônes personnalisées sont toujours prioritaires, quel que soit le jeu d'icônes sélectionné dans les préférences (`Moderne` ou `Livebox`).
+
 Les nouvelles icônes doivent :
 - Se trouver dans un répertoire `custom_icons` à placer dans le répertoire de configuration décrit ci-dessus.
 - Être au format PNG.

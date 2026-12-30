@@ -15,6 +15,8 @@ from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmTask import LmTask
 from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.app.LmConfig import LmConf, set_application_style, set_livebox_model, release_check
+from LiveboxMonitor.app.LmTheme import LmTheme
+from LiveboxMonitor.app.LmSidebar import LmSidebar, LmPageHeader, LmTabWidget, SIDEBAR_WIDTH
 from LiveboxMonitor.api.LmSession import LmSession
 from LiveboxMonitor.api.LmApiRegistry import ApiRegistry
 from LiveboxMonitor.tabs import (LmDeviceListTab, LmInfoTab, LmGraphTab, LmDeviceInfoTab, LmEventsTab,
@@ -43,6 +45,30 @@ TAB_ORDER = [
     LmFirewallTab.TAB_NAME,
     LmPhoneTab.TAB_NAME,
     LmActionsTab.TAB_NAME
+]
+
+# Groups of tabs in the sidebar with their SVG icon, the last one is displayed at the bottom
+SIDEBAR_GROUPS = [
+    ("Monitoring", {
+        LmDeviceListTab.TAB_NAME: "monitor",
+        LmInfoTab.TAB_NAME: "gauge",
+        LmGraphTab.TAB_NAME: "chart-line",
+        LmDeviceInfoTab.TAB_NAME: "info",
+        LmEventsTab.TAB_NAME: "bell",
+        LmPhoneTab.TAB_NAME: "phone"
+    }),
+    ("Network", {
+        LmDhcpTab.TAB_NAME: "network",
+        LmNatPatTab.TAB_NAME: "route",
+        LmFirewallTab.TAB_NAME: "shield"
+    }),
+    ("Equipment", {
+        LmRepeaterTab.TAB_NAME: "router",
+        LmTvDecoderTab.TAB_NAME: "tv"
+    }),
+    ("", {
+        LmActionsTab.TAB_NAME: "zap"
+    })
 ]
 
 
@@ -99,7 +125,7 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
             self.load_device_list()
             self.init_repeaters()
             self.init_tvdecoders()
-            LmConfig.set_tooltips(self, "main")
+            LmConfig.set_tooltips(self._tab_widget.parentWidget(), "main")
             self._app_ready = True
             if not NO_THREAD:
                 self.start_event_loop()
@@ -123,7 +149,10 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
         QtCore.QCoreApplication.processEvents()
 
         # Tab Widgets
-        self._tab_widget = QtWidgets.QTabWidget(self, objectName="tabWidget")
+        if LmTheme.Modern:
+            self._tab_widget = LmTabWidget(self, objectName="tabWidget")
+        else:
+            self._tab_widget = QtWidgets.QTabWidget(self, objectName="tabWidget")
         self._tab_widget.setMovable(True)
         self._tab_widget.currentChanged.connect(self.tab_changed_event)
         self._tab_widget.tabBar().tabMoved.connect(self.tab_moved_event)
@@ -152,7 +181,57 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
                 case LmActionsTab.TAB_NAME:
                     self.create_actions_tab()
 
-        self.setCentralWidget(self._tab_widget)
+        if LmTheme.Modern:
+            self.create_sidebar()
+        else:
+            self.setCentralWidget(self._tab_widget)
+
+
+    ### Create the sidebar & page header replacing the tab bar with modern style
+    def create_sidebar(self):
+        groups = [(lx(title) if title else "", icons) for title, icons in SIDEBAR_GROUPS]
+        self._sidebar = LmSidebar(self._tab_widget, groups)
+        self._page_header = LmPageHeader(self._tab_widget)
+
+        page_box = QtWidgets.QVBoxLayout()
+        page_box.setContentsMargins(0, 0, 0, 0)
+        page_box.setSpacing(0)
+        page_box.addWidget(self._page_header, 0)
+        page_box.addWidget(self._tab_widget, 1)
+
+        central_widget = QtWidgets.QWidget(self, objectName="centralWidget")
+        hbox = QtWidgets.QHBoxLayout(central_widget)
+        hbox.setContentsMargins(0, 0, 0, 0)
+        hbox.setSpacing(0)
+        hbox.addWidget(self._sidebar, 0)
+        hbox.addLayout(page_box, 1)
+        self.setCentralWidget(central_widget)
+
+        # Display device counts in the header, delayed to be computed once for a series of changes
+        self._device_count_timer = QtCore.QTimer(self)
+        self._device_count_timer.setSingleShot(True)
+        self._device_count_timer.setInterval(200)
+        self._device_count_timer.timeout.connect(self.update_device_count)
+        model = self._device_list.model()
+        for signal in (model.rowsInserted, model.rowsRemoved, model.dataChanged, model.modelReset):
+            signal.connect(lambda *_: self._device_count_timer.isActive() or self._device_count_timer.start())
+
+
+    ### Update device counts in the page header
+    def update_device_count(self):
+        total = active = unknown = 0
+        for i in range(self._device_list.rowCount()):
+            if self._device_list.isRowHidden(i):
+                continue
+            total += 1
+            active_item = self._device_list.item(i, LmDeviceListTab.DevCol.Active)
+            if (active_item is not None) and active_item.data(QtCore.Qt.ItemDataRole.UserRole):
+                active += 1
+            name_item = self._device_list.item(i, LmDeviceListTab.DevCol.Name)
+            if (name_item is not None) and name_item.data(LmQtTools.ItemDataRole.BadgeRole):
+                unknown += 1
+        text = lx("Devices: {}   Active: {}   Unknown: {}").format(total, active, unknown) if total else ""
+        self._page_header.set_subtitle(self._device_list_tab, text)
 
 
     ### Reset the UI, e.g. after a change of profile
@@ -294,6 +373,8 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
     ### Restore main window size & position from configuration, returns True if window must be maximized
     def restore_window_geometry(self):
         rect = QtCore.QRect(100, 100, 1300, 102 + LmConfig.window_height(21))    # Default
+        if LmTheme.Modern:      # Add space for the sidebar if possible
+            rect.setWidth(max(1300, min(1300 + SIDEBAR_WIDTH, self.screen().availableGeometry().width() - 200)))
         maximized = False
 
         w = LmConf.Window

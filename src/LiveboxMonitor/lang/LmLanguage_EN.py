@@ -23,13 +23,13 @@ TOOLTIPS = {
         "actionTab": "Various actions, settings, preferences, and information about the application.",
         "repeaterTab": "Detailed information about the Wifi repeater and traffic statistics.\n"
                        "Connection status with the repeater:\n"
-                       "- Red cross: the repeater is inactive or does not have an assigned IP address.\n"
-                       "- Red barred: the repeater is active but no session is open.\n"
+                       "- Red cross or empty circle: the repeater is inactive or does not have an assigned IP address.\n"
+                       "- Red barred or orange key: the repeater is active but no session is open.\n"
                        "If this state persists you can try to force session creation by clicking the \"Resign...\" button.\n"
                        "- Green: the repeater is active and a session has been created to communicate with it.",
         "tvdecoderTab": "Manage the TV decoder.\n"
                         "Connection status with the decoder:\n"
-                       "- Red cross: the decoder is inactive or does not have an assigned IP address.\n"
+                       "- Red cross or empty circle: the decoder is inactive or does not have an assigned IP address.\n"
                        "- Green: the decoder is active."
     },
 

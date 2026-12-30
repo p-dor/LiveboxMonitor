@@ -467,6 +467,7 @@ class LmConf:
     UIStyle = DCFG_UI_STYLE
     ColorScheme = DCFG_COLOR_SCHEME
     DeviceIcons = DCFG_DEVICE_ICONS
+    SidebarCollapsed = False
     LogLevel = DCFG_LOG_LEVEL
     NoReleaseWarning = DCFG_NO_RELEASE_WARNING
     Repeaters = DCFG_REPEATERS
@@ -586,6 +587,9 @@ class LmConf:
             p = config.get("Device Icons")
             if p in LmTheme.DEVICE_ICONS:
                 LmConf.DeviceIcons = p
+            p = config.get("Sidebar Collapsed")
+            if p is not None:
+                LmConf.SidebarCollapsed = bool(p)
             p = config.get("Log Level")
             if p is not None:
                 LmConf.LogLevel = int(p)
@@ -989,6 +993,7 @@ class LmConf:
         config["UI Style"] = LmConf.UIStyle
         config["Color Scheme"] = LmConf.ColorScheme
         config["Device Icons"] = LmConf.DeviceIcons
+        config["Sidebar Collapsed"] = LmConf.SidebarCollapsed
         config["Log Level"] = LmConf.LogLevel
         config["No Release Warning"] = LmConf.NoReleaseWarning
         config["Repeaters"] = LmConf.Repeaters
