@@ -16,6 +16,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from enum import IntEnum
 
 from LiveboxMonitor.app import LmConfig
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.lang.LmLanguages import get_scheduler_label as lx
 from LiveboxMonitor.tools import LmTools
 
@@ -758,9 +759,9 @@ class WeeklyTimelineWidget(QtWidgets.QWidget):
         qp.setFont(font)
 
         # Colors
-        active_color = QtGui.QColor(200, 255, 200)
-        inactive_color = QtGui.QColor(255, 200, 200)
-        border_color = QtGui.QColor(150, 150, 150)
+        active_color = LmTheme.color("sched_on")
+        inactive_color = LmTheme.color("sched_off")
+        border_color = LmTheme.color("sched_border")
         text_color = self.palette().color(QtGui.QPalette.ColorRole.WindowText)
 
         # Retrieve intervals to draw (use temporary grid if dragging, otherwise self._schedule)
@@ -776,7 +777,7 @@ class WeeklyTimelineWidget(QtWidgets.QWidget):
 
             # Background
             qp.setPen(QtGui.QPen(border_color))
-            qp.setBrush(QtGui.QBrush(QtGui.QColor(245, 245, 245)))
+            qp.setBrush(QtGui.QBrush(LmTheme.color("sched_bg")))
             qp.drawRect(self.LEFT_MARGIN, y_row, total_width, row_height - 4)
 
             # Day label
@@ -790,13 +791,13 @@ class WeeklyTimelineWidget(QtWidgets.QWidget):
                     x1 = self.LEFT_MARGIN + int((s / 1440.0) * total_width)
                     x2 = self.LEFT_MARGIN + int((e / 1440.0) * total_width)
                     qp.setBrush(QtGui.QBrush(active_color if a else inactive_color))
-                    qp.setPen(QtGui.QPen(QtGui.QColor(120, 120, 120)))
+                    qp.setPen(QtGui.QPen(LmTheme.color("sched_slot")))
                     qp.drawRect(x1, y_row + 2, max(1, x2 - x1), row_height - 8)
 
         # Draw hour separators and labels on top
         for h in range(25):
             x = self.LEFT_MARGIN + int((h / 24.0) * total_width)
-            qp.setPen(QtGui.QPen(QtGui.QColor(180, 180, 180)))
+            qp.setPen(QtGui.QPen(LmTheme.color("sched_line")))
             qp.drawLine(x, y - 5, x, y + (7 * row_height) - 4)
 
             # Hour label

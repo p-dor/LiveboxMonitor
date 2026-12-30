@@ -8,6 +8,7 @@ from PyQt6 import QtCore, QtWidgets
 
 from LiveboxMonitor.app import LmConfig, LmFwlTools
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget, NumericSortItem, CenteredIconsDelegate
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.dlg.LmFirewallLevels import FirewallLevelsDialog
 from LiveboxMonitor.dlg.LmPingResponse import PingResponseDialog
 from LiveboxMonitor.dlg.LmFirewallRule import FirewallRuleDialog, ACTIONS
@@ -471,7 +472,7 @@ class LmFirewall:
         except Exception as e:
             self.display_error(str(e))
             self._ipv4_fwl_level.setText(lx("Error"))
-            self._ipv4_fwl_level.setStyleSheet("font-weight: bold; color: red;")
+            self._ipv4_fwl_level.setStyleSheet(f"font-weight: bold; {LmTheme.text_style('error')}")
         else:
             self.process_firewall_v4_level_change(firewall_ipv4_level)
 
@@ -480,7 +481,7 @@ class LmFirewall:
         except Exception as e:
             self.display_error(str(e))
             self._ipv6_fwl_level.setText(lx("Error"))
-            self._ipv6_fwl_level.setStyleSheet("font-weight: bold; color: red;")
+            self._ipv6_fwl_level.setStyleSheet(f"font-weight: bold; {LmTheme.text_style('error')}")
         else:
             self.process_firewall_v6_level_change(firewall_ipv6_level)
 

@@ -61,7 +61,7 @@ class LmTableWidget(QtWidgets.QTableWidget):
         header = self.horizontalHeader()
         header.setStyleSheet(LmConfig.LIST_HEADER_STYLESHEET)
         header.setFont(LmConfig.LIST_HEADER_FONT)
-        header.setFixedHeight(LmConf.ListHeaderHeight)
+        header.setFixedHeight(LmConfig.header_height())
 
         header = self.verticalHeader()
         header.setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Fixed)

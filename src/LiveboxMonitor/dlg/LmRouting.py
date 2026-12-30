@@ -9,6 +9,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmConfig
 from LiveboxMonitor.app.LmIcons import LmIcon
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget, CenteredIconsDelegate, NumericSortItem
 from LiveboxMonitor.lang.LmLanguages import get_routing_label as lx, get_actions_message as mx
 from LiveboxMonitor.tools import LmTools
@@ -237,7 +238,7 @@ class RoutingSetupDialog(QtWidgets.QDialog):
                 item.setData(QtCore.Qt.ItemDataRole.UserRole, status)
             case _:     # Can be "Error"
                 item = QtWidgets.QTableWidgetItem(status)
-                item.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
+                item.setForeground(LmTheme.color("error"))
                 item.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         return item
 

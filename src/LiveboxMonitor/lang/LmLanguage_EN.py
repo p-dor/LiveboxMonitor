@@ -952,10 +952,15 @@ TOOLTIPS = {
         "preventSleepMode": "Allows you to prevent your computer from going to sleep while this\n"
                             "program is running. Useful for keeping the application running continuously, for example for\n"
                             "statistics export or real-time notification generation.",
-        "nativeUIStyle": "By default, the \"Fusion\" style is used on all platforms.\n"
-                         "This option allows Windows and MacOS platforms to use\n"
-                         "a more native graphical style.\n"
-                         "It has no effect on Linux platforms.",
+        "uiStyleLabel": "Graphical style of the interface.",
+        "uiStyleCombo": "Graphical style of the interface:\n"
+                        "- Modern: same style on all platforms, with a light or dark theme.\n"
+                        "- Classic: \"Fusion\" style used in the previous versions.\n"
+                        "- Native: more native style on Windows and MacOS platforms. Equivalent to the\n"
+                        "  classic style on Linux platforms.",
+        "colorSchemeLabel": "Color theme of the modern style.",
+        "colorSchemeCombo": "Color theme of the modern style. \"System\" follows the light or dark theme of the\n"
+                            "operating system when the program starts.",
         "savePasswords": "Allows you to save passwords in the configuration (encrypted) to avoid\n"
                          "having to re-enter them each time the program starts."
     },

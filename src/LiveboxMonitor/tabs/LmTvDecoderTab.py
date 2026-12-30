@@ -9,6 +9,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmThread import LmThread
 from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.api.LmSession import DEFAULT_TIMEOUT
@@ -902,7 +903,7 @@ class LmTvHandler:
     def set_status_field(self, field, value):
         if value is None:
             field.setText(lx("Error"))
-            field.setStyleSheet("QLabel {color:red}")
+            field.setStyleSheet(LmTheme.text_style("error"))
         else:
             field.setText(value)
             field.setStyleSheet("")

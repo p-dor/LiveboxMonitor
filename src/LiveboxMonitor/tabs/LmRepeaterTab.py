@@ -7,6 +7,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmThread import LmThread
 from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget
@@ -433,19 +434,19 @@ class LmRepeater:
             down = QtWidgets.QTableWidgetItem(LmTools.fmt_bytes(down_bytes))
             down.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             if down_errors:
-                down.setForeground(QtCore.Qt.GlobalColor.red)
+                down.setForeground(LmTheme.color("error"))
             r._stats_list.setItem(list_line, StatsCol.Down, down)
 
             up = QtWidgets.QTableWidgetItem(LmTools.fmt_bytes(up_bytes))
             up.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             if up_errors:
-                up.setForeground(QtCore.Qt.GlobalColor.red)
+                up.setForeground(LmTheme.color("error"))
             r._stats_list.setItem(list_line, StatsCol.Up, up)
 
             if down_rate_bytes:
                 down_rate = QtWidgets.QTableWidgetItem(LmTools.fmt_rate(down_rate_bytes, LmConf.RateInBits))
                 if down_delta_errors:
-                    down_rate.setForeground(QtCore.Qt.GlobalColor.red)
+                    down_rate.setForeground(LmTheme.color("error"))
                 down_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             else:
                 down_rate = QtWidgets.QTableWidgetItem("")
@@ -454,7 +455,7 @@ class LmRepeater:
             if up_rate_bytes:
                 up_rate = QtWidgets.QTableWidgetItem(LmTools.fmt_rate(up_rate_bytes, LmConf.RateInBits))
                 if up_delta_errors:
-                    up_rate.setForeground(QtCore.Qt.GlobalColor.red)
+                    up_rate.setForeground(LmTheme.color("error"))
                 up_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             else:
                 up_rate = QtWidgets.QTableWidgetItem("")

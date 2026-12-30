@@ -1088,7 +1088,14 @@ LABELS = {
         "Bits per second": "Bits par seconde",
         "Realtime wifi device statistics": "Statistiques temps réel des appareils wifi",
         "Prevent sleep mode": "Empêcher la mise en veille",
-        "Use native graphical interface style": "Utiliser le style d'interface graphique natif",
+        "Interface Style": "Style Interface",
+        "Modern": "Moderne",
+        "Classic": "Classique",
+        "Native": "Natif",
+        "Color Scheme": "Thème",
+        "System": "Système",
+        "Light": "Clair",
+        "Dark": "Sombre",
         "Save passwords": "Enregistrer les mots de passe",
         "Preferences": "Préférences",
         "Cancel": "Annuler",
@@ -2119,10 +2126,15 @@ TOOLTIPS = {
         "preventSleepMode": "Permet d'empêcher votre ordinateur de se mettre en veille pendant l'exécution de ce\n"
                             "programme. Utile pour laisser tourner l'application en permanence, par exemple pour\n"
                             "l'export des statistiques ou pour la génération de notifications en temps réel.",
-        "nativeUIStyle": "Par défaut le style \"Fusion\" est utilisé sur toutes les plateformes.\n"
-                         "Cette option permet sur les plateformes Windows et MacOS d'utiliser\n"
-                         "un style graphique plus natif.\n"
-                         "Elle n'a aucun effet sur les plateformes Linux.",
+        "uiStyleLabel": "Style graphique de l'interface.",
+        "uiStyleCombo": "Style graphique de l'interface :\n"
+                        "- Moderne : style identique sur toutes les plateformes, avec un thème clair ou sombre.\n"
+                        "- Classique : style \"Fusion\" utilisé dans les versions précédentes.\n"
+                        "- Natif : style plus natif sur les plateformes Windows et MacOS. Équivalent au\n"
+                        "  style classique sur les plateformes Linux.",
+        "colorSchemeLabel": "Thème de couleurs du style moderne.",
+        "colorSchemeCombo": "Thème de couleurs du style moderne. \"Système\" reprend le thème clair ou sombre\n"
+                            "du système d'exploitation au lancement du programme.",
         "savePasswords": "Permet de sauver les mots de passe dans la configuration (encryptés) pour éviter\n"
                          "d'avoir à les retaper à chaque lancement."
     },

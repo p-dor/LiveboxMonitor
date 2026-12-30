@@ -8,6 +8,7 @@ from LiveboxMonitor.app import LmGenApiDocumentation
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.app.LmConfig import LmConf, set_application_style
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.dlg.LmPrefs import PrefsDialog
 from LiveboxMonitor.dlg.LmEmailSetup import EmailSetupDialog
 from LiveboxMonitor.dlg.LmWifiConfig import WifiConfigDialog
@@ -220,7 +221,7 @@ class LmActions:
         about_widgets.addWidget(QtWidgets.QLabel(lx("An Open Source project")), 0, QtCore.Qt.AlignmentFlag.AlignHCenter)
 
         open_source_url = QtWidgets.QLabel(__url__, objectName="openSourceURL")
-        open_source_url.setStyleSheet("QLabel { color : blue }")
+        open_source_url.setStyleSheet(LmTheme.text_style("link"))
         open_source_url.mousePressEvent = self.open_source_button_click
         about_widgets.addWidget(open_source_url, 0, QtCore.Qt.AlignmentFlag.AlignHCenter)
 

@@ -5,6 +5,7 @@ import webbrowser
 from PyQt6 import QtCore, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.lang.LmLanguages import get_release_warning_label as lx
 
 from LiveboxMonitor.__init__ import __url__, __version__
@@ -24,7 +25,7 @@ class ReleaseWarningDialog(QtWidgets.QDialog):
         curr_release_label = QtWidgets.QLabel(lx("You are using release {0}.").format(__version__), objectName="creal")
         warn_box.addWidget(curr_release_label)
         download_url = QtWidgets.QLabel(__url__, objectName="downloadURL")
-        download_url.setStyleSheet("QLabel { color : blue }")
+        download_url.setStyleSheet(LmTheme.text_style("link"))
         download_url.mousePressEvent = self.download_url_click
         warn_box.addWidget(download_url, 0, QtCore.Qt.AlignmentFlag.AlignHCenter)
 
