@@ -268,7 +268,8 @@ MODERN_STYLESHEET = """
     LmTabWidget::pane {{ border: 0; }}
 
     QPushButton {{ background: {field}; color: {text}; border: 1px solid {border}; border-radius: 6px; padding: 5px 6px; }}
-    QDialog QPushButton {{ padding: 5px 12px; min-width: 66px; }}
+    QDialog QPushButton {{ padding: 5px 12px; }}
+    QDialog QPushButton#ok, QDialog QPushButton#cancel, QDialogButtonBox QPushButton {{ min-width: 66px; }}
     QPushButton:hover {{ background: {hover}; }}
     QPushButton:pressed {{ background: {press}; }}
     QPushButton:focus {{ border-color: {accent}; }}
@@ -276,7 +277,7 @@ MODERN_STYLESHEET = """
     QPushButton:default:hover, QPushButton[role="primary"]:hover {{ background: {accent_hover}; }}
     QPushButton[role="danger"] {{ color: {error}; }}
     QPushButton:disabled {{ background: transparent; color: {disabled}; border-color: {line}; }}
-    QPushButton#passShow {{ padding: 5px 0; min-width: 0; }}
+    QPushButton#passShow {{ padding: 5px 0; }}
     QPushButton#passShow:checked {{ background: {accent_bg}; border-color: {accent}; }}
     QPushButton#sidebarButton {{ text-align: left; background: transparent; border: 1px solid transparent; padding: 0 9px; }}
     QPushButton#sidebarButton:hover {{ background: {hover}; }}
