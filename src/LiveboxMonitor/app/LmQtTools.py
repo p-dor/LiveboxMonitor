@@ -25,6 +25,8 @@ class ValQual(IntEnum):
 class ItemDataRole(IntEnum):
     ExportRole = QtCore.Qt.ItemDataRole.UserRole + 1
     IconRole = QtCore.Qt.ItemDataRole.UserRole + 2
+    BadgeRole = QtCore.Qt.ItemDataRole.UserRole + 3         # Display text as a badge, modern style only
+    UnreachableRole = QtCore.Qt.ItemDataRole.UserRole + 4   # Add an unreachable icon after the text, modern style only
 
 
 # ################################ Tools ################################

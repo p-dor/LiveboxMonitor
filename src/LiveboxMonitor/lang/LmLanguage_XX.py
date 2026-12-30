@@ -52,6 +52,7 @@ LABELS = {
         "<None>": "",
         "Unknown": "",
         "UNKNOWN": "",
+        "Unreachable": "",
         "Assigning names to unknown devices...": "",
         "Loading devices information...": "",
         "Guest 2.4GHz": "",

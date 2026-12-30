@@ -39,6 +39,7 @@ LABELS = {
         "<None>": "<Aucun>",
         "Unknown": "Inconnu",
         "UNKNOWN": "INCONNU",
+        "Unreachable": "Injoignable",
         "Assigning names to unknown devices...": "Attribution de nom aux appareils inconnus...",
         "Loading devices information...": "Chargement des informations sur les appareils...",
         "Guest 2.4GHz": "Invité 2.4GHz",

@@ -64,7 +64,7 @@ class LmDeviceList:
                                        DevCol.Name: [lx("Name"), 400, "dlist_Name"],
                                        DevCol.LBName: [lx("Livebox Name"), 400, "dlist_LBName"],
                                        DevCol.MAC: [lx("MAC"), 120, "dlist_MAC"],
-                                       DevCol.IP: [lx("IP"), 105, "dlist_IP"],
+                                       DevCol.IP: [lx("IP"), 125 if LmTheme.Modern else 105, "dlist_IP"],
                                        DevCol.Link: [lx("Link"), 150, "dlist_Link"],
                                        DevCol.Active: [lx("A"), 0 if LmConf.OnlyActiveDevices else 10, "dlist_Active"],
                                        DevCol.Wifi: [lx("Wifi"), 70, "dlist_Wifi"],
@@ -75,7 +75,7 @@ class LmDeviceList:
                                        DevCol.UpRate: [lx("TxRate"), 75, "dlist_TxRate"]})
         self._device_list.set_header_resize([DevCol.Name, DevCol.LBName, DevCol.Link])
         self._device_list.set_standard_setup(self)
-        self._device_list.setItemDelegate(CenteredIconsDelegate(self, ICON_COLUMNS))
+        self._device_list.setItemDelegate(CenteredIconsDelegate(self, ICON_COLUMNS, DevCol.Active))
 
         # Button bar
         hbox = QtWidgets.QHBoxLayout()
@@ -530,9 +530,10 @@ class LmDeviceList:
             name = QtWidgets.QTableWidgetItem(LmConf.MacAddrTable[mac_addr])
         except KeyError:
             name = QtWidgets.QTableWidgetItem(lx("UNKNOWN"))
-            name.setBackground(LmTheme.color("unknown_bg"))
             if LmTheme.Modern:
-                name.setForeground(LmTheme.color("error"))
+                name.setData(LmQtTools.ItemDataRole.BadgeRole, True)
+            else:
+                name.setBackground(LmTheme.color("unknown_bg"))
         table.setItem(line, name_col, name)
         
 
@@ -569,6 +570,10 @@ class LmDeviceList:
             ip.setData(QtCore.Qt.ItemDataRole.UserRole, 0)
         if reacheable_status != "reachable":
             ip.setForeground(LmTheme.color("error"))
+            if ipv4:
+                ip.setData(LmQtTools.ItemDataRole.UnreachableRole, True)
+                if LmConf.Tooltips:
+                    ip.setToolTip(lx("Unreachable"))
         if reserved:
             ip.setFont(LmQtTools.BOLD_FONT)
         return ip
