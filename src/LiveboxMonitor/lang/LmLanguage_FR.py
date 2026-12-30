@@ -769,6 +769,8 @@ LABELS = {
     # Actions - Reboot history
     "rhistory": {
         "Boot Date": "Date Redémarrage",
+        "Boot Cause": "Cause Redémarrage",
+        "Firmware Updated": "Firmware Mis à Jour",
         "Boot Reason": "Raison Redémarrage",
         "Shutdown Date": "Date Arrêt",
         "Shutdown Reason": "Raison Arrêt",
@@ -931,10 +933,14 @@ LABELS = {
     },
 
     # Actions - Call API - no translation required
-    "callapi": {},
+    "callapi": {
+        "Path": "Chemin"
+    },
 
     # Repeater
     "repeater": {
+        "Guest 2.4GHz": "Invité 2.4GHz",
+        "Guest 5GHz": "Invité 5GHz",
         "Name": "Nom",
         "RxRate": "TauxRx",
         "TxRate": "TauxTx",
@@ -960,11 +966,18 @@ LABELS = {
         "Exporting all information...": "Export de toutes les informations...",
         "Repeater Information": "Informations Répéteurs",
         "Model Name": "Nom Modèle",
+        "Manufacturer": "Fabricant",
         "Repeater Up Time": "Temps Fonctionnement",
         "Serial Number": "Numéro de série",
         "Hardware Version": "Version Matériel",
         "Software Version": "Version Logiciel",
         "Orange Firmware Version": "Version Firmware Orange",
+        "Backup Firmware Version": "Version Firmware Secours",
+        "Last Firmware Upgrade": "Dernière Mise à Jour Firmware",
+        "Total Memory": "Mémoire Totale",
+        "Free Memory": "Mémoire Libre",
+        "CPU Usage": "Utilisation CPU",
+        "Temperatures": "Températures",
         "Country": "Pays",
         "Total Number Of Reboots": "Nb Total de Redémarrages",
         "Time": "Heure",
@@ -1005,6 +1018,11 @@ LABELS = {
         "Max Associated Devices": "Appareils Associés Max",
         "Active Associated Devices": "Appareils Associés Actifs",
         "Noise": "Bruit",
+        "Signal Strength": "Force du Signal",
+        "Reception Rate": "Débit Réception",
+        "Transmission Rate": "Débit Émission",
+        "Transmit Power": "Puissance Émission",
+        "Automatic": "Automatique",
         "Antenna Defect": "Défaut Antenne",
         "LAN Information": "Informations LAN",
         "Link Status": "Statut Lien",
@@ -1012,9 +1030,11 @@ LABELS = {
         "Connection Status": "Statut Connexion",
         "Last Connection Error": "Dernière Erreur Connexion",
         "IP Address": "Adresse IP",
+        "Subnet Mask": "Masque de Sous-réseau",
         "Remote Gateway": "Passerelle",
         "DNS Servers": "Serveurs DNS",
         "IPv6 Address": "Adresse IPv6",
+        "IPv6 Prefix": "Préfixe IPv6",
         "Link to the Livebox": "Lien à la Livebox",
         "Livebox link Infos": "Infos Lien Livebox",
         "Current Bit Rate": "Débit",
@@ -1808,6 +1828,9 @@ TOOLTIPS = {
         "reboot_BootReason": "La raison de ce démarrage.\n"
                              "Typiquement \"NMC\" ou \"POR\" indique un démarrage forcé par logiciel et \"Unsupported chipset\"\n"
                              "un redémarrage causé par une coupure de courant ou l'interrupteur.",
+        "reboot_BootCause": "Le type de redémarrage, par exemple \"LocalReboot\" ou \"LocalFactoryReset\".",
+        "reboot_PrplBootReason": "La raison de ce redémarrage, telle que donnée par le programme qui l'a demandé.",
+        "reboot_FirmwareUpdated": "Indique si le firmware a été mis à jour par ce redémarrage.",
         "reboot_ShutdownDate": "La date et heure de l'arrêt.",
         "reboot_ShutdownReason": "La raison de cet arrêt.\n"
                                  "Typiquement vide pour une coupure de courant, \"Upgrade\" pour une mise à jour logiciel et \"GUI_Reboot\" pour\n"
@@ -1964,6 +1987,9 @@ TOOLTIPS = {
         "presetCombo": "Liste d'appels prédéfinis.",
         "service": "Indiquer le nom du service, par exemple \"NMC\".",
         "method": "Indiquer le nom de la méthode, par exemple \"get\".",
+        "path": "Indiquer le chemin de la ressource, par exemple \"Device.DeviceInfo.\" pour un objet - avec un point final -\n"
+                "ou \"Device.DeviceInfo.UpTime\" pour une seule valeur. Nom de la commande si la méthode est \"Command\".",
+        "prplMethod": "\"Get\" pour lire une ressource, \"Command\" pour exécuter une commande, par exemple \"Device.Reboot()\".",
         "parametersEdit": "Indiquer les paramètres à utiliser, au format JSON.",
         "call": "Appelle l'API correspondante.",
         "replyEdit": "Affiche la réponse de l'appel."
@@ -1977,19 +2003,21 @@ TOOLTIPS = {
         "stats_Rx": "Nombre d'octets reçus par l'interface.\n"
                     "La fenêtre de temps de ce total n'est pas connue.\n"
                     "S'affiche en rouge si des erreurs de transmission sont détectées.\n"
-                    "Attention ce compteur est circulaire et ne dépasse pas les 4 Go.",
+                    "Attention ce compteur est circulaire et ne dépasse pas les 4 Go, sauf pour les répéteurs Wifi 7.",
         "stats_Tx": "Nombre d'octets envoyés par l'interface.\n"
                     "La fenêtre de temps de ce total n'est pas connue.\n"
                     "S'affiche en rouge si des erreurs de transmission sont détectées.\n"
-                    "Attention ce compteur est circulaire et ne dépasse pas les 4 Go.",
+                    "Attention ce compteur est circulaire et ne dépasse pas les 4 Go, sauf pour les répéteurs Wifi 7.",
         "stats_RxRate": "Débit de réception de l'interface dans les trois dernières secondes.\n"
                         "La fréquence est réglable dans les préférences.\n"
                         "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.",
         "stats_TxRate": "Débit d'émission de l'interface dans les trois dernières secondes.\n"
                         "La fréquence est réglable dans les préférences.\n"
                         "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.",
-        "wifiOn": "Permet d'activer l'interface Wifi du répéteur.",
-        "wifiOff": "Permet de désactiver l'interface Wifi du répéteur.",
+        "wifiOn": "Permet d'activer l'interface Wifi du répéteur.\n"
+                  "Non disponible pour les répéteurs Wifi 7, leur Wifi étant contrôlé par la Livebox.",
+        "wifiOff": "Permet de désactiver l'interface Wifi du répéteur.\n"
+                  "Non disponible pour les répéteurs Wifi 7, leur Wifi étant contrôlé par la Livebox.",
         "schedulerConfig": "Permet de configurer le planificateur Wifi du répéteur.",
         "schedulerOn": "Permet d'activer le planificateur Wifi du répéteur.",
         "schedulerOff": "Permet de désactiver le planificateur Wifi du répéteur.",
@@ -2351,6 +2379,7 @@ MESSAGES = {
     # Repeater
     "repeater": {
         "cnxErr": "Impossible de se connecter au répéteur {} ({}).",
+        "locked": "Trop de mots de passe erronés, le répéteur {} ({}) est verrouillé pendant {} secondes.",
         "noSign": "Non connecté au répéteur.",
         "createFileErr": "Impossible de créer le fichier.",
         "saveFileErr": "Impossible d'enregistrer le fichier.",

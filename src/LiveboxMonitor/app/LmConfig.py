@@ -180,7 +180,9 @@ DEVICE_TYPES = [
     {"Key": "Window Sensor",               "Name": "Window Sensor",              "Icon": "e_door_sensor.png"},
     {"Key": "Computer",                    "Name": "Windows Computer",           "Icon": "e_ordibureau_windows.png"},
     {"Key": "SAH AP",                      "Name": "Wi-Fi Repeater",             "Icon": "e_pointacceswifi.png"},
-    {"Key": "repeteurwifi6",               "Name": "Wi-Fi Repeater 6",           "Icon": "e_pointacceswifi.png"}
+    {"Key": "repeteurwifi6",               "Name": "Wi-Fi Repeater 6",           "Icon": "e_pointacceswifi.png"},
+    {"Key": "repeteurwifi7",               "Name": "Wi-Fi Repeater 7",           "Icon": "e_pointacceswifi.png"},
+    {"Key": "HNID_WIFI_EXTENDER_PLUS",     "Name": "Wi-Fi Repeater 7",           "Icon": "e_pointacceswifi.png"}
 ]
 
 

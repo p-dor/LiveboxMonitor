@@ -642,6 +642,9 @@ TOOLTIPS = {
         "reboot_BootReason": "The reason for this startup.\n"
                              "Typically \"NMC\" or \"POR\" indicates a software-forced startup and \"Unsupported chipset\"\n"
                              "a reboot caused by a power outage or the switch.",
+        "reboot_BootCause": "The type of reboot, for example \"LocalReboot\" or \"LocalFactoryReset\".",
+        "reboot_PrplBootReason": "The reason for this reboot, as given by the program which requested it.",
+        "reboot_FirmwareUpdated": "Indicates if the firmware was updated by this reboot.",
         "reboot_ShutdownDate": "Shutdown date and time.",
         "reboot_ShutdownReason": "The reason for this shutdown.\n"
                                  "Typically empty for a power outage, \"Upgrade\" for a software update, and \"GUI_Reboot\" for\n"
@@ -798,6 +801,9 @@ TOOLTIPS = {
         "presetCombo": "List of predefined calls.",
         "service": "Service name, for example \"NMC\".",
         "method": "Method name, for example \"get\".",
+        "path": "Resource path, for example \"Device.DeviceInfo.\" for an object - with a trailing dot -\n"
+                "or \"Device.DeviceInfo.UpTime\" for a single value. Command name if the method is \"Command\".",
+        "prplMethod": "\"Get\" to read a resource, \"Command\" to execute a command, for example \"Device.Reboot()\".",
         "parametersEdit": "Parameters to use, JSON format.",
         "call": "Trigger the corresponding API call.",
         "replyEdit": "Displays API call response, JSON format."
@@ -811,19 +817,21 @@ TOOLTIPS = {
         "stats_Rx": "Number of bytes received by the interface.\n"
                     "The time window for this total is unknown.\n"
                     "Displays in red if transmission errors are detected.\n"
-                    "Note: this counter is circular and does not exceed 4 GB.",
+                    "Note: this counter is circular and does not exceed 4 GB, except for Wifi 7 repeaters.",
         "stats_Tx": "Number of bytes sent by the interface.\n"
                     "The time window for this total is unknown.\n"
                     "Displays in red if transmission errors are detected.\n"
-                    "Note: this counter is circular and does not exceed 4 GB.",
+                    "Note: this counter is circular and does not exceed 4 GB, except for Wifi 7 repeaters.",
         "stats_RxRate": "Reception rate of the interface over the last three seconds.\n"
                         "The frequency can be set in the preferences.\n"
                         "Expressed in bytes or bits per second depending on the unit selected in preferences.",
         "stats_TxRate": "Transmission rate of the interface over the last three seconds.\n"
                         "The frequency can be set in the preferences.\n"
                         "Expressed in bytes or bits per second depending on the unit selected in preferences.",
-        "wifiOn": "Allows you to enable the repeater's Wifi interface.",
-        "wifiOff": "Allows you to disable the repeater's Wifi interface.",
+        "wifiOn": "Allows you to enable the repeater's Wifi interface.\n"
+                  "Not available for Wifi 7 repeaters, as their Wifi is controlled by the Livebox.",
+        "wifiOff": "Allows you to disable the repeater's Wifi interface.\n"
+                  "Not available for Wifi 7 repeaters, as their Wifi is controlled by the Livebox.",
         "schedulerConfig": "Allows you to configure the Wifi scheduler of the repeater.",
         "schedulerOn": "Allows you to enable the Wifi scheduler of the repeater.",
         "schedulerOff": "Allows you to disable the Wifi scheduler of the repeater.",

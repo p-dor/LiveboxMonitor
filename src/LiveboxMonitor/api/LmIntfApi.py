@@ -60,6 +60,11 @@ class IntfApi(LmApi):
         return base, radio, vap
 
 
+    ### Get information about the Wifi link with the Livebox - only for prplOS repeaters
+    def get_wifi_uplink(self):
+        return None
+
+
     ### Get ONT Interface setup - if ONT intf not given will take the first one found
     def get_ont_mibs(self, ont_intf=None):
         if not ont_intf:
