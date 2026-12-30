@@ -140,7 +140,7 @@ class SidebarButton(QtWidgets.QPushButton):
 # ################################ Sidebar ################################
 class LmSidebar(QtWidgets.QFrame):
     # Groups is a list of (title, dictionary of SVG icons by tab name), unknown tabs are added to the first group.
-    # The last group is displayed at the bottom of the sidebar.
+    # The last group is displayed at the bottom of the sidebar, below a separator.
     def __init__(self, tab_widget, groups, parent=None):
         super().__init__(parent, objectName="sidebar")
         self._tab_widget = tab_widget
@@ -165,24 +165,24 @@ class LmSidebar(QtWidgets.QFrame):
         header_box.addWidget(self._app_name, 1)
         header_box.addWidget(self._collapse_button)
 
-        # Groups, scrollable in case the window is too small to display all tabs
+        # Groups, scrollable in case the window is too small to display all tabs, except the last one always visible
         content = QtWidgets.QWidget(objectName="sidebarContent")
         content_box = QtWidgets.QVBoxLayout(content)
         content_box.setContentsMargins(0, 0, 0, 0)
         content_box.setSpacing(2)
         self._group_labels = []
         self._group_boxes = []
-        for i, (title, _) in enumerate(groups):
-            if i == len(groups) - 1:
-                content_box.addStretch(1)
+        for title, _ in groups:
             label = QtWidgets.QLabel(title, objectName="sidebarGroup")
             box = QtWidgets.QVBoxLayout()
             box.setContentsMargins(0, 0, 0, 0)
             box.setSpacing(2)
             self._group_labels.append(label)
             self._group_boxes.append(box)
+        for label, box in zip(self._group_labels[:-1], self._group_boxes[:-1]):
             content_box.addWidget(label)
             content_box.addLayout(box)
+        content_box.addStretch(1)
         self._scroll_area = QtWidgets.QScrollArea(objectName="sidebarScroll")
         self._scroll_area.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
         self._scroll_area.setWidgetResizable(True)
@@ -190,11 +190,20 @@ class LmSidebar(QtWidgets.QFrame):
         self._scroll_area.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
         self._scroll_area.setWidget(content)
 
+        # Separator between the last group and the other ones
+        separator = QtWidgets.QFrame(objectName="sidebarSeparator")
+        separator.setFixedHeight(1)
+
         vbox = QtWidgets.QVBoxLayout(self)
         vbox.setContentsMargins(8, 10, 8, 8)
         vbox.setSpacing(0)
         vbox.addLayout(header_box)
         vbox.addWidget(self._scroll_area, 1)
+        vbox.addSpacing(8)
+        vbox.addWidget(separator)
+        vbox.addSpacing(8)
+        vbox.addWidget(self._group_labels[-1])
+        vbox.addLayout(self._group_boxes[-1])
 
         # Refresh is delayed to be done once for a series of changes
         self._refresh_timer = QtCore.QTimer(self)
@@ -204,6 +213,13 @@ class LmSidebar(QtWidgets.QFrame):
         tab_widget.tabs_changed.connect(self._refresh_timer.start)
         tab_widget.currentChanged.connect(self.refresh)
         self.refresh()
+
+
+    ### Stop following the tabs, must be called when the window is no longer used as the style can then change
+    def stop(self):
+        self._refresh_timer.stop()
+        self._tab_widget.tabs_changed.disconnect(self._refresh_timer.start)
+        self._tab_widget.currentChanged.disconnect(self.refresh)
 
 
     ### Is the sidebar collapsed?

@@ -95,6 +95,7 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
         self._reset_flag = False
         self._app_ready = False
         self._status_bar = None
+        self._sidebar = None
         self._protocol_numbers = {}
         self._autodiag_dialog = None
         self._repeaters = []
@@ -446,6 +447,9 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
         self.signout_repeaters()
         self.signout()
         self._app_ready = False
+        if self._sidebar is not None:
+            self._sidebar.stop()
+            self._sidebar = None
 
 
     ### Sign in to Livebox

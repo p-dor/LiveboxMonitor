@@ -142,7 +142,8 @@ BUTTON_ICONS = {
     "getApiDoc": "file-text",
     "quit": "log-out",
     "resign": "key-round",
-    "resetCache": "refresh-cw"
+    "resetCache": "refresh-cw",
+    "passShow": "eye"
 }
 
 # Main action of tabs, by tooltips key & Qt object name, modern style only
@@ -151,6 +152,9 @@ PRIMARY_BUTTONS = [("dlist", "refresh"), ("dinfo", "refresh"), ("dhcp", "refresh
 
 # Buttons with strong consequences by Qt object name, modern style only
 DANGER_BUTTONS = ["deleteAllPat", "deleteAllPtf", "deleteAllFwl", "deleteAllCalls", "deleteAllContacts", "resetLivebox", "resetRepeater"]
+
+# Buttons displaying only their icon by Qt object name, modern style only
+ICON_ONLY_BUTTONS = ["passShow"]
 
 # Colors used with classic and native styles
 CLASSIC_COLORS = {
@@ -257,13 +261,14 @@ MODERN_STYLESHEET = """
 
     #sidebar {{ background: {surface}; border: 0; border-right: 1px solid {line}; }}
     #sidebarScroll, #sidebarContent {{ background: transparent; }}
+    #sidebarSeparator {{ background: {border}; border: 0; }}
     #sidebarTitle {{ font-weight: 600; }}
     #sidebarGroup {{ color: {muted}; padding: 10px 0 3px 8px; }}
     #pageSubtitle {{ color: {muted}; padding-bottom: 2px; }}
     LmTabWidget::pane {{ border: 0; }}
 
     QPushButton {{ background: {field}; color: {text}; border: 1px solid {border}; border-radius: 6px; padding: 5px 6px; }}
-    QDialog QPushButton {{ padding: 5px 12px; }}
+    QDialog QPushButton {{ padding: 5px 12px; min-width: 66px; }}
     QPushButton:hover {{ background: {hover}; }}
     QPushButton:pressed {{ background: {press}; }}
     QPushButton:focus {{ border-color: {accent}; }}
@@ -271,7 +276,8 @@ MODERN_STYLESHEET = """
     QPushButton:default:hover, QPushButton[role="primary"]:hover {{ background: {accent_hover}; }}
     QPushButton[role="danger"] {{ color: {error}; }}
     QPushButton:disabled {{ background: transparent; color: {disabled}; border-color: {line}; }}
-    QPushButton#passShow {{ padding: 4px 0; }}
+    QPushButton#passShow {{ padding: 5px 0; min-width: 0; }}
+    QPushButton#passShow:checked {{ background: {accent_bg}; border-color: {accent}; }}
     QPushButton#sidebarButton {{ text-align: left; background: transparent; border: 1px solid transparent; padding: 0 9px; }}
     QPushButton#sidebarButton:hover {{ background: {hover}; }}
     QPushButton#sidebarButton:focus {{ border-color: {accent}; }}
@@ -590,6 +596,14 @@ class LmTheme:
             name = button.objectName()
             svg_icon = BUTTON_ICONS.get(name)
             if (svg_icon is None) or not button.icon().isNull():    # Not concerned or already done
+                continue
+
+            if name in ICON_ONLY_BUTTONS:
+                icon = QtGui.QIcon(LmTheme.svg_pixmap(svg_icon, "text", 16))
+                icon.addPixmap(LmTheme.svg_pixmap(svg_icon, "accent", 16), QtGui.QIcon.Mode.Normal, QtGui.QIcon.State.On)
+                button.setText("")
+                button.setIcon(icon)
+                button.setIconSize(QtCore.QSize(16, 16))
                 continue
 
             color = "text"
