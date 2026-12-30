@@ -811,9 +811,9 @@ Et toutes les informations détaillées sont accessibles via la barre de boutons
 ### Statistiques
 
 Liste permettant de surveiller l'état du trafic géré par le répéteur :
-- **Nom** : nom de l'interface réseau. `LAN` concerne tout le trafic entre le répéteur et la Livebox. Ensuite on dispose des statistiques par interface précise (les deux prises Ethernet ainsi que les deux bandes Wifi).
-- **Rx** : nombre d'octets reçus par l'interface. La fenêtre de temps de ce total n'est pas connue. S'affiche en rouge si des erreurs de transmission sont détectées. Attention ce compteur est circulaire et ne dépasse pas les 4 Go.
-- **Tx** : nombre d'octets envoyés par l'interface. La fenêtre de temps de ce total n'est pas connue. S'affiche en rouge si des erreurs de transmission sont détectées. Attention ce compteur est circulaire et ne dépasse pas les 4 Go.
+- **Nom** : nom de l'interface réseau. `LAN` concerne tout le trafic entre le répéteur et la Livebox. Ensuite on dispose des statistiques par interface précise (les deux prises Ethernet ainsi que les deux bandes Wifi, et aussi les deux bandes du Wifi invité pour les répéteurs Wifi 7).
+- **Rx** : nombre d'octets reçus par l'interface. La fenêtre de temps de ce total n'est pas connue. S'affiche en rouge si des erreurs de transmission sont détectées. Attention ce compteur est circulaire et ne dépasse pas les 4 Go, sauf pour les répéteurs Wifi 7.
+- **Tx** : nombre d'octets envoyés par l'interface. La fenêtre de temps de ce total n'est pas connue. S'affiche en rouge si des erreurs de transmission sont détectées. Attention ce compteur est circulaire et ne dépasse pas les 4 Go, sauf pour les répéteurs Wifi 7.
 - **TauxRx** : taux d'octets reçus par seconde par l'interface dans les trois dernières secondes (fréquence réglable dans les préférences).
 - **TauxTx** : taux d'octets envoyés par seconde par l'interface dans les trois dernières secondes (fréquence réglable dans les préférences).
 
@@ -833,6 +833,8 @@ Les actions concernant le **Wifi** :
     Si un ou plusieurs autres répéteurs Wifi Orange sont connectés à la Livebox l'option `Appliquer à tous les répéteurs` permet de configurer exactement la même planification pour tous.
     Les boutons `ON` et `OFF` permettent d'activer ou de désactiver rapidement le planificateur.
 
+**Note** : pour les répéteurs Wifi 7, le Wifi est entièrement contrôlé par la Livebox. Les boutons `Wifi ON` et `Wifi OFF` sont donc désactivés et le planificateur n'est pas disponible.
+
 L'état global du Wifi peut être consulté via le bouton `État Global Wifi...` de l'onglet `Actions`.
 
 Les actions concernant les **Redémarrages** :
@@ -848,6 +850,8 @@ Les actions concernant les **Redémarrages** :
     - **Raison Redémarrage** : la raison de ce démarrage. Typiquement "NMC" ou "POR" indique un démarrage forcé par logiciel et "Unsupported chipset" un redémarrage causé par une coupure de courant ou l'interrupteur du répéteur.
     - **Date Arrêt** : la date et heure de l'extinction.
     - **Raison Arrêt** : la raison de cette extinction. Typiquement vide pour une coupure de courant, "Upgrade" pour une mise à jour logiciel et "WebUI reboot" pour un redémarrage demandé depuis l'interface Web ou LiveboxMonitor.
+
+    Pour les répéteurs Wifi 7, les informations d'arrêt ne sont pas disponibles. La liste affiche à la place la cause du redémarrage, sa raison, et si le firmware a été mis à jour à cette occasion.
 
 Les actions diverses :
 - **`Appel APIs...`** : permet d'appeler directement les APIs REST/JSON du répéteur. Une sélection d'appels est disponible en raccourci mais n'importe quel appel est possible. Pour utilisateurs avertis uniquement.

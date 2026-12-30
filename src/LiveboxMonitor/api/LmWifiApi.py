@@ -79,6 +79,11 @@ class WifiApi(LmApi):
             self.call("NMC.Wifi", "set", {"Enable": enable, "Status": enable}, err_str="Enable")
 
 
+    ### Check if guest Wifi status is available
+    def has_guest(self):
+        return not self._api._is_repeater
+
+
     ### Get guest status
     def get_guest_status(self):
         return self.call("NMC.Guest", "get", timeout=15)
@@ -991,7 +996,7 @@ class WifiApi(LmApi):
 
 
         # Guest Wifi status
-        if not self._api._is_repeater:
+        if self.has_guest():
             try:
                 b, w, d = self.get_intf(True)
             except Exception as e:

@@ -11,6 +11,7 @@ from LiveboxMonitor.app.LmThread import LmThread
 from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget
 from LiveboxMonitor.api.LmSession import LmSession
+from LiveboxMonitor.api.LmPrplSession import LmPrplSession
 from LiveboxMonitor.api.LmApiRegistry import ApiRegistry
 from LiveboxMonitor.dlg.LmScheduler import SchedulerDialog, Mode
 from LiveboxMonitor.dlg.LmRebootHistory import RebootHistoryDialog
@@ -25,12 +26,18 @@ from LiveboxMonitor.tools import LmTools
 # Tab name
 TAB_NAME = "repeaterTab"    # 'Key' dynamic property indicates the MAC addr
 
+# Development only - set to the address of the WR7 emulator, e.g. "127.0.0.1:8087", to add a virtual WR7 repeater
+# Emulator is in the emulators/wr7 folder of the repository
+WR7_EMULATOR = None
+WR7_EMULATOR_MAC = "02:00:00:57:52:07"
+
 # Static Config
 WIFI_REPEATER_5 = "WIFIREPARCFR"
 WIFI_REPEATER_6 = "WIFI6REPSERCOMM"
 WIFI_REPEATER_7 = "WIFI7REPSERCOMM"
 WIFI_REPEATER_PRODUCT_CLASSES = [WIFI_REPEATER_5, WIFI_REPEATER_6, WIFI_REPEATER_7]
 WIFI_REPEATER_MODEL_MAP = {WIFI_REPEATER_5: 5, WIFI_REPEATER_6: 6, WIFI_REPEATER_7: 7}
+WIFI_REPEATER_DEVICE_TYPE_MAP = {"HNID_WIFI_EXTENDER_PLUS": 7, "repeteurwifi7": 7}
 WIFI_REPEATER_DEFAULT_MODEL = 6
 DEFAULT_REPEATER_NAME = "RW #"
 
@@ -50,6 +57,17 @@ NET_INTF_WR6 = [
     {"Key": "eth1",       "Name": "Ethernet 2",   "Type": "eth", "SwapStats": True},
     {"Key": "vap2g0priv", "Name": "Wifi 2.4GHz",  "Type": "wif", "SwapStats": True},
     {"Key": "vap5g0priv", "Name": "Wifi 5GHz",    "Type": "wif", "SwapStats": True}
+]
+
+# Wifi Repeater 7 Interfaces (prplOS) - LAN is the interface linked to the Livebox, so must not be swapped
+NET_INTF_WR7 = [
+    {"Key": "bridge",      "Name": "LAN",          "Type": "lan", "SwapStats": False},
+    {"Key": "eth0",        "Name": "Ether 2.5G",   "Type": "eth", "SwapStats": True},
+    {"Key": "eth1",        "Name": "Ether 1G",     "Type": "eth", "SwapStats": True},
+    {"Key": "vap2g0priv",  "Name": "Wifi 2.4GHz",  "Type": "wif", "SwapStats": True},
+    {"Key": "vap5g0priv",  "Name": "Wifi 5GHz",    "Type": "wif", "SwapStats": True},
+    {"Key": "vap2g0guest", "Name": "Guest 2.4GHz", "Type": "wig", "SwapStats": True},
+    {"Key": "vap5g0guest", "Name": "Guest 5GHz",   "Type": "wig", "SwapStats": True}
 ]
 
 # Interface name mapping
@@ -81,7 +99,7 @@ class LmRepeater:
         for i, s in enumerate(repeater._netIntf):
             stats_list.insertRow(i)
             stats_list.setItem(i, StatsCol.Key, QtWidgets.QTableWidgetItem(s["Key"]))
-            stats_list.setItem(i, StatsCol.Name, QtWidgets.QTableWidgetItem(s["Name"]))
+            stats_list.setItem(i, StatsCol.Name, QtWidgets.QTableWidgetItem(lx(s["Name"])))
         stats_list_size = LmConfig.table_height(len(repeater._netIntf))
         stats_list.setMinimumHeight(stats_list_size)
         stats_list.setMaximumHeight(stats_list_size)
@@ -99,6 +117,10 @@ class LmRepeater:
         wifi_off_button = QtWidgets.QPushButton(lx("Wifi OFF"), objectName="wifiOff")
         wifi_off_button.clicked.connect(repeater.wifi_off_button_click)
         buttons_set1.addWidget(wifi_off_button)
+
+        if not repeater.has_wifi_control():
+            wifi_on_button.setEnabled(False)
+            wifi_off_button.setEnabled(False)
 
         # 2nd action buttons line
         if repeater.has_scheduler():
@@ -256,25 +278,10 @@ class LmRepeater:
             if not name:
                 name = f"{DEFAULT_REPEATER_NAME}{index + 1}"
 
-            # Determine model
-            model_name = None
-            ssw = device.get("SSW")
-
-            if isinstance(ssw, dict):
-                model_name = ssw.get("ModelName")
-            if model_name is None:
-                model_name = device.get("ProductClass", "")     # In some cases the model name is indicated in product class
-            try:
-                model = WIFI_REPEATER_MODEL_MAP[model_name]
-            except KeyError:
-                model = WIFI_REPEATER_DEFAULT_MODEL
-
-            # Wifi7 repeaters not supported for now - requires support of prplOS devices
-            if model >= 7:
-                return None
-
             ip_struct = LmTools.determine_ip(device)
             ip_address = ip_struct.get("Address") if ip_struct else None
+
+            model, model_name = self.identify_repeater_model(device, ip_address)
 
             active = device.get("Active", False)
 
@@ -284,6 +291,34 @@ class LmRepeater:
             return repeater
 
         return None
+
+
+    ### Identify the model of a Wifi Repeater - return model number and model name
+    @staticmethod
+    def identify_repeater_model(device, ip_address):
+        # Depending on repeater & Livebox firmwares, the model name can be in different fields
+        ssw = device.get("SSW")
+        names = [ssw.get("ModelName") if isinstance(ssw, dict) else None,
+                 device.get("ModelName"),
+                 device.get("ProductClass")]
+        for name in names:
+            if name in WIFI_REPEATER_MODEL_MAP:
+                return WIFI_REPEATER_MODEL_MAP[name], name
+
+        # Then try with the device type
+        name = next((n for n in names if n), "")
+        model = WIFI_REPEATER_DEVICE_TYPE_MAP.get(device.get("DeviceType"))
+        if model is not None:
+            return model, name
+
+        # Finally ask the device itself, prplOS ones give their model without being signed
+        if ip_address and device.get("Active", False):
+            d = LmPrplSession.get_device_info_nosign(f"http://{ip_address}/")
+            if d:
+                product_class = d.get("ProductClass", "")
+                return WIFI_REPEATER_MODEL_MAP.get(product_class, 7), product_class
+
+        return WIFI_REPEATER_DEFAULT_MODEL, name
 
 
     ### Add and setup a potential new Wifi Repeater device
@@ -308,6 +343,14 @@ class LmRepeater:
 
     ### Init repeater tabs & sessions
     def init_repeaters(self):
+        if WR7_EMULATOR:
+            self.identify_repeater({"Key": WR7_EMULATOR_MAC,
+                                    "PhysAddress": WR7_EMULATOR_MAC,
+                                    "Tags": "lan mac physical wifi flowstats events ssw_sta ipv4 ipv6 ssw hnid",
+                                    "DeviceType": "HNID_WIFI_EXTENDER_PLUS",
+                                    "ModelName": WIFI_REPEATER_7,
+                                    "Active": True,
+                                    "IPv4Address": [{"Address": WR7_EMULATOR}]})
         for r in self._repeaters:
             self.create_repeater_tab(r)
         self.signin_repeaters()
@@ -491,6 +534,8 @@ class LmRepHandler:
             self._netIntf = NET_INTF_WR5
         elif self._model == 6:
             self._netIntf = NET_INTF_WR6
+        elif self._model == 7:
+            self._netIntf = NET_INTF_WR7
         else:
             self._netIntf = []
 
@@ -505,7 +550,8 @@ class LmRepHandler:
         user, password = LmConf.get_repeater_user_password(self._mac_addr)
 
         while True:
-            session = LmSession(f"http://{self._ip_addr}/", self._name)
+            session_class = LmPrplSession if self.is_prpl() else LmSession
+            session = session_class(f"http://{self._ip_addr}/", self._name)
             try:
                 # Need to ignore cookie as sessions opened with >1h cookie generate errors
                 r = session.signin(user, password, True)
@@ -518,7 +564,12 @@ class LmRepHandler:
 
             if r < 0:
                 if not silent:
-                    self._app.display_error(mx("Cannot connect to repeater {} ({}).", "cnxErr").format(self._name, self._ip_addr))
+                    lock_time = session.get_lock_time() if self.is_prpl() else 0
+                    if lock_time:
+                        self._app.display_error(mx("Too many wrong passwords, repeater {} ({}) is locked for {} seconds.", "locked")
+                                                .format(self._name, self._ip_addr, lock_time))
+                    else:
+                        self._app.display_error(mx("Cannot connect to repeater {} ({}).", "cnxErr").format(self._name, self._ip_addr))
                 session = None
                 self._signed = False
                 break
@@ -619,9 +670,19 @@ class LmRepHandler:
                 self._app._tab_widget.setTabIcon(self.tab_index(), QtGui.QIcon(LmIcon.CrossPixmap))
 
 
+    ### Check if it is a prplOS device
+    def is_prpl(self):
+        return self._model >= 7     # prplOS starting WR7
+
+
+    ### Check if Wifi can be activated / deactivated
+    def has_wifi_control(self):
+        return self._model < 7      # Starting WR7 the Wifi is fully controlled by the Livebox
+
+
     ### Check if has Wifi scheduler feature
     def has_scheduler(self):
-        return self._model >= 6     # Scheduler available only starting WR6
+        return self._model == 6     # Scheduler available only for WR6
 
 
     ### Check if has reboot history feature
@@ -901,7 +962,7 @@ class LmRepHandler:
             finally:
                 self._app._task.end()
 
-            history_dialog = RebootHistoryDialog("Repeater", self._app)
+            history_dialog = RebootHistoryDialog("Repeater", self._app, self._api._reboot.has_shutdown_history())
             history_dialog.load_history(d)
             history_dialog.exec()
         else:
@@ -958,13 +1019,28 @@ class LmRepHandler:
             LmTools.error(str(e))
             i = self.add_info_line(i, lx("Repeater Infos"), "DeviceInfo:get query error", LmQtTools.ValQual.Error)
         else:
+            i = self.add_info_line(i, lx("Manufacturer"), d.get("Manufacturer"))
             i = self.add_info_line(i, lx("Model Name"), d.get("ModelName"))
             i = self.add_info_line(i, lx("Repeater Up Time"), LmTools.fmt_time(d.get("UpTime")))
             i = self.add_info_line(i, lx("Serial Number"), d.get("SerialNumber"))
             i = self.add_info_line(i, lx("Hardware Version"), d.get("HardwareVersion"))
             i = self.add_info_line(i, lx("Software Version"), d.get("SoftwareVersion"))
             i = self.add_info_line(i, lx("Orange Firmware Version"), d.get("AdditionalSoftwareVersion"))
+            i = self.add_info_line(i, lx("Backup Firmware Version"), d.get("RescueVersion"))
+            i = self.add_info_line(i, lx("Last Firmware Upgrade"), LmTools.fmt_livebox_timestamp(d.get("LastUpgradeDate")))
             i = self.add_info_line(i, lx("Country"), LmTools.fmt_str_upper(d.get("Country")))
+
+            # Health information, not available for all models
+            memory_total = d.get("MemoryTotal")
+            memory_free = d.get("MemoryFree")
+            if memory_total and (memory_free is not None):
+                i = self.add_info_line(i, lx("Total Memory"), LmTools.fmt_bytes(memory_total * 1024))
+                i = self.add_info_line(i, lx("Free Memory"),
+                                       f"{LmTools.fmt_bytes(memory_free * 1024)} ({memory_free * 100 // memory_total}%)")
+            if d.get("CPUUsage") is not None:
+                i = self.add_info_line(i, lx("CPU Usage"), f"{d['CPUUsage']}%")
+            if d.get("Temperatures"):
+                i = self.add_info_line(i, lx("Temperatures"), ", ".join(f"{t}\u00b0C" for t in d["Temperatures"]))
 
         try:
             d = self._api._reboot.get_info()
@@ -1014,17 +1090,55 @@ class LmRepHandler:
             else:
                  i = self.add_info_line(i, lx("Scheduler Enabled"), LmTools.fmt_bool(d))
 
+        i = self.load_wifi_uplink_info(i)
+        i = self.load_wifi_intf_info(i, "wif")
+        if self._api._wifi.has_guest():
+            i = self.load_wifi_intf_info(i, "wig")
 
+        return i
+
+
+    ### Load infos about the Wifi link to the Livebox, if available
+    def load_wifi_uplink_info(self, index):
+        i = index
         try:
-            b, w, d = self._api._intf.get_wifi_mibs()
+            d = self._api._intf.get_wifi_uplink()
+        except Exception as e:
+            LmTools.error(str(e))
+            i = self.add_title_line(i, lx("Link to the Livebox"))
+            return self.add_info_line(i, lx("Livebox link Infos"), "WiFi.EndPoint query error", LmQtTools.ValQual.Error)
+        if d is None:
+            return i
+
+        i = self.add_title_line(i, lx("Link to the Livebox"))
+        i = self.add_info_line(i, lx("SSID"), d.get("SSID"))
+        i = self.add_info_line(i, lx("BSSID"), LmTools.fmt_str_upper(d.get("BSSID")))
+        i = self.add_info_line(i, lx("Security Mode"), d.get("ModeEnabled"))
+        i = self.add_info_line(i, lx("Frequency Band"), d.get("OperatingFrequencyBand"))
+        i = self.add_info_line(i, lx("Channel"), LmTools.fmt_int(d.get("Channel")))
+        i = self.add_info_line(i, lx("Channel Bandwidth"), d.get("CurrentOperatingChannelBandwidth"))
+        if d.get("SignalStrength"):
+            i = self.add_info_line(i, lx("Signal Strength"), f"{d['SignalStrength']} dBm")
+        if d.get("DownlinkRate"):
+            i = self.add_info_line(i, lx("Reception Rate"), f"{d['DownlinkRate'] / 1000:.0f} Mbps")
+        if d.get("UplinkRate"):
+            i = self.add_info_line(i, lx("Transmission Rate"), f"{d['UplinkRate'] / 1000:.0f} Mbps")
+        return i
+
+
+    ### Load infos of Wifi interfaces of given type: "wif" for private, "wig" for guest
+    def load_wifi_intf_info(self, index, intf_type):
+        i = index
+        try:
+            b, w, d = self._api._intf.get_wifi_mibs(intf_type == "wig")
         except Exception as e:
             LmTools.error(str(e))
             i = self.add_info_line(i, lx("Wifi"), "NeMo.Intf.lan:getMIBs query error", LmQtTools.ValQual.Error)
         else:
             for s in self._netIntf:
-                if s["Type"] != "wif":
+                if s["Type"] != intf_type:
                     continue
-                i = self.add_title_line(i, s["Name"])
+                i = self.add_title_line(i, lx(s["Name"]))
 
                 # Get Wifi interface key in wlanradio list
                 intf_key = None
@@ -1081,6 +1195,9 @@ class LmRepHandler:
                 i = self.add_info_line(i, lx("Max Associated Devices"), LmTools.fmt_int(q.get("MaxAssociatedDevices")))
                 i = self.add_info_line(i, lx("Active Associated Devices"), LmTools.fmt_int(q.get("ActiveAssociatedDevices")))
                 i = self.add_info_line(i, lx("Noise"), LmTools.fmt_int(q.get("Noise")))
+                power = q.get("TransmitPower")
+                if power is not None:
+                    i = self.add_info_line(i, lx("Transmit Power"), f"{power}%" if power >= 0 else lx("Automatic"))
                 i = self.add_info_line(i, lx("Antenna Defect"), LmTools.fmt_bool(q.get("AntennaDefect")))
 
         return i
@@ -1103,9 +1220,11 @@ class LmRepHandler:
             i = self.add_info_line(i, lx("Connection Status"), d.get("ConnectionState"))
             i = self.add_info_line(i, lx("Last Connection Error"), d.get("LastConnectionError"))
             i = self.add_info_line(i, lx("IP Address"), d.get("IPAddress"))
+            i = self.add_info_line(i, lx("Subnet Mask"), d.get("SubnetMask"))
             i = self.add_info_line(i, lx("Remote Gateway"), d.get("RemoteGateway"))
             i = self.add_info_line(i, lx("DNS Servers"), d.get("DNSServers"))
             i = self.add_info_line(i, lx("IPv6 Address"), d.get("IPv6Address"))
+            i = self.add_info_line(i, lx("IPv6 Prefix"), d.get("IPv6Prefix"))
 
         try:
             d = self._api._info.get_mtu()
@@ -1121,22 +1240,22 @@ class LmRepHandler:
             d = self._api._info.get_uplink_info()
         except Exception as e:
             LmTools.error(str(e))
-            i = self.add_info_line(i, lx("Livebox link Infos"), "UplinkMonitor.DefaultGateway:get query error", LmTools.ValQual.Error)
+            i = self.add_info_line(i, lx("Livebox link Infos"), "UplinkMonitor.DefaultGateway:get query error", LmQtTools.ValQual.Error)
         else:
             i = self.add_info_line(i, lx("IP Address"), d.get("IPv4Address"))
             i = self.add_info_line(i, lx("MAC Address"), LmTools.fmt_str_upper(d.get("MACAddress")))
-            i = self.add_info_line(i, lx("Interface"), LmTools.fmt_str_capitalize(d.get("NeMoIntfName")))
+            i = self.add_info_line(i, lx("Interface"), d.get("InterfaceName") or LmTools.fmt_str_capitalize(d.get("NeMoIntfName")))
 
         try:
             b, d = self._api._intf.get_eth_mibs()
         except Exception as e:
             LmTools.error(str(e))
-            i = self.add_info_line(i, lx("LAN"), "NeMo.Intf.lan:getMIBs query error", LmTools.ValQual.Error)
+            i = self.add_info_line(i, lx("LAN"), "NeMo.Intf.lan:getMIBs query error", LmQtTools.ValQual.Error)
         else:
             for s in self._netIntf:
                 if s["Type"] != "eth":
                     continue
-                i = self.add_title_line(i, s["Name"])
+                i = self.add_title_line(i, lx(s["Name"]))
 
                 q = b.get(s["Key"])
                 r = d.get(s["Key"])
@@ -1145,6 +1264,7 @@ class LmRepHandler:
 
                 i = self.add_info_line(i, lx("Enabled"), LmTools.fmt_bool(q.get("Enable")))
                 i = self.add_info_line(i, lx("Active"), LmTools.fmt_bool(q.get("Status")))
+                i = self.add_info_line(i, lx("MAC Address"), LmTools.fmt_str_upper(r.get("MACAddress")))
                 i = self.add_info_line(i, lx("Current Bit Rate"), LmTools.fmt_int(r.get("CurrentBitRate")))
                 i = self.add_info_line(i, lx("Max Bit Rate Supported"), LmTools.fmt_int(r.get("MaxBitRateSupported")))
                 i = self.add_info_line(i, lx("Current Duplex Mode"), r.get("CurrentDuplexMode"))

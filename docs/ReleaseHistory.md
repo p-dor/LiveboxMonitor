@@ -1,6 +1,15 @@
 # ![Icone](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_AppIcon.png) LiveboxMonitor - historique des versions
 
 
+## v1.8.1 - en développement
+
+## ✨ Nouveautés
+- **Répéteurs Wifi 7 (WR7)** : prise en charge de ces répéteurs, basés sur prplOS. Statistiques de trafic (Wifi invité compris), informations détaillées, redémarrage, réinitialisation, historique des redémarrages et appel des APIs. Leur Wifi étant entièrement contrôlé par la Livebox, il ne peut pas être activé ou désactivé depuis l'onglet du répéteur, et le planificateur Wifi n'est pas disponible. ([#115](https://github.com/p-dor/LiveboxMonitor/pull/115))
+
+## 🐛 Corrections
+- **Informations LAN des répéteurs** : une erreur d'accès aux informations du lien Livebox ou des interfaces est à nouveau signalée dans la liste.
+
+
 ## v1.8 - 21/12/2026
 
 ## ✨ Nouveautés

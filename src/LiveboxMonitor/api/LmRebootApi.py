@@ -14,6 +14,11 @@ class RebootApi(LmApi):
         return self.call("NMC.Reboot", "get")
 
 
+    ### Check if reboot history has shutdown information
+    def has_shutdown_history(self):
+        return True
+
+
     ### Get reboot history
     def get_history(self):
         return self.call("NMC.Reboot.Reboot", "get")

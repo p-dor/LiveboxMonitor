@@ -4,6 +4,7 @@ import json
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 
+from LiveboxMonitor.api.LmPrplSession import METHOD_GET, METHOD_COMMAND
 from LiveboxMonitor.app import LmConfig
 from LiveboxMonitor.lang.LmLanguages import call_api_label as lx
 
@@ -199,6 +200,104 @@ PRESET_CALLS = {
          "Lbox": True , "Wrep": False}
 }
 
+# Preset calls for prplOS devices
+PRPL_PRESET_CALLS = {
+    "Device Information":
+        {"Serv": "Device.DeviceInfo.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Memory Status":
+        {"Serv": "Device.DeviceInfo.MemoryStatus.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Temperature Status":
+        {"Serv": "Device.DeviceInfo.TemperatureStatus.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Reboot History":
+        {"Serv": "Device.DeviceInfo.Reboots.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Time":
+        {"Serv": "Device.Time.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Wifi Configuration":
+        {"Serv": "Device.WiFi.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Wifi Radios":
+        {"Serv": "Device.WiFi.Radio.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Wifi SSIDs":
+        {"Serv": "Device.WiFi.SSID.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Wifi Access Points":
+        {"Serv": "Device.WiFi.AccessPoint.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Wifi Link to the Livebox":
+        {"Serv": "Device.WiFi.EndPoint.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Wifi Steering":
+        {"Serv": "SSW.Steering.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Ethernet Interfaces":
+        {"Serv": "Device.Ethernet.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "IP Interfaces":
+        {"Serv": "Device.IP.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Routing":
+        {"Serv": "Device.Routing.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Bridging & Statistics":
+        {"Serv": "Device.Bridging.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Logical Interfaces":
+        {"Serv": "Device.Logical.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Firewall":
+        {"Serv": "Device.Firewall.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Repeater Backhaul":
+        {"Serv": "WLanManager.Repeater.",
+         "Meth": "Get",
+         "Parm": "{}"},
+
+    "Pairing Status":
+        {"Serv": "SAHPairing.",
+         "Meth": "Get",
+         "Parm": "{}"}
+}
+
 
 # ################################ IPv6 dialog ################################
 class CallApiDialog(QtWidgets.QDialog):
@@ -215,10 +314,18 @@ class CallApiDialog(QtWidgets.QDialog):
         self._preset_combo.activated.connect(self.preset_selected)
 
         # Service/Method box
-        service_label = QtWidgets.QLabel(lx("Service"), objectName="serviceLabel")
-        self._service = QtWidgets.QLineEdit(objectName="service")
-        method_label = QtWidgets.QLabel(lx("Method"), objectName="methodLabel")
-        self._method = QtWidgets.QLineEdit(objectName="method")
+        # prplOS devices have resource paths instead of services, and only a fixed set of methods
+        if self._api._is_prpl:
+            service_label = QtWidgets.QLabel(lx("Path"), objectName="pathLabel")
+            self._service = QtWidgets.QLineEdit(objectName="path")
+            method_label = QtWidgets.QLabel(lx("Method"), objectName="methodLabel")
+            self._method = QtWidgets.QComboBox(objectName="prplMethod")
+            self._method.addItems([METHOD_GET, METHOD_COMMAND])
+        else:
+            service_label = QtWidgets.QLabel(lx("Service"), objectName="serviceLabel")
+            self._service = QtWidgets.QLineEdit(objectName="service")
+            method_label = QtWidgets.QLabel(lx("Method"), objectName="methodLabel")
+            self._method = QtWidgets.QLineEdit(objectName="method")
 
         grid = QtWidgets.QGridLayout()
         grid.setSpacing(10)
@@ -267,19 +374,26 @@ class CallApiDialog(QtWidgets.QDialog):
 
 
     def load_presets(self):
-        key = "Wrep" if self._api._is_repeater else "Lbox"
-        preset_items = [p for p in PRESET_CALLS if PRESET_CALLS[p][key]]
+        if self._api._is_prpl:
+            self._presets = PRPL_PRESET_CALLS
+        else:
+            key = "Wrep" if self._api._is_repeater else "Lbox"
+            self._presets = {p: c for p, c in PRESET_CALLS.items() if c[key]}
+        preset_items = list(self._presets)
         self._preset_combo.addItems(preset_items)
         self._preset_combo.setCurrentIndex(-1)
 
 
     def preset_selected(self, index):
         preset = self._preset_combo.currentText()
-        entry = PRESET_CALLS.get(preset)
+        entry = self._presets.get(preset)
         if entry:
             mac = self._api._info.get_mac()
             self._service.setText(entry["Serv"].replace('[MAC]', mac))
-            self._method.setText(entry["Meth"])
+            if self._api._is_prpl:
+                self._method.setCurrentText(entry["Meth"])
+            else:
+                self._method.setText(entry["Meth"])
             self.set_parameters(entry["Parm"].replace('[MAC]', mac))
 
 
@@ -291,7 +405,7 @@ class CallApiDialog(QtWidgets.QDialog):
             return
 
         # Get method name
-        method = self._method.text().strip()
+        method = self._method.currentText() if self._api._is_prpl else self._method.text().strip()
 
         # Get parameters
         args_text = self._parameters.toPlainText().strip()
