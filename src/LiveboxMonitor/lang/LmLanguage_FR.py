@@ -1097,6 +1097,7 @@ LABELS = {
         "System": "Système",
         "Light": "Clair",
         "Dark": "Sombre",
+        "Device Icons": "Icônes Appareils",
         "Save passwords": "Enregistrer les mots de passe",
         "Preferences": "Préférences",
         "Cancel": "Annuler",
@@ -2136,6 +2137,11 @@ TOOLTIPS = {
         "colorSchemeLabel": "Thème de couleurs du style moderne.",
         "colorSchemeCombo": "Thème de couleurs du style moderne. \"Système\" reprend le thème clair ou sombre\n"
                             "du système d'exploitation au lancement du programme.",
+        "deviceIconsLabel": "Jeu d'icônes utilisé pour les types d'appareils.",
+        "deviceIconsCombo": "Jeu d'icônes utilisé pour les types d'appareils :\n"
+                            "- Moderne : icônes génériques adaptées au thème de couleurs.\n"
+                            "- Livebox : icônes natives de la Livebox.\n"
+                            "Les icônes personnalisées sont toujours prioritaires.",
         "savePasswords": "Permet de sauver les mots de passe dans la configuration (encryptés) pour éviter\n"
                          "d'avoir à les retaper à chaque lancement."
     },

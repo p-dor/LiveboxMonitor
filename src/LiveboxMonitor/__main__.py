@@ -619,7 +619,7 @@ def main(native_run=False):
         LmSession.load_url_redirections(args.redir)
 
     if LmConf.load():
-        LmIcon.load()
+        set_application_style()     # Useful for the dialogs displayed before the main window
         LmConf.load_custom_device_icons()
         release_check()
 

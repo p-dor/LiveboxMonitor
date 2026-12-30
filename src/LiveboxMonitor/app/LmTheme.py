@@ -7,7 +7,7 @@ import tempfile
 
 from PyQt6 import QtCore, QtGui, QtSvg, QtWidgets
 
-from LiveboxMonitor.app.LmSvgIcons import SVG_ICONS, SVG_TEMPLATE
+from LiveboxMonitor.app.LmSvgIcons import SVG_ICONS, DEVICE_SVG_ICONS, SVG_TEMPLATE
 from LiveboxMonitor.tools import LmTools
 
 
@@ -24,6 +24,133 @@ SCHEME_SYSTEM = "System"
 SCHEME_LIGHT = "Light"
 SCHEME_DARK = "Dark"
 COLOR_SCHEMES = [SCHEME_SYSTEM, SCHEME_LIGHT, SCHEME_DARK]
+
+# Device icons sets, as stored in the configuration
+DEVICE_ICONS_MODERN = "Modern"
+DEVICE_ICONS_LIVEBOX = "Livebox"
+DEVICE_ICONS = [DEVICE_ICONS_MODERN, DEVICE_ICONS_LIVEBOX]
+
+# Logical size of icons in tables
+ICON_SIZE = 22
+
+# Buttons icon by Qt object name, modern style only
+BUTTON_ICONS = {
+    "refresh": "refresh-cw",
+    "refreshPat": "refresh-cw",
+    "refreshPtf": "refresh-cw",
+    "refreshFwl": "refresh-cw",
+    "refreshCall": "refresh-cw",
+    "refreshContact": "refresh-cw",
+    "refreshBinding": "refresh-cw",
+    "refreshDhcpAttribute": "refresh-cw",
+    "addBinding": "plus",
+    "addPat": "plus",
+    "addPtf": "plus",
+    "addFwl": "plus",
+    "addContact": "plus",
+    "addGraph": "plus",
+    "addRule": "plus",
+    "addDmz": "plus",
+    "addHost": "plus",
+    "addProfile": "plus",
+    "editPat": "pencil",
+    "editPtf": "pencil",
+    "editFwl": "pencil",
+    "editContact": "pencil",
+    "editRule": "pencil",
+    "delBinding": "trash-2",
+    "deletePat": "trash-2",
+    "deletePtf": "trash-2",
+    "deleteFwl": "trash-2",
+    "deleteCall": "trash-2",
+    "deleteContact": "trash-2",
+    "delGraph": "trash-2",
+    "delRule": "trash-2",
+    "delDmz": "trash-2",
+    "delHost": "trash-2",
+    "delProfile": "trash-2",
+    "deleteAllPat": "list-x",
+    "deleteAllPtf": "list-x",
+    "deleteAllFwl": "list-x",
+    "deleteAllCalls": "list-x",
+    "deleteAllContacts": "list-x",
+    "exportPat": "download",
+    "exportPtf": "download",
+    "exportFwl": "download",
+    "exportContacts": "download",
+    "exportInfo": "download",
+    "export": "download",
+    "importPat": "upload",
+    "importPtf": "upload",
+    "importFwl": "upload",
+    "importContacts": "upload",
+    "enablePat": "power",
+    "enablePtf": "power",
+    "enableFwl": "power",
+    "enableRule": "power",
+    "assignNames": "tag",
+    "assignName": "tag",
+    "deviceInfo": "info",
+    "deviceEvents": "bell",
+    "ipv6": "globe",
+    "dns": "server",
+    "assignType": "monitor",
+    "forget": "x",
+    "wol": "zap",
+    "scheduler": "calendar-clock",
+    "block": "ban",
+    "notifications": "bell",
+    "displayEvent": "search",
+    "dhcpLogs": "file-text",
+    "dhcpSetup": "settings",
+    "changeLevels": "shield",
+    "pingResponse": "activity",
+    "apply": "check",
+    "liveboxInfo": "router",
+    "internetInfo": "globe",
+    "wifiInfo": "wifi",
+    "lanInfo": "network",
+    "ontInfo": "plug",
+    "voipInfo": "phone",
+    "iptvInfo": "tv",
+    "usbInfo": "usb",
+    "repeaterInfo": "router",
+    "spamCallScan": "radar",
+    "spamCallSites": "globe",
+    "setSpamCall": "ban",
+    "phoneRing": "bell",
+    "wifiConfig": "wifi",
+    "wifiGuestConfig": "users",
+    "schedulerConfig": "calendar-clock",
+    "wifiGlobalStatus": "signal",
+    "backupRestore": "hard-drive",
+    "screen": "lightbulb",
+    "rebootLivebox": "rotate-ccw",
+    "rebootRepeater": "rotate-ccw",
+    "resetLivebox": "power",
+    "resetRepeater": "power",
+    "rebootHistory": "history",
+    "speedTests": "gauge",
+    "dynDNS": "globe",
+    "dmz": "shield",
+    "routingTable": "route",
+    "prefs": "settings",
+    "changeProfile": "user",
+    "emailSetup": "mail",
+    "setLogLevel": "list",
+    "callApis": "terminal",
+    "getApiDoc": "file-text",
+    "quit": "log-out",
+    "resign": "key-round",
+    "resetCache": "refresh-cw"
+}
+
+# Main action of tabs, by tooltips key & Qt object name, modern style only
+PRIMARY_BUTTONS = [("dlist", "refresh"), ("dinfo", "refresh"), ("dhcp", "refreshBinding"), ("natpat", "refreshPat"),
+                   ("firewall", "refreshFwl"), ("phone", "refreshCall"), ("graph", "apply")]
+
+# Buttons with strong consequences by Qt object name, modern style only
+DANGER_BUTTONS = ["deleteAllPat", "deleteAllPtf", "deleteAllFwl", "deleteAllCalls", "deleteAllContacts", "resetLivebox", "resetRepeater"]
 
 # Colors used with classic and native styles
 CLASSIC_COLORS = {
@@ -220,7 +347,7 @@ class LmTheme:
 
         if not LmTheme.Modern:
             LmTheme.Dark = False
-            LmTheme.Colors = CLASSIC_COLORS
+            LmTheme.Colors = {**CLASSIC_COLORS, "text": app.palette().color(QtGui.QPalette.ColorRole.Text).name()}
             return
 
         # Select color scheme, system one is evaluated only once so that all colors remain consistent
@@ -332,4 +459,144 @@ class LmTheme:
         painter.end()
         pixmap.setDevicePixelRatio(ratio)
         LmTheme.PixmapCache[key] = pixmap
+        return pixmap
+
+
+    ### Create a pixmap from a SVG icon with margins around, useful to have a consistent size in tables
+    @staticmethod
+    def icon_pixmap(icon, color, icon_size=16):
+        return LmTheme.centered_pixmap(LmTheme.svg_pixmap(icon, color, icon_size), icon_size)
+
+
+    ### Create a table icon with a pixmap in its center
+    @staticmethod
+    def centered_pixmap(content, size, ratio=3):
+        pixmap = QtGui.QPixmap(ICON_SIZE * ratio, ICON_SIZE * ratio)
+        pixmap.setDevicePixelRatio(ratio)
+        pixmap.fill(QtCore.Qt.GlobalColor.transparent)
+        painter = QtGui.QPainter(pixmap)
+        margin = (ICON_SIZE - size) // 2
+        painter.drawPixmap(margin, margin, content)
+        painter.end()
+        return pixmap
+
+
+    ### Create a status dot pixmap, either filled or as a ring
+    @staticmethod
+    def dot_pixmap(color, filled=True, ratio=3):
+        pixmap = QtGui.QPixmap(ICON_SIZE * ratio, ICON_SIZE * ratio)
+        pixmap.setDevicePixelRatio(ratio)
+        pixmap.fill(QtCore.Qt.GlobalColor.transparent)
+        painter = QtGui.QPainter(pixmap)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+        center = QtCore.QPointF(ICON_SIZE / 2, ICON_SIZE / 2)
+        if filled:
+            painter.setPen(QtCore.Qt.PenStyle.NoPen)
+            painter.setBrush(LmTheme.color(color))
+            painter.drawEllipse(center, 4.5, 4.5)
+        else:
+            painter.setPen(QtGui.QPen(LmTheme.color(color), 1.6))
+            painter.drawEllipse(center, 3.8, 3.8)
+        painter.end()
+        return pixmap
+
+
+    ### Create a wifi signal pixmap for a level from 0 to 5
+    @staticmethod
+    def wifi_signal_pixmap(level, ratio=3):
+        width = 30
+        pixmap = QtGui.QPixmap(width * ratio, ICON_SIZE * ratio)
+        pixmap.setDevicePixelRatio(ratio)
+        pixmap.fill(QtCore.Qt.GlobalColor.transparent)
+        painter = QtGui.QPainter(pixmap)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+        painter.setPen(QtCore.Qt.PenStyle.NoPen)
+        color = LmTheme.color("error" if level <= 1 else "warn" if level <= 2 else "good")
+        for i in range(5):
+            height = 4 + (i * 2.5)
+            painter.setBrush(color if i < level else LmTheme.color("border"))
+            painter.drawRoundedRect(QtCore.QRectF(1 + (i * 6), 18 - height, 4, height), 1, 1)
+        painter.end()
+        return pixmap
+
+
+    ### Create the pixmap of a device type from its key, returns None if there is no icon for it
+    @staticmethod
+    def device_pixmap(key):
+        icon = DEVICE_SVG_ICONS.get(key)
+        if icon is None:
+            return None
+
+        cache_key = ("device", key)
+        pixmap = LmTheme.PixmapCache.get(cache_key)
+        if pixmap is None:
+            size = ICON_SIZE
+            ratio = 4
+            if isinstance(icon, tuple):
+                icon, mark = icon
+                pixmap = QtGui.QPixmap(LmTheme.svg_pixmap(icon, "text", size, ratio))
+
+                # Clear a circle in the bottom right corner to draw the OS mark in it
+                mark_size = 12
+                pos = size - mark_size
+                painter = QtGui.QPainter(pixmap)
+                painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+                painter.setCompositionMode(QtGui.QPainter.CompositionMode.CompositionMode_Clear)
+                painter.setPen(QtCore.Qt.PenStyle.NoPen)
+                painter.setBrush(QtCore.Qt.GlobalColor.black)
+                painter.drawEllipse(QtCore.QRectF(pos - 1, pos - 1, mark_size + 3, mark_size + 3))
+                painter.setCompositionMode(QtGui.QPainter.CompositionMode.CompositionMode_SourceOver)
+                painter.drawPixmap(pos, pos, LmTheme.svg_pixmap(mark, "text", mark_size, ratio))
+                painter.end()
+            else:
+                pixmap = LmTheme.svg_pixmap(icon, "text", size, ratio)
+            if not LmTheme.Modern:      # Icons take the full cell height with other styles, so add a margin
+                content = pixmap
+                pixmap = QtGui.QPixmap((size + 8) * ratio, (size + 8) * ratio)
+                pixmap.setDevicePixelRatio(ratio)
+                pixmap.fill(QtCore.Qt.GlobalColor.transparent)
+                painter = QtGui.QPainter(pixmap)
+                painter.drawPixmap(4, 4, content)
+                painter.end()
+            LmTheme.PixmapCache[cache_key] = pixmap
+        return pixmap
+
+
+    ### Set icon and role of all the buttons having a known Qt object name, key is the tooltips one
+    @staticmethod
+    def decorate_buttons(qt_object, key):
+        if not LmTheme.Modern:
+            return
+
+        for button in qt_object.findChildren(QtWidgets.QPushButton):
+            name = button.objectName()
+            svg_icon = BUTTON_ICONS.get(name)
+            if (svg_icon is None) or not button.icon().isNull():    # Not concerned or already done
+                continue
+
+            color = "text"
+            if (key, name) in PRIMARY_BUTTONS:
+                button.setProperty("role", "primary")
+                color = "on_accent"
+            elif name in DANGER_BUTTONS:
+                button.setProperty("role", "danger")
+                color = "error"
+
+            icon = QtGui.QIcon(LmTheme.button_pixmap(svg_icon, color))
+            icon.addPixmap(LmTheme.button_pixmap(svg_icon, "disabled"), QtGui.QIcon.Mode.Disabled)
+            button.setIcon(icon)
+            button.setIconSize(QtCore.QSize(20, 16))
+            if button.minimumWidth() == button.maximumWidth():      # Fixed width can be too small with the icon
+                button.setFixedWidth(max(button.minimumWidth(), button.sizeHint().width()))
+
+
+    ### Create a button pixmap, with a margin on the right to not be too close to the text
+    @staticmethod
+    def button_pixmap(icon, color, ratio=3):
+        pixmap = QtGui.QPixmap(20 * ratio, 16 * ratio)
+        pixmap.setDevicePixelRatio(ratio)
+        pixmap.fill(QtCore.Qt.GlobalColor.transparent)
+        painter = QtGui.QPainter(pixmap)
+        painter.drawPixmap(0, 0, LmTheme.svg_pixmap(icon, color, 16))
+        painter.end()
         return pixmap

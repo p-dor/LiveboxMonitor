@@ -12,6 +12,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from cryptography.fernet import Fernet
 
 from LiveboxMonitor.app import LmQtTools, LmTheme
+from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.api.LmSession import DEFAULT_TIMEOUT
 from LiveboxMonitor.api.LmSession import LmSession
 from LiveboxMonitor.api.LmLiveboxInfoApi import LiveboxInfoApi
@@ -53,6 +54,7 @@ DCFG_LIST_LINE_FONT_SIZE = 0
 DCFG_REALTIME_WIFI_STATS = False
 DCFG_UI_STYLE = LmTheme.STYLE_MODERN
 DCFG_COLOR_SCHEME = LmTheme.SCHEME_SYSTEM
+DCFG_DEVICE_ICONS = LmTheme.DEVICE_ICONS_MODERN
 DCFG_LOG_LEVEL = 0
 DCFG_NO_RELEASE_WARNING = 0
 DCFG_REPEATERS = None
@@ -308,6 +310,7 @@ def set_application_style():
         QtWidgets.QApplication.setStyle(QtWidgets.QStyleFactory.create(style))
 
     LmTheme.LmTheme.apply(LmConf.UIStyle, LmConf.ColorScheme)
+    LmIcon.load()
 
 
 ### Get height of tables header
@@ -332,6 +335,9 @@ def dialog_height(row_nb):
 
 ### Assign Tooltips to all QWidgets in a window/dialog/tab
 def set_tooltips(qt_object, key):
+    if not isinstance(qt_object, QtWidgets.QGroupBox):      # Groups are handled with their parent
+        LmTheme.LmTheme.decorate_buttons(qt_object, key)
+
     if LmConf.Tooltips:
         item_list = qt_object.findChildren(QtWidgets.QWidget, options = QtCore.Qt.FindChildOption.FindDirectChildrenOnly)
         for item in item_list:
@@ -460,6 +466,7 @@ class LmConf:
     RealtimeWifiStats_save = RealtimeWifiStats  # Need to decouple saving as master value must not be changed live
     UIStyle = DCFG_UI_STYLE
     ColorScheme = DCFG_COLOR_SCHEME
+    DeviceIcons = DCFG_DEVICE_ICONS
     LogLevel = DCFG_LOG_LEVEL
     NoReleaseWarning = DCFG_NO_RELEASE_WARNING
     Repeaters = DCFG_REPEATERS
@@ -576,6 +583,9 @@ class LmConf:
             p = config.get("Color Scheme")
             if p in LmTheme.COLOR_SCHEMES:
                 LmConf.ColorScheme = p
+            p = config.get("Device Icons")
+            if p in LmTheme.DEVICE_ICONS:
+                LmConf.DeviceIcons = p
             p = config.get("Log Level")
             if p is not None:
                 LmConf.LogLevel = int(p)
@@ -978,6 +988,7 @@ class LmConf:
         config["Realtime Wifi Stats"] = LmConf.RealtimeWifiStats_save
         config["UI Style"] = LmConf.UIStyle
         config["Color Scheme"] = LmConf.ColorScheme
+        config["Device Icons"] = LmConf.DeviceIcons
         config["Log Level"] = LmConf.LogLevel
         config["No Release Warning"] = LmConf.NoReleaseWarning
         config["Repeaters"] = LmConf.Repeaters
@@ -1282,6 +1293,12 @@ class LmConf:
     ### Get a device icon
     @staticmethod
     def get_device_icon(device):
+        # Custom icons always have priority, types unknown by the modern icons use the Livebox ones
+        if (LmConf.DeviceIcons == LmTheme.DEVICE_ICONS_MODERN) and not device.get("Custom", False):
+            icon_pixmap = LmTheme.LmTheme.device_pixmap(device["Key"])
+            if icon_pixmap is not None:
+                return icon_pixmap
+
         if LmConf.AllDeviceIconsLoaded:
             return device["PixMap"]
         else:
@@ -1323,7 +1340,8 @@ class LmConf:
             for d in DEVICE_TYPES:
                 LmConf.get_device_icon(d)
 
-            LmConf.AllDeviceIconsLoaded = True
+            # With modern icons the Livebox ones are not all loaded
+            LmConf.AllDeviceIconsLoaded = LmConf.DeviceIcons == LmTheme.DEVICE_ICONS_LIVEBOX
 
 
     ### Load custom device icons
@@ -1350,6 +1368,7 @@ class LmConf:
                         if d["Icon"] == icon_file_name:
                             create_device_entry = False
                             d["PixMap"] = icon_pixmap
+                            d["Custom"] = True
 
                     # Search if device name is already referenced as key
                     device_name = os.path.splitext(icon_file_name)[0]
@@ -1359,6 +1378,7 @@ class LmConf:
                                 create_device_entry = False
                                 d["Icon"] = icon_file_name
                                 d["PixMap"] = icon_pixmap
+                                d["Custom"] = True
                                 break
 
                     # If doesn't exit, create it
@@ -1368,6 +1388,7 @@ class LmConf:
                         device["Name"] = device_name
                         device["Icon"] = icon_file_name
                         device["PixMap"] = icon_pixmap
+                        device["Custom"] = True
                         DEVICE_TYPES.append(device)
                         sort_device_types = True
                 else:

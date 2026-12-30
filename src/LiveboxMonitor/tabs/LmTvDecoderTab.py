@@ -674,7 +674,7 @@ class LmTvHandler:
     ### Set tab icon according to connection status
     def set_tab_icon(self):
         if self._tab:
-            icon = LmIcon.TickPixmap if self.is_active() else LmIcon.CrossPixmap
+            icon = LmIcon.ActivePixmap if self.is_active() else LmIcon.InactivePixmap
             self._app._tab_widget.setTabIcon(self.tab_index(), QtGui.QIcon(icon))
 
 

@@ -613,11 +613,11 @@ class LmRepHandler:
     def set_tab_icon(self):
         if self._tab:
             if self.is_signed():
-                self._app._tab_widget.setTabIcon(self.tab_index(), QtGui.QIcon(LmIcon.TickPixmap))
+                self._app._tab_widget.setTabIcon(self.tab_index(), QtGui.QIcon(LmIcon.ActivePixmap))
             elif self.is_active():
                 self._app._tab_widget.setTabIcon(self.tab_index(), QtGui.QIcon(LmIcon.DenyPixmap))
             else:
-                self._app._tab_widget.setTabIcon(self.tab_index(), QtGui.QIcon(LmIcon.CrossPixmap))
+                self._app._tab_widget.setTabIcon(self.tab_index(), QtGui.QIcon(LmIcon.InactivePixmap))
 
 
     ### Check if has Wifi scheduler feature

@@ -550,11 +550,11 @@ class LmDeviceList:
     def format_active_table_widget(active_status):
         active_icon_item = NumericSortItem()
         if active_status:
-            active_icon_item.setIcon(QtGui.QIcon(LmIcon.TickPixmap))
+            active_icon_item.setIcon(QtGui.QIcon(LmIcon.ActivePixmap))
             active_icon_item.setData(QtCore.Qt.ItemDataRole.UserRole, 1)
             active_icon_item.setData(LmQtTools.ItemDataRole.ExportRole, True)
         else:
-            active_icon_item.setIcon(QtGui.QIcon(LmIcon.CrossPixmap))
+            active_icon_item.setIcon(QtGui.QIcon(LmIcon.InactivePixmap))
             active_icon_item.setData(QtCore.Qt.ItemDataRole.UserRole, 0)
             active_icon_item.setData(LmQtTools.ItemDataRole.ExportRole, False)
         return active_icon_item

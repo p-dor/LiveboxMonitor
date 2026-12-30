@@ -4,7 +4,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
-from LiveboxMonitor.app.LmTheme import LmTheme
+from LiveboxMonitor.app.LmTheme import LmTheme, ICON_SIZE
 from LiveboxMonitor.dlg.LmExportTable import ExportTableDialog
 
 from LiveboxMonitor.lang.LmLanguages import get_main_label as lx
@@ -273,7 +273,10 @@ class CenteredIconsDelegate(LmItemDelegate):
                     painter.save()
                     if self.is_inactive(index):
                         painter.setOpacity(0.5)
-                    icon.paint(painter, option.rect.adjusted(0, 4, 0, -4))
+                    height = min(ICON_SIZE, option.rect.height() - 4)
+                    rect = QtCore.QRect(option.rect.x(), 0, option.rect.width(), height)
+                    rect.moveCenter(option.rect.center())
+                    icon.paint(painter, rect)
                     painter.restore()
                 else:
                     icon.paint(painter, option.rect)
@@ -301,6 +304,8 @@ class CenteredIconHeaderView(QtWidgets.QHeaderView):
             # Then draw the icon stored in DisplayRole on top
             icon = self.model().headerData(index, QtCore.Qt.Orientation.Horizontal, LmQtTools.ItemDataRole.IconRole)
             if icon is not None:
+                if LmTheme.Modern:
+                    rect = rect.adjusted(0, 4, 0, -4)
                 icon.paint(painter, rect)
         else:
             super().paintSection(painter, rect, index)

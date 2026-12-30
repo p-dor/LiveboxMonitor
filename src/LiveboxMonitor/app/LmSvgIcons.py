@@ -109,6 +109,9 @@ SVG_ICONS = {
         '<path d="m6 9 6 6 6-6"/>',
     "chevron-up":
         '<path d="m18 15-6-6-6 6"/>',
+    "circle-check":
+        '<circle cx="12" cy="12" r="10"/>'
+        '<path d="m9 12 2 2 4-4"/>',
     "circle-gauge":
         '<path d="M15.6 2.7a10 10 0 1 0 5.7 5.7"/>'
         '<circle cx="12" cy="12" r="2"/>'
@@ -120,17 +123,14 @@ SVG_ICONS = {
     "circle-minus":
         '<circle cx="12" cy="12" r="10"/>'
         '<path d="M8 12h8"/>',
-    "circle-pause":
-        '<circle cx="12" cy="12" r="10"/>'
-        '<line x1="10" x2="10" y1="15" y2="9"/>'
-        '<line x1="14" x2="14" y1="15" y2="9"/>',
-    "circle-play":
-        '<circle cx="12" cy="12" r="10"/>'
-        '<polygon points="10 8 16 12 10 16 10 8"/>',
     "circle-plus":
         '<circle cx="12" cy="12" r="10"/>'
         '<path d="M8 12h8"/>'
         '<path d="M12 8v8"/>',
+    "circle-x":
+        '<circle cx="12" cy="12" r="10"/>'
+        '<path d="m15 9-6 6"/>'
+        '<path d="m9 9 6 6"/>',
     "door-open":
         '<path d="M13 4h3a2 2 0 0 1 2 2v14"/>'
         '<path d="M2 20h3"/>'
@@ -141,10 +141,6 @@ SVG_ICONS = {
         '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>'
         '<polyline points="7 10 12 15 17 10"/>'
         '<line x1="12" x2="12" y1="15" y2="3"/>',
-    "eraser":
-        '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>'
-        '<path d="M22 21H7"/>'
-        '<path d="m5 11 9 9"/>',
     "file-text":
         '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>'
         '<path d="M14 2v4a2 2 0 0 0 2 2h4"/>'
@@ -219,8 +215,6 @@ SVG_ICONS = {
     "mail":
         '<rect width="20" height="16" x="2" y="4" rx="2"/>'
         '<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-    "minus":
-        '<path d="M5 12h14"/>',
     "monitor":
         '<rect width="20" height="14" x="2" y="3" rx="2"/>'
         '<line x1="8" x2="16" y1="21" y2="21"/>'
@@ -263,8 +257,6 @@ SVG_ICONS = {
         '<polyline points="22 8 22 2 16 2"/>'
         '<line x1="16" x2="22" y1="8" y2="2"/>'
         '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
-    "play":
-        '<polygon points="6 3 20 12 6 21 6 3"/>',
     "plug":
         '<path d="M12 22v-5"/>'
         '<path d="M9 8V2"/>'
@@ -365,11 +357,6 @@ SVG_ICONS = {
     "smartphone":
         '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>'
         '<path d="M12 18h.01"/>',
-    "smartphone-nfc":
-        '<rect width="7" height="12" x="2" y="6" rx="1"/>'
-        '<path d="M13 8.32a7.43 7.43 0 0 1 0 7.36"/>'
-        '<path d="M16.46 6.21a11.76 11.76 0 0 1 0 11.58"/>'
-        '<path d="M19.91 4.1a15.91 15.91 0 0 1 .01 15.8"/>',
     "speaker":
         '<rect width="16" height="20" x="4" y="2" rx="2"/>'
         '<path d="M12 6h.01"/>'
@@ -447,4 +434,85 @@ SVG_ICONS = {
         '<path d="m6 6 12 12"/>',
     "zap":
         '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'
+}
+
+# SVG icon for each device type by Livebox key - can be a tuple with an OS mark to add on the icon
+DEVICE_SVG_ICONS = {
+    "Unknown": "circle-help",
+    "AC Outlet": "plug",
+    "Acces Point": "router",
+    "Airbox": "radio-tower",
+    "Apple AirPort": "router",
+    "Apple AirPort Time Capsule": "hard-drive",
+    "Apple Time Capsule": "hard-drive",
+    "Apple TV": "airplay",
+    "Chromecast": "cast",
+    "Desktop": "monitor",
+    "Desktop Linux": ("monitor", "terminal"),
+    "Desktop iOS": ("monitor", "apple"),
+    "Desktop Windows": ("monitor", "layout-grid"),
+    "Game Console": "gamepad-2",
+    "Dimmable Color Bulb": "sun",
+    "Djingo Speaker": "audio-lines",
+    "Domestic Robot": "bot",
+    "Domino": "blocks",
+    "Door Sensor": "door-open",
+    "ExtenderTV": "plug-zap",
+    "ExtenderWiFiPlus": "router",
+    "Femtocell": "radio-tower",
+    "Google OnHub": "router",
+    "HiFi": "speaker",
+    "HomeLibrary": "library",
+    "HomeLive": "house",
+    "Homepoint": "house",
+    "IP Camera": "cctv",
+    "Laptop": "laptop",
+    "Laptop iOS": ("laptop", "apple"),
+    "Laptop Linux": ("laptop", "terminal"),
+    "Laptop Windows": ("laptop", "layout-grid"),
+    "leBloc": "box",
+    "HomePlug": "plug-zap",
+    "LivePlugWifi": "plug-zap",
+    "WiFiExtender": "wifi",
+    "Liveradio": "radio",
+    "Motion Sensor": "radar",
+    "Nas": "server",
+    "Notebook": "laptop",
+    "Notebook Linux": ("laptop", "terminal"),
+    "Notebook Windows": ("laptop", "layout-grid"),
+    "Old Phone": "phone",
+    "Phone": "phone-call",
+    "Power Meter": "circle-gauge",
+    "Printer": "printer",
+    "Set-top Box": "tv-minimal-play",
+    "Set-top Box TV 4": "tv-minimal-play",
+    "Set-top Box TV Play": "tv-minimal-play",
+    "Set-top Box TV UHD": "tv-minimal-play",
+    "Set-top Box TV Universal": "tv-minimal-play",
+    "Simple Button": "toggle-right",
+    "Color Bulb": "lightbulb",
+    "Smart Plug": "plug",
+    "Mobile": "smartphone",
+    "Mobile Android": ("smartphone", "bot"),
+    "Mobile iOS": ("smartphone", "apple"),
+    "Mobile Windows": ("smartphone", "layout-grid"),
+    "Smoke Detector": "siren",
+    "Disk": "hard-drive",
+    "Switch4": "network",
+    "Switch8": "network",
+    "Tablet": "tablet",
+    "Tablet Android": ("tablet", "bot"),
+    "Tablet iOS": ("tablet", "apple"),
+    "Tablet Windows": ("tablet", "layout-grid"),
+    "TV": "tv",
+    "TVKey": "cast",
+    "TVKey v2": "cast",
+    "USBKey": "usb",
+    "WiFi_Access_Point": "router",
+    "Window Sensor": "blinds",
+    "Computer": ("monitor", "layout-grid"),
+    "SAH AP": "router",
+    "repeteurwifi6": "router",
+    "repeteurwifi7": "router",
+    "HNID_WIFI_EXTENDER_PLUS": "router"
 }

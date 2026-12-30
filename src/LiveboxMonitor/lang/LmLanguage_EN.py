@@ -961,6 +961,11 @@ TOOLTIPS = {
         "colorSchemeLabel": "Color theme of the modern style.",
         "colorSchemeCombo": "Color theme of the modern style. \"System\" follows the light or dark theme of the\n"
                             "operating system when the program starts.",
+        "deviceIconsLabel": "Set of icons used for the device types.",
+        "deviceIconsCombo": "Set of icons used for the device types:\n"
+                            "- Modern: generic icons following the color theme.\n"
+                            "- Livebox: native icons of the Livebox.\n"
+                            "Custom icons always have priority.",
         "savePasswords": "Allows you to save passwords in the configuration (encrypted) to avoid\n"
                          "having to re-enter them each time the program starts."
     },

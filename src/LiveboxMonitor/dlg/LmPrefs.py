@@ -148,6 +148,11 @@ class PrefsDialog(QtWidgets.QDialog):
         for s in LmTheme.COLOR_SCHEMES:
             self._color_scheme_combo.addItem(lx(s), s)
 
+        device_icons_label = QtWidgets.QLabel(lx("Device Icons"), objectName="deviceIconsLabel")
+        self._device_icons_combo = QtWidgets.QComboBox(objectName="deviceIconsCombo")
+        for s in LmTheme.DEVICE_ICONS:
+            self._device_icons_combo.addItem(lx(s), s)
+
         self._realtime_wifi_stats = QtWidgets.QCheckBox(lx("Realtime wifi device statistics"), objectName="realtimeWifiStats")
         self._prevent_sleep = QtWidgets.QCheckBox(lx("Prevent sleep mode"), objectName="preventSleepMode")
         self._save_passwords = QtWidgets.QCheckBox(lx("Save passwords"), objectName="savePasswords")
@@ -185,9 +190,11 @@ class PrefsDialog(QtWidgets.QDialog):
         prefs_edit_grid.addWidget(self._ui_style_combo, 8, 1)
         prefs_edit_grid.addWidget(color_scheme_label, 8, 2)
         prefs_edit_grid.addWidget(self._color_scheme_combo, 8, 3)
-        prefs_edit_grid.addWidget(self._realtime_wifi_stats, 9, 0, 1, 2)
-        prefs_edit_grid.addWidget(self._prevent_sleep, 9, 2, 1, 2)
-        prefs_edit_grid.addWidget(self._save_passwords, 10, 0, 1, 2)
+        prefs_edit_grid.addWidget(device_icons_label, 9, 0)
+        prefs_edit_grid.addWidget(self._device_icons_combo, 9, 1)
+        prefs_edit_grid.addWidget(self._save_passwords, 9, 2, 1, 2)
+        prefs_edit_grid.addWidget(self._realtime_wifi_stats, 10, 0, 1, 2)
+        prefs_edit_grid.addWidget(self._prevent_sleep, 10, 2, 1, 2)
 
         prefs_group_box = QtWidgets.QGroupBox(lx("Preferences"), objectName="prefsGroup")
         prefs_group_box.setLayout(prefs_edit_grid)
@@ -253,6 +260,7 @@ class PrefsDialog(QtWidgets.QDialog):
         self._prevent_sleep.setChecked(LmConf.PreventSleep)
         self._ui_style_combo.setCurrentIndex(self._ui_style_combo.findData(LmConf.UIStyle))
         self._color_scheme_combo.setCurrentIndex(self._color_scheme_combo.findData(LmConf.ColorScheme))
+        self._device_icons_combo.setCurrentIndex(self._device_icons_combo.findData(LmConf.DeviceIcons))
         self.ui_style_changed()
         self._save_passwords.setChecked(LmConf.SavePasswords)
 
@@ -291,6 +299,7 @@ class PrefsDialog(QtWidgets.QDialog):
         LmConf.PreventSleep = self._prevent_sleep.isChecked()
         LmConf.UIStyle = self._ui_style_combo.currentData()
         LmConf.ColorScheme = self._color_scheme_combo.currentData()
+        LmConf.DeviceIcons = self._device_icons_combo.currentData()
         LmConf.SavePasswords = self._save_passwords.isChecked()
 
 
