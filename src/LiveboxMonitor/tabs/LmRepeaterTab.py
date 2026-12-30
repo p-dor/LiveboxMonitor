@@ -1157,7 +1157,11 @@ class LmRepHandler:
 
     ### Get Wifi statuses (used by ActionsTab)
     def get_wifi_status(self):
-        return self._api._wifi.get_global_wifi_status(self._name, self.is_active(), self.is_signed())
+        api = self._api
+        if api is None:     # No session, e.g. inactive or not signed, interfaces are still needed to build the status
+            api = ApiRegistry(None, is_repeater=True)
+            api._intf.set_list(self._netIntf)
+        return api._wifi.get_global_wifi_status(self._name, self.is_active(), self.is_signed())
 
 
 
