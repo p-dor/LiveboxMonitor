@@ -3,6 +3,7 @@
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmConfig
+from LiveboxMonitor.app.LmConfig import LmConf
 from LiveboxMonitor.lang.LmLanguages import get_device_type_label as lx
 
 
@@ -21,7 +22,7 @@ class SetDeviceTypeDialog(QtWidgets.QDialog):
 
         for i, d in enumerate(LmConfig.DEVICE_TYPES):
             self._type_name_combo.addItem(d["Name"])
-            self._type_name_combo.setItemIcon(i, QtGui.QIcon(d["PixMap"]))
+            self._type_name_combo.setItemIcon(i, QtGui.QIcon(LmConf.get_device_icon(d)))
         self._type_name_combo.activated.connect(self.type_name_selected)
 
         self._type_key_edit = QtWidgets.QLineEdit(objectName="typeKeyEdit")

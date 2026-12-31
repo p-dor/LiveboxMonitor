@@ -10,6 +10,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget, NumericSortItem, CenteredIconsDelegate
 from LiveboxMonitor.dlg.LmEditContact import EditContactDialog
@@ -465,10 +466,10 @@ class LmPhone:
                 duration.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
 
                 if missed_call:
-                    time.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
-                    number.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
-                    contact.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
-                    duration.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
+                    time.setForeground(LmTheme.color("error"))
+                    number.setForeground(LmTheme.color("error"))
+                    contact.setForeground(LmTheme.color("error"))
+                    duration.setForeground(LmTheme.color("error"))
 
                 self._call_list.setItem(i, CallCol.Key, key)
                 self._call_list.setItem(i, CallCol.Type, call_type_icon)

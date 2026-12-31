@@ -5,6 +5,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from LiveboxMonitor.api.LmWifiApi import WifiKey, WifiStatus
 from LiveboxMonitor.app import LmConfig
 from LiveboxMonitor.app.LmIcons import LmIcon
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget, CenteredIconsDelegate
 from LiveboxMonitor.lang.LmLanguages import get_wifi_global_label as lx
 
@@ -86,15 +87,15 @@ class WifiGlobalStatusDialog(QtWidgets.QDialog):
                     item.setData(QtCore.Qt.ItemDataRole.UserRole, "off")
                 case WifiStatus.ERROR:
                     item = QtWidgets.QTableWidgetItem(lx("Error"))
-                    item.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
+                    item.setForeground(LmTheme.color("error"))
                     item.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
                 case WifiStatus.INACTIVE:
                     item = QtWidgets.QTableWidgetItem(lx("Inactive"))
-                    item.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
+                    item.setForeground(LmTheme.color("error"))
                     item.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
                 case WifiStatus.UNSIGNED:
                     item = QtWidgets.QTableWidgetItem(lx("Not signed"))
-                    item.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
+                    item.setForeground(LmTheme.color("error"))
                     item.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
             self._status_table.setItem(index, i, item)
 

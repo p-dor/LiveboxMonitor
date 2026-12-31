@@ -4,6 +4,8 @@ import base64
 
 from PyQt6 import QtGui
 
+from LiveboxMonitor.app.LmTheme import LmTheme
+
 
 # ############# Icons #############
 
@@ -463,6 +465,10 @@ class LmIcon:
         L7uQAU3IwsxNdZjGgR9/AN+YPioD9doTEvzPTpmHwXhvgcH33K58GmLJIaonvfir+mAeMvU602H5
         ZF6+xt4xqsmWUZ2CZZUMdnNCxBnsnh6ONprgqn6Tyxv7iCXHOgAAAABJRU5ErkJggg=="""
 
+    # Active / inactive status
+    ActivePixmap = None
+    InactivePixmap = None
+
     ### Load all icons from base64 data
     @staticmethod
     def load():
@@ -589,3 +595,41 @@ class LmIcon:
         LmIcon.RCVolumeUpPixmap = QtGui.QPixmap()
         LmIcon.RCVolumeUpPixmap.loadFromData(base64.b64decode(LmIcon.RCVolumeUpData))
 
+        LmIcon.ActivePixmap = LmIcon.TickPixmap
+        LmIcon.InactivePixmap = LmIcon.CrossPixmap
+
+        if LmTheme.Modern:
+            LmIcon.load_modern()
+
+
+    ### Replace icons by the modern style ones, remote control buttons are unchanged
+    @staticmethod
+    def load_modern():
+        LmIcon.ActivePixmap = LmTheme.dot_pixmap("good")
+        LmIcon.InactivePixmap = LmTheme.dot_pixmap("muted", False)
+        LmIcon.TickPixmap = LmTheme.icon_pixmap("check", "good")
+        LmIcon.CrossPixmap = LmTheme.icon_pixmap("x", "error")
+        LmIcon.DenyPixmap = LmTheme.icon_pixmap("key-round", "warn")
+        LmIcon.NotifPixmap = LmTheme.icon_pixmap("bell", "accent")
+
+        LmIcon.CallOutPixmap = LmTheme.icon_pixmap("phone-outgoing", "good")
+        LmIcon.CallInPixmap = LmTheme.icon_pixmap("phone-incoming", "info")
+        LmIcon.CallFailedPixmap = LmTheme.icon_pixmap("phone-off", "warn")
+        LmIcon.CallMissedPixmap = LmTheme.icon_pixmap("phone-missed", "error")
+
+        LmIcon.WifiSignal0Pixmap = LmTheme.wifi_signal_pixmap(0)
+        LmIcon.WifiSignal1Pixmap = LmTheme.wifi_signal_pixmap(1)
+        LmIcon.WifiSignal2Pixmap = LmTheme.wifi_signal_pixmap(2)
+        LmIcon.WifiSignal3Pixmap = LmTheme.wifi_signal_pixmap(3)
+        LmIcon.WifiSignal4Pixmap = LmTheme.wifi_signal_pixmap(4)
+        LmIcon.WifiSignal5Pixmap = LmTheme.wifi_signal_pixmap(5)
+
+        LmIcon.AddCirclePixmap = LmTheme.icon_pixmap("circle-plus", "good")
+        LmIcon.DelCirclePixmap = LmTheme.icon_pixmap("circle-minus", "error")
+        LmIcon.ActiveCirclePixmap = LmTheme.icon_pixmap("circle-check", "good")
+        LmIcon.InactiveCirclePixmap = LmTheme.icon_pixmap("circle-x", "error")
+        LmIcon.LocChangePixmap = LmTheme.icon_pixmap("shuffle", "info")
+        LmIcon.ExcelDocPixmap = LmTheme.icon_pixmap("file-text", "good")
+        LmIcon.MailSendPixmap = LmTheme.icon_pixmap("mail", "info")
+        LmIcon.GreenLightPixmap = LmTheme.dot_pixmap("good")
+        LmIcon.BlueLightPixmap = LmTheme.dot_pixmap("info")

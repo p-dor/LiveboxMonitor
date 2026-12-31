@@ -7,7 +7,13 @@ LABELS = {
     # Main window
     "main": {
         "Terminating threads...": "Fermeture des threads...",
-        "Signing in...": "Authentification..."
+        "Signing in...": "Authentification...",
+        "Monitoring": "Surveillance",
+        "Network": "Réseau",
+        "Equipment": "Équipements",
+        "Collapse": "Réduire",
+        "Expand": "Agrandir",
+        "Devices: {}   Active: {}   Unknown: {}": "Appareils : {}   Actifs : {}   Inconnus : {}"
     },
 
     # Export table dialog
@@ -39,6 +45,7 @@ LABELS = {
         "<None>": "<Aucun>",
         "Unknown": "Inconnu",
         "UNKNOWN": "INCONNU",
+        "Unreachable": "Injoignable",
         "Assigning names to unknown devices...": "Attribution de nom aux appareils inconnus...",
         "Loading devices information...": "Chargement des informations sur les appareils...",
         "Guest 2.4GHz": "Invité 2.4GHz",
@@ -749,6 +756,7 @@ LABELS = {
         "Setting Guest Wifi Configuration...": "Configuration du réseau Wifi Invité...",
         "Getting Wifi Scheduler Configuration...": "Chargement de la configuration du planificateur Wifi...",
         "Setting Wifi Scheduler Configuration...": "Configuration du planificateur Wifi...",
+        "Getting Wifi Status...": "Chargement de l'état du Wifi...",
         "Getting Wifi Global Status...": "Chargement de l'état global du Wifi...",
         "Getting Reboot History...": "Chargement de l'historique de redémarrages...",
         "Setting LEDs & Screen Setup...": "Changement des réglages des LEDs et de l'écran...",
@@ -955,6 +963,7 @@ LABELS = {
         "Getting repeater information...": "Chargement des informations du répéteur...",
         "Getting Wifi information...": "Chargement des informations Wifi...",
         "Getting LAN information...": "Chargement des informations LAN...",
+        "Getting Wifi Status...": "Chargement de l'état du Wifi...",
         "Save File": "Enregistrer le fichier",
         "{} Infos.txt": "Infos {}.txt",
         "Exporting all information...": "Export de toutes les informations...",
@@ -1088,7 +1097,15 @@ LABELS = {
         "Bits per second": "Bits par seconde",
         "Realtime wifi device statistics": "Statistiques temps réel des appareils wifi",
         "Prevent sleep mode": "Empêcher la mise en veille",
-        "Use native graphical interface style": "Utiliser le style d'interface graphique natif",
+        "Interface Style": "Style Interface",
+        "Modern": "Moderne",
+        "Classic": "Classique",
+        "Native": "Natif",
+        "Color Scheme": "Thème",
+        "System": "Système",
+        "Light": "Clair",
+        "Dark": "Sombre",
+        "Device Icons": "Icônes Appareils",
         "Save passwords": "Enregistrer les mots de passe",
         "Preferences": "Préférences",
         "Cancel": "Annuler",
@@ -1185,13 +1202,13 @@ TOOLTIPS = {
         "actionTab": "Actions variées, préférences et informations sur l'application.",
         "repeaterTab": "Informations détaillées sur le répéteur Wifi et statistiques de trafic.\n"
                        "État de la connexion avec le répéteur :\n"
-                       "- Croix rouge : le répéteur est inactif ou n'a pas d'adresse IP attribuée.\n"
-                       "- Rouge barré : le répéteur est actif mais aucune session n'est ouverte.\n"
+                       "- Croix rouge ou cercle vide : le répéteur est inactif ou n'a pas d'adresse IP attribuée.\n"
+                       "- Rouge barré ou clé orange : le répéteur est actif mais aucune session n'est ouverte.\n"
                        "Si cet état subsiste vous pouvez essayer de forcer la création d'une session en cliquant sur le bouton \"Réauthentifier...\".\n"
                        "- Vert : le répéteur est actif et une session a été créée pour communiquer avec lui.",
         "tvdecoderTab": "Gérer le décodeur TV.\n"
                         "État de la connexion avec le décodeur :\n"
-                        "- Croix rouge : le décodeur est inactif ou n'a pas d'adresse IP attribuée.\n"
+                        "- Croix rouge ou cercle vide : le décodeur est inactif ou n'a pas d'adresse IP attribuée.\n"
                         "- Vert : le décodeur est actif."
     },
 
@@ -1237,7 +1254,8 @@ TOOLTIPS = {
                    "Utile par exemple si le programme est actif alors que l'ordinateur sort de veille : des événements ayant probablement\n"
                    "été raté par le programme, un rafraîchissement permettra de retrouver une vue à jour.",
         "assignNames": "Assigne à tous les appareils inconnus un nom local équivalent à celui connu de la Livebox.",
-        "deviceInfo": "Bascule dans l'onglet \"Infos Appareil\" pour l'appareil sélectionné afin de voir directement ses informations.",
+        "deviceInfo": "Bascule dans l'onglet \"Infos Appareil\" pour l'appareil sélectionné afin de voir directement ses informations.\n"
+                      "Un double clic sur un appareil a le même effet.",
         "deviceEvents": "Bascule dans l'onglet \"Événements\" pour l'appareil sélectionné afin de voir directement les événements reçus le concernant.",
         "ipv6": "Permet d'avoir le statut d'activation de l'IPv6, l'adresse IPv6 de la Livebox ainsi que son préfixe,\n"
                 "et la liste des appareils connectés ou non ayant une ou plusieurs IPv6 assignées.\n"
@@ -1760,13 +1778,13 @@ TOOLTIPS = {
     "actions": {
         "wifiConfig": "Permet de configurer toutes les bandes radios du réseau Wifi.",
         "wifiGuestConfig": "Permet de configurer toutes les bandes radios du réseau Wifi Invité.",
-        "wifiOn": "Permet d'activer l'interface Wifi de la Livebox.",
-        "wifiOff": "Permet de désactiver l'interface Wifi de la Livebox.",
-        "guestWifiOn": "Permet d'activer l'interface Wifi invité de la Livebox.",
-        "guestWifiOff": "Permet de désactiver l'interface Wifi invité de la Livebox.",
+        "wifiSwitch": "Indique si l'interface Wifi de la Livebox est activée. Cliquez pour l'activer ou la désactiver.\n"
+                      "Affiche \"?\" si l'état actuel ne peut pas être lu.",
+        "guestWifiSwitch": "Indique si l'interface Wifi invité de la Livebox est activée. Cliquez pour l'activer ou la désactiver.\n"
+                           "Affiche \"?\" si l'état actuel ne peut pas être lu.",
         "schedulerConfig": "Permet de configurer le planificateur du réseau Wifi.",
-        "schedulerOn": "Permet d'activer le planificateur Wifi de la Livebox.",
-        "schedulerOff": "Permet de désactiver le planificateur Wifi de la Livebox.",
+        "schedulerSwitch": "Indique si le planificateur Wifi de la Livebox est activé. Cliquez pour l'activer ou le désactiver.\n"
+                           "Affiche \"?\" si l'état actuel ne peut pas être lu.",
         "wifiGlobalStatus": "Permet d'afficher l'état global du Wifi, en incluant l'état Wifi de tous\n"
                             "les répéteurs Wifi Orange potentiellement connectés.",
         "backupRestore": "Permet de régler la sauvegarde automatique de la configuration de la Livebox,\n"
@@ -1991,8 +2009,10 @@ TOOLTIPS = {
         "wifiOn": "Permet d'activer l'interface Wifi du répéteur.",
         "wifiOff": "Permet de désactiver l'interface Wifi du répéteur.",
         "schedulerConfig": "Permet de configurer le planificateur Wifi du répéteur.",
-        "schedulerOn": "Permet d'activer le planificateur Wifi du répéteur.",
-        "schedulerOff": "Permet de désactiver le planificateur Wifi du répéteur.",
+        "schedulerSwitch": "Indique si le planificateur Wifi du répéteur est activé. Cliquez pour l'activer ou le désactiver.\n"
+                           "Affiche \"?\" si l'état actuel ne peut pas être lu.",
+        "wifiSwitch": "Indique si l'interface Wifi du répéteur est activée. Cliquez pour l'activer ou la désactiver.\n"
+                      "Affiche \"?\" si l'état actuel ne peut pas être lu.",
         "rebootRepeater": "Permet de forcer un redémarrage du répéteur.",
         "resetRepeater": "Permet de réinitialiser le répéteur aux paramètres d'usine.",
         "rebootHistory": "Permet d'afficher l'historique des derniers redémarrages.\n"
@@ -2119,10 +2139,20 @@ TOOLTIPS = {
         "preventSleepMode": "Permet d'empêcher votre ordinateur de se mettre en veille pendant l'exécution de ce\n"
                             "programme. Utile pour laisser tourner l'application en permanence, par exemple pour\n"
                             "l'export des statistiques ou pour la génération de notifications en temps réel.",
-        "nativeUIStyle": "Par défaut le style \"Fusion\" est utilisé sur toutes les plateformes.\n"
-                         "Cette option permet sur les plateformes Windows et MacOS d'utiliser\n"
-                         "un style graphique plus natif.\n"
-                         "Elle n'a aucun effet sur les plateformes Linux.",
+        "uiStyleLabel": "Style graphique de l'interface.",
+        "uiStyleCombo": "Style graphique de l'interface :\n"
+                        "- Moderne : style identique sur toutes les plateformes, avec un thème clair ou sombre.\n"
+                        "- Classique : style \"Fusion\" utilisé dans les versions précédentes.\n"
+                        "- Natif : style plus natif sur les plateformes Windows et MacOS. Équivalent au\n"
+                        "  style classique sur les plateformes Linux.",
+        "colorSchemeLabel": "Thème de couleurs du style moderne.",
+        "colorSchemeCombo": "Thème de couleurs du style moderne. \"Système\" reprend le thème clair ou sombre\n"
+                            "du système d'exploitation au lancement du programme.",
+        "deviceIconsLabel": "Jeu d'icônes utilisé pour les types d'appareils.",
+        "deviceIconsCombo": "Jeu d'icônes utilisé pour les types d'appareils :\n"
+                            "- Moderne : icônes génériques adaptées au thème de couleurs.\n"
+                            "- Livebox : icônes natives de la Livebox.\n"
+                            "Les icônes personnalisées sont toujours prioritaires.",
         "savePasswords": "Permet de sauver les mots de passe dans la configuration (encryptés) pour éviter\n"
                          "d'avoir à les retaper à chaque lancement."
     },
@@ -2318,12 +2348,6 @@ MESSAGES = {
     "actions": {
         "wifiGetConfErr": "Une erreur s'est produite lors du chargement de la configuration Wifi.",
         "wifiSetConfErr": "Une erreur s'est produite lors de la configuration du réseau Wifi.",
-        "wifiOn": "Wifi activé.",
-        "wifiOff": "Wifi désactivé.",
-        "gwifiOn": "Wifi invité activé. Réactivez le Planificateur si requis.",
-        "gwifiOff": "Wifi invité désactivé.",
-        "schedOn": "Planificateur activé.",
-        "schedOff": "Planificateur désactivé.",
         "backRestSvcErr" : "Impossible de charger le statut de la sauvegarde et de la restauration.",
         "backEnableSvcErr" : "Impossible d'activer la sauvegarde automatique.",
         "backDisableSvcErr" : "Impossible de désactiver la sauvegarde automatique.",
@@ -2354,10 +2378,6 @@ MESSAGES = {
         "noSign": "Non connecté au répéteur.",
         "createFileErr": "Impossible de créer le fichier.",
         "saveFileErr": "Impossible d'enregistrer le fichier.",
-        "wifiOn": "Wifi activé.",
-        "wifiOff": "Wifi désactivé.",
-        "schedOn": "Planificateur activé.",
-        "schedOff": "Planificateur désactivé.",
         "reboot": "Êtes-vous sûr de vouloir redémarrer le répéteur ?",
         "rebooting": "Le répéteur est maintenant en train de redémarrer.",
         "reset": "Êtes-vous sûr de vouloir réinitialiser le répéteur ?",

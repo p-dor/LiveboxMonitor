@@ -2,7 +2,7 @@
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 
-from LiveboxMonitor.app import LmConfig
+from LiveboxMonitor.app import LmConfig, LmTheme
 from LiveboxMonitor.app.LmConfig import LmConf
 from LiveboxMonitor.lang import LmLanguages
 from LiveboxMonitor.lang.LmLanguages import get_config_prefs_label as lx,  get_config_message as mx
@@ -137,9 +137,24 @@ class PrefsDialog(QtWidgets.QDialog):
         self._rate_unit_combo.addItem(lx("Bytes per second"))     # Index 0 -> RateInBits = False
         self._rate_unit_combo.addItem(lx("Bits per second"))      # Index 1 -> RateInBits = True
 
+        ui_style_label = QtWidgets.QLabel(lx("Interface Style"), objectName="uiStyleLabel")
+        self._ui_style_combo = QtWidgets.QComboBox(objectName="uiStyleCombo")
+        for s in LmTheme.UI_STYLES:
+            self._ui_style_combo.addItem(lx(s), s)
+        self._ui_style_combo.currentIndexChanged.connect(self.ui_style_changed)
+
+        color_scheme_label = QtWidgets.QLabel(lx("Color Scheme"), objectName="colorSchemeLabel")
+        self._color_scheme_combo = QtWidgets.QComboBox(objectName="colorSchemeCombo")
+        for s in LmTheme.COLOR_SCHEMES:
+            self._color_scheme_combo.addItem(lx(s), s)
+
+        device_icons_label = QtWidgets.QLabel(lx("Device Icons"), objectName="deviceIconsLabel")
+        self._device_icons_combo = QtWidgets.QComboBox(objectName="deviceIconsCombo")
+        for s in LmTheme.DEVICE_ICONS:
+            self._device_icons_combo.addItem(lx(s), s)
+
         self._realtime_wifi_stats = QtWidgets.QCheckBox(lx("Realtime wifi device statistics"), objectName="realtimeWifiStats")
         self._prevent_sleep = QtWidgets.QCheckBox(lx("Prevent sleep mode"), objectName="preventSleepMode")
-        self._native_ui_style = QtWidgets.QCheckBox(lx("Use native graphical interface style"), objectName="nativeUIStyle")
         self._save_passwords = QtWidgets.QCheckBox(lx("Save passwords"), objectName="savePasswords")
 
         prefs_edit_grid = QtWidgets.QGridLayout()
@@ -171,10 +186,15 @@ class PrefsDialog(QtWidgets.QDialog):
         prefs_edit_grid.addWidget(self._csv_delimiter, 6, 3)
         prefs_edit_grid.addWidget(rate_unit_label, 7, 0)
         prefs_edit_grid.addWidget(self._rate_unit_combo, 7, 1)
-        prefs_edit_grid.addWidget(self._realtime_wifi_stats, 8, 0, 1, 2)
-        prefs_edit_grid.addWidget(self._prevent_sleep, 8, 2, 1, 2)
-        prefs_edit_grid.addWidget(self._native_ui_style, 9, 0, 1, 2)
+        prefs_edit_grid.addWidget(ui_style_label, 8, 0)
+        prefs_edit_grid.addWidget(self._ui_style_combo, 8, 1)
+        prefs_edit_grid.addWidget(color_scheme_label, 8, 2)
+        prefs_edit_grid.addWidget(self._color_scheme_combo, 8, 3)
+        prefs_edit_grid.addWidget(device_icons_label, 9, 0)
+        prefs_edit_grid.addWidget(self._device_icons_combo, 9, 1)
         prefs_edit_grid.addWidget(self._save_passwords, 9, 2, 1, 2)
+        prefs_edit_grid.addWidget(self._realtime_wifi_stats, 10, 0, 1, 2)
+        prefs_edit_grid.addWidget(self._prevent_sleep, 10, 2, 1, 2)
 
         prefs_group_box = QtWidgets.QGroupBox(lx("Preferences"), objectName="prefsGroup")
         prefs_group_box.setLayout(prefs_edit_grid)
@@ -238,7 +258,10 @@ class PrefsDialog(QtWidgets.QDialog):
         self._rate_unit_combo.setCurrentIndex(1 if LmConf.RateInBits else 0)
         self._realtime_wifi_stats.setChecked(LmConf.RealtimeWifiStats_save)
         self._prevent_sleep.setChecked(LmConf.PreventSleep)
-        self._native_ui_style.setChecked(LmConf.NativeUIStyle)
+        self._ui_style_combo.setCurrentIndex(self._ui_style_combo.findData(LmConf.UIStyle))
+        self._color_scheme_combo.setCurrentIndex(self._color_scheme_combo.findData(LmConf.ColorScheme))
+        self._device_icons_combo.setCurrentIndex(self._device_icons_combo.findData(LmConf.DeviceIcons))
+        self.ui_style_changed()
         self._save_passwords.setChecked(LmConf.SavePasswords)
 
 
@@ -274,8 +297,15 @@ class PrefsDialog(QtWidgets.QDialog):
         LmConf.RateInBits = self._rate_unit_combo.currentIndex() == 1
         LmConf.RealtimeWifiStats_save = self._realtime_wifi_stats.isChecked()
         LmConf.PreventSleep = self._prevent_sleep.isChecked()
-        LmConf.NativeUIStyle = self._native_ui_style.isChecked()
+        LmConf.UIStyle = self._ui_style_combo.currentData()
+        LmConf.ColorScheme = self._color_scheme_combo.currentData()
+        LmConf.DeviceIcons = self._device_icons_combo.currentData()
         LmConf.SavePasswords = self._save_passwords.isChecked()
+
+
+    ### Interface style changed - color scheme can be selected only with modern style
+    def ui_style_changed(self):
+        self._color_scheme_combo.setEnabled(self._ui_style_combo.currentData() == LmTheme.STYLE_MODERN)
 
 
     ### Enable or disable profile buttons according to selection

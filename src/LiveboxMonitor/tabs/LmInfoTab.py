@@ -8,6 +8,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmThread import LmThread
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget
 from LiveboxMonitor.lang.LmLanguages import get_info_label as lx, get_info_message as mx
@@ -308,21 +309,21 @@ class LmInfo:
                 down = QtWidgets.QTableWidgetItem(LmTools.fmt_bytes(down_bytes))
                 down.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
                 if down_errors:
-                    down.setForeground(QtCore.Qt.GlobalColor.red)
+                    down.setForeground(LmTheme.color("error"))
                 self._stats_list.setItem(list_line, StatsCol.Down, down)
 
             if up_bytes is not None:
                 up = QtWidgets.QTableWidgetItem(LmTools.fmt_bytes(up_bytes))
                 up.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
                 if up_errors:
-                    up.setForeground(QtCore.Qt.GlobalColor.red)
+                    up.setForeground(LmTheme.color("error"))
                 self._stats_list.setItem(list_line, StatsCol.Up, up)
 
             if source == "nds":
                 if down_rate_bytes:
                     down_rate = QtWidgets.QTableWidgetItem(LmTools.fmt_rate(down_rate_bytes, LmConf.RateInBits))
                     if down_delta_errors:
-                        down_rate.setForeground(QtCore.Qt.GlobalColor.red)
+                        down_rate.setForeground(LmTheme.color("error"))
                     down_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
                 else:
                     down_rate = QtWidgets.QTableWidgetItem("")
@@ -331,7 +332,7 @@ class LmInfo:
                 if up_rate_bytes:
                     up_rate = QtWidgets.QTableWidgetItem(LmTools.fmt_rate(up_rate_bytes, LmConf.RateInBits))
                     if up_delta_errors:
-                        up_rate.setForeground(QtCore.Qt.GlobalColor.red)
+                        up_rate.setForeground(LmTheme.color("error"))
                     up_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
                 else:
                     up_rate = QtWidgets.QTableWidgetItem("")
@@ -352,10 +353,10 @@ class LmInfo:
                     line += 1
                     list_widget.insertRow(line)
                 attribute_item = QtWidgets.QTableWidgetItem("")
-                attribute_item.setBackground(QtCore.Qt.GlobalColor.cyan)
+                attribute_item.setBackground(LmTheme.color("title_bg"))
                 title_item = QtWidgets.QTableWidgetItem(title)
                 title_item.setFont(LmQtTools.BOLD_FONT)
-                title_item.setBackground(QtCore.Qt.GlobalColor.cyan)
+                title_item.setBackground(LmTheme.color("title_bg"))
                 list_widget.setItem(line, InfoCol.Attribute, attribute_item)
                 list_widget.setItem(line, InfoCol.Value, title_item)
             return line + 1
@@ -376,11 +377,11 @@ class LmInfo:
                     value_item = QtWidgets.QTableWidgetItem(value)
                     match qualifier:
                         case LmQtTools.ValQual.Good:
-                            value_item.setForeground(QtGui.QBrush(QtGui.QColor(0, 190, 0)))
+                            value_item.setForeground(LmTheme.color("good"))
                         case LmQtTools.ValQual.Warn:
-                            value_item.setForeground(QtGui.QBrush(QtGui.QColor(255, 191, 0)))
+                            value_item.setForeground(LmTheme.color("warn"))
                         case LmQtTools.ValQual.Error:
-                            value_item.setForeground(QtGui.QBrush(QtGui.QColor(255, 0, 0)))
+                            value_item.setForeground(LmTheme.color("error"))
                     list_widget.setItem(line, InfoCol.Value, value_item)
                 else:
                     list_widget.setItem(line, InfoCol.Value, QtWidgets.QTableWidgetItem(value))

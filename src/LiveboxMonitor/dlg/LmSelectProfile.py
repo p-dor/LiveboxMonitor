@@ -5,6 +5,7 @@ from PyQt6 import QtCore, QtWidgets
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
 from LiveboxMonitor.api.LmLiveboxInfoApi import LiveboxInfoApi
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.lang.LmLanguages import get_select_profile_label as lx
 
 
@@ -87,7 +88,7 @@ class SelectProfileDialog(QtWidgets.QDialog):
         associated_livebox_mac = p.get("Livebox MacAddr")
         if associated_livebox_mac is None:
             self._ass_mac.setText(lx("<None>"))
-            self._ass_mac.setStyleSheet("QLabel { color : green }")
+            self._ass_mac.setStyleSheet(LmTheme.text_style("ok"))
         else:
             self._ass_mac.setText(associated_livebox_mac)
             self._ass_mac.setStyleSheet("")
@@ -99,23 +100,23 @@ class SelectProfileDialog(QtWidgets.QDialog):
             LmQtTools.mouse_cursor_normal()
         if detected_livebox_mac is None:
             self._det_mac.setText(lx("<None>"))
-            self._det_mac.setStyleSheet("QLabel { color : red }")
+            self._det_mac.setStyleSheet(LmTheme.text_style("error"))
             self._warning.setText(lx("No Livebox detected at profile's URL."))
-            self._warning.setStyleSheet("QLabel { color : red }")
+            self._warning.setStyleSheet(LmTheme.text_style("error"))
         else:
             self._det_mac.setText(detected_livebox_mac)
             if associated_livebox_mac is None:
-                self._det_mac.setStyleSheet("QLabel { color : green }")
+                self._det_mac.setStyleSheet(LmTheme.text_style("ok"))
                 self._warning.setText(lx("Detected MAC will be associated to this profile."))
-                self._warning.setStyleSheet("QLabel { color : green }")
+                self._warning.setStyleSheet(LmTheme.text_style("ok"))
             elif detected_livebox_mac == associated_livebox_mac:
-                self._det_mac.setStyleSheet("QLabel { color : green }")
+                self._det_mac.setStyleSheet(LmTheme.text_style("ok"))
                 self._warning.setText("")
                 self._warning.setStyleSheet("")
             else:
-                self._det_mac.setStyleSheet("QLabel { color : red }")
+                self._det_mac.setStyleSheet(LmTheme.text_style("error"))
                 self._warning.setText(lx("Warning: another Livebox is associated to this profile."))
-                self._warning.setStyleSheet("QLabel { color : red }")
+                self._warning.setStyleSheet(LmTheme.text_style("error"))
 
 
     def profile_index(self):

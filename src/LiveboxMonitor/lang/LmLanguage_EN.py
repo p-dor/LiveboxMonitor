@@ -23,13 +23,13 @@ TOOLTIPS = {
         "actionTab": "Various actions, settings, preferences, and information about the application.",
         "repeaterTab": "Detailed information about the Wifi repeater and traffic statistics.\n"
                        "Connection status with the repeater:\n"
-                       "- Red cross: the repeater is inactive or does not have an assigned IP address.\n"
-                       "- Red barred: the repeater is active but no session is open.\n"
+                       "- Red cross or empty circle: the repeater is inactive or does not have an assigned IP address.\n"
+                       "- Red barred or orange key: the repeater is active but no session is open.\n"
                        "If this state persists you can try to force session creation by clicking the \"Resign...\" button.\n"
                        "- Green: the repeater is active and a session has been created to communicate with it.",
         "tvdecoderTab": "Manage the TV decoder.\n"
                         "Connection status with the decoder:\n"
-                       "- Red cross: the decoder is inactive or does not have an assigned IP address.\n"
+                       "- Red cross or empty circle: the decoder is inactive or does not have an assigned IP address.\n"
                        "- Green: the decoder is active."
     },
 
@@ -75,7 +75,8 @@ TOOLTIPS = {
                    "Useful for example if the program is active while the computer wakes from sleep: "
                    "events may have been missed by the program, a refresh will restore an up-to-date view.",
         "assignNames": "Assigns to all unknown devices a local name equivalent to that known by the Livebox.",
-        "deviceInfo": "Switches to the \"Device Info\" tab for the selected device to view its information directly.",
+        "deviceInfo": "Switches to the \"Device Info\" tab for the selected device to view its information directly.\n"
+                      "Double-clicking on a device has the same effect.",
         "deviceEvents": "Switches to the \"Events\" tab for the selected device to view directly the events received about it.",
         "ipv6": "Allows you to get the IPv6 activation status, the Livebox IPv6 address and its prefix,\n"
                 "and the list of connected or non-connected devices with one or more assigned IPv6 addresses.\n"
@@ -595,13 +596,13 @@ TOOLTIPS = {
     "actions": {
         "wifiConfig": "Allows you to configure all radio bands of the Wifi network.",
         "wifiGuestConfig": "Allows you to configure all radio bands of the Guest Wifi network.",
-        "wifiOn": "Allows you to enable the Wifi interface of the Livebox.",
-        "wifiOff": "Allows you to disable the Wifi interface of the Livebox.",
-        "guestWifiOn": "Allows you to enable the guest Wifi interface of the Livebox.",
-        "guestWifiOff": "Allows you to disable the guest Wifi interface of the Livebox.",
+        "wifiSwitch": "Indicates whether the Wifi interface of the Livebox is enabled, click to enable or disable it.\n"
+                      "Displays \"?\" if the current state cannot be read.",
+        "guestWifiSwitch": "Indicates whether the guest Wifi interface of the Livebox is enabled, click to enable or disable it.\n"
+                           "Displays \"?\" if the current state cannot be read.",
         "schedulerConfig": "Allows you to configure the Wifi network scheduler.",
-        "schedulerOn": "Allows you to enable the Wifi scheduler of the Livebox.",
-        "schedulerOff": "Allows you to disable the Wifi scheduler of the Livebox.",
+        "schedulerSwitch": "Indicates whether the Wifi scheduler of the Livebox is enabled, click to enable or disable it.\n"
+                           "Displays \"?\" if the current state cannot be read.",
         "wifiGlobalStatus": "Allows you to display the global status of Wifi, including the Wifi status of all\n"
                             "potentially connected Orange Wifi repeaters.",
         "backupRestore": "Allows you to set up automatic backup of the Livebox configuration,\n"
@@ -825,8 +826,10 @@ TOOLTIPS = {
         "wifiOn": "Allows you to enable the repeater's Wifi interface.",
         "wifiOff": "Allows you to disable the repeater's Wifi interface.",
         "schedulerConfig": "Allows you to configure the Wifi scheduler of the repeater.",
-        "schedulerOn": "Allows you to enable the Wifi scheduler of the repeater.",
-        "schedulerOff": "Allows you to disable the Wifi scheduler of the repeater.",
+        "schedulerSwitch": "Indicates whether the Wifi scheduler of the repeater is enabled, click to enable or disable it.\n"
+                           "Displays \"?\" if the current state cannot be read.",
+        "wifiSwitch": "Indicates whether the repeater's Wifi interface is enabled, click to enable or disable it.\n"
+                      "Displays \"?\" if the current state cannot be read.",
         "rebootRepeater": "Allows you to force a reboot of the repeater.",
         "resetRepeater": "Allows you to reset the repeater to factory settings.",
         "rebootHistory": "Allows you to display the history of the latest reboots.\n"
@@ -952,10 +955,20 @@ TOOLTIPS = {
         "preventSleepMode": "Allows you to prevent your computer from going to sleep while this\n"
                             "program is running. Useful for keeping the application running continuously, for example for\n"
                             "statistics export or real-time notification generation.",
-        "nativeUIStyle": "By default, the \"Fusion\" style is used on all platforms.\n"
-                         "This option allows Windows and MacOS platforms to use\n"
-                         "a more native graphical style.\n"
-                         "It has no effect on Linux platforms.",
+        "uiStyleLabel": "Graphical style of the interface.",
+        "uiStyleCombo": "Graphical style of the interface:\n"
+                        "- Modern: same style on all platforms, with a light or dark theme.\n"
+                        "- Classic: \"Fusion\" style used in the previous versions.\n"
+                        "- Native: more native style on Windows and MacOS platforms. Equivalent to the\n"
+                        "  classic style on Linux platforms.",
+        "colorSchemeLabel": "Color theme of the modern style.",
+        "colorSchemeCombo": "Color theme of the modern style. \"System\" follows the light or dark theme of the\n"
+                            "operating system when the program starts.",
+        "deviceIconsLabel": "Set of icons used for the device types.",
+        "deviceIconsCombo": "Set of icons used for the device types:\n"
+                            "- Modern: generic icons following the color theme.\n"
+                            "- Livebox: native icons of the Livebox.\n"
+                            "Custom icons always have priority.",
         "savePasswords": "Allows you to save passwords in the configuration (encrypted) to avoid\n"
                          "having to re-enter them each time the program starts."
     },

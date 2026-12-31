@@ -10,6 +10,7 @@ import pyqtgraph as pg
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget
 from LiveboxMonitor.dlg.LmAddGraph import AddGraphDialog, GraphType
 from LiveboxMonitor.lang.LmLanguages import get_graph_label as lx, get_graph_message as mx
@@ -23,7 +24,7 @@ TAB_NAME = "graphTab"
 
 # Config default
 DCFG_WINDOW = 24    # 1 day
-DCFG_BACKGROUND_COLOR = "#000000"       # (0, 0, 0)
+DCFG_BACKGROUND_COLOR = "#1E2126"       # (0, 0, 0)
 DCFG_STAT_FREQUENCY = 30    # In case the service doesn't work, 30 secs is the normal value
 
 # Constants
@@ -123,7 +124,7 @@ class LmGraph:
 
         # Graph box
         graph_box = QtWidgets.QVBoxLayout()
-        styles = {"color": "#FF0000", "font-size": "11px"}
+        styles = {"color": LmTheme.Colors["graph_label"], "font-size": "11px"}
         traffic_label = lx("Traffic (Mbps)") if LmConf.RateInBits else lx("Traffic (MB/s)")
 
         self._down_graph = pg.PlotWidget()   # Setting objectName on input doesn't work

@@ -11,7 +11,7 @@ from LiveboxMonitor.tools import LmTools
 class DhcpSetupDialog(QtWidgets.QDialog):
     def __init__(self, enabled, address, mask, min_addr, max_addr, parent=None):
         super().__init__(parent)
-        self.resize(300, 225)
+        self.resize(300, 255)
 
         self._enable_checkbox = QtWidgets.QCheckBox(lx("DHCP Enabled"), objectName="enableCheckbox")
         self._enable_checkbox.setChecked(enabled)

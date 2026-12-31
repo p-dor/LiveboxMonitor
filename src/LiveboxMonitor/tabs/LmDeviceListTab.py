@@ -9,6 +9,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
+from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmThread import LmThread
 from LiveboxMonitor.app.LmTableWidget import LmTableWidget, NumericSortItem, CenteredIconsDelegate
 from LiveboxMonitor.app.LmIcons import LmIcon
@@ -63,7 +64,7 @@ class LmDeviceList:
                                        DevCol.Name: [lx("Name"), 400, "dlist_Name"],
                                        DevCol.LBName: [lx("Livebox Name"), 400, "dlist_LBName"],
                                        DevCol.MAC: [lx("MAC"), 120, "dlist_MAC"],
-                                       DevCol.IP: [lx("IP"), 105, "dlist_IP"],
+                                       DevCol.IP: [lx("IP"), 125 if LmTheme.Modern else 105, "dlist_IP"],
                                        DevCol.Link: [lx("Link"), 150, "dlist_Link"],
                                        DevCol.Active: [lx("A"), 0 if LmConf.OnlyActiveDevices else 10, "dlist_Active"],
                                        DevCol.Wifi: [lx("Wifi"), 70, "dlist_Wifi"],
@@ -74,7 +75,8 @@ class LmDeviceList:
                                        DevCol.UpRate: [lx("TxRate"), 75, "dlist_TxRate"]})
         self._device_list.set_header_resize([DevCol.Name, DevCol.LBName, DevCol.Link])
         self._device_list.set_standard_setup(self)
-        self._device_list.setItemDelegate(CenteredIconsDelegate(self, ICON_COLUMNS))
+        self._device_list.setItemDelegate(CenteredIconsDelegate(self, ICON_COLUMNS, DevCol.Active))
+        self._device_list.doubleClicked.connect(self.device_info_button_click)
 
         # Button bar
         hbox = QtWidgets.QHBoxLayout()
@@ -529,7 +531,10 @@ class LmDeviceList:
             name = QtWidgets.QTableWidgetItem(LmConf.MacAddrTable[mac_addr])
         except KeyError:
             name = QtWidgets.QTableWidgetItem(lx("UNKNOWN"))
-            name.setBackground(QtCore.Qt.GlobalColor.red)
+            if LmTheme.Modern:
+                name.setData(LmQtTools.ItemDataRole.BadgeRole, True)
+            else:
+                name.setBackground(LmTheme.color("unknown_bg"))
         table.setItem(line, name_col, name)
         
 
@@ -546,11 +551,11 @@ class LmDeviceList:
     def format_active_table_widget(active_status):
         active_icon_item = NumericSortItem()
         if active_status:
-            active_icon_item.setIcon(QtGui.QIcon(LmIcon.TickPixmap))
+            active_icon_item.setIcon(QtGui.QIcon(LmIcon.ActivePixmap))
             active_icon_item.setData(QtCore.Qt.ItemDataRole.UserRole, 1)
             active_icon_item.setData(LmQtTools.ItemDataRole.ExportRole, True)
         else:
-            active_icon_item.setIcon(QtGui.QIcon(LmIcon.CrossPixmap))
+            active_icon_item.setIcon(QtGui.QIcon(LmIcon.InactivePixmap))
             active_icon_item.setData(QtCore.Qt.ItemDataRole.UserRole, 0)
             active_icon_item.setData(LmQtTools.ItemDataRole.ExportRole, False)
         return active_icon_item
@@ -565,7 +570,11 @@ class LmDeviceList:
         else:
             ip.setData(QtCore.Qt.ItemDataRole.UserRole, 0)
         if reacheable_status != "reachable":
-            ip.setForeground(QtCore.Qt.GlobalColor.red)
+            ip.setForeground(LmTheme.color("error"))
+            if ipv4:
+                ip.setData(LmQtTools.ItemDataRole.UnreachableRole, True)
+                if LmConf.Tooltips:
+                    ip.setToolTip(lx("Unreachable"))
         if reserved:
             ip.setFont(LmQtTools.BOLD_FONT)
         return ip
@@ -889,21 +898,21 @@ class LmDeviceList:
             down.setData(QtCore.Qt.ItemDataRole.UserRole, down_bytes)
             down.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             if down_errors:
-                down.setForeground(QtCore.Qt.GlobalColor.red)
+                down.setForeground(LmTheme.color("error"))
             self._device_list.setItem(list_line, DevCol.Down, down)
 
             up = NumericSortItem(LmTools.fmt_bytes(up_bytes))
             up.setData(QtCore.Qt.ItemDataRole.UserRole, up_bytes)
             up.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             if up_errors:
-                up.setForeground(QtCore.Qt.GlobalColor.red)
+                up.setForeground(LmTheme.color("error"))
             self._device_list.setItem(list_line, DevCol.Up, up)
 
             if down_rate_bytes:
                 down_rate = NumericSortItem(LmTools.fmt_rate(down_rate_bytes, LmConf.RateInBits))
                 down_rate.setData(QtCore.Qt.ItemDataRole.UserRole, down_rate_bytes)
                 if down_delta_errors:
-                    down_rate.setForeground(QtCore.Qt.GlobalColor.red)
+                    down_rate.setForeground(LmTheme.color("error"))
                 down_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             else:
                 down_rate = QtWidgets.QTableWidgetItem("")
@@ -913,7 +922,7 @@ class LmDeviceList:
                 up_rate = NumericSortItem(LmTools.fmt_rate(up_rate_bytes, LmConf.RateInBits))
                 up_rate.setData(QtCore.Qt.ItemDataRole.UserRole, up_rate_bytes)
                 if up_delta_errors:
-                    up_rate.setForeground(QtCore.Qt.GlobalColor.red)
+                    up_rate.setForeground(LmTheme.color("error"))
                 up_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             else:
                 up_rate = QtWidgets.QTableWidgetItem("")
@@ -1205,9 +1214,9 @@ class LmDeviceList:
                 down_rate = NumericSortItem(LmTools.fmt_rate(down_rate_bytes, LmConf.RateInBits))
                 down_rate.setData(QtCore.Qt.ItemDataRole.UserRole, down_rate_bytes)
                 if down_delta_errors:
-                    down_rate.setForeground(QtCore.Qt.GlobalColor.red)
+                    down_rate.setForeground(LmTheme.color("error"))
                 else:
-                    down_rate.setForeground(QtCore.Qt.GlobalColor.blue)
+                    down_rate.setForeground(LmTheme.color("info"))
                 down_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             else:
                 down_rate = QtWidgets.QTableWidgetItem("")
@@ -1217,9 +1226,9 @@ class LmDeviceList:
                 up_rate = NumericSortItem(LmTools.fmt_rate(up_rate_bytes, LmConf.RateInBits))
                 up_rate.setData(QtCore.Qt.ItemDataRole.UserRole, up_rate_bytes)
                 if up_delta_errors:
-                    up_rate.setForeground(QtCore.Qt.GlobalColor.red)
+                    up_rate.setForeground(LmTheme.color("error"))
                 else:
-                    up_rate.setForeground(QtCore.Qt.GlobalColor.blue)
+                    up_rate.setForeground(LmTheme.color("info"))
                 up_rate.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
             else:
                 up_rate = QtWidgets.QTableWidgetItem("")

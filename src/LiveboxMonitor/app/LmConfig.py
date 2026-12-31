@@ -11,7 +11,8 @@ import hashlib
 from PyQt6 import QtCore, QtGui, QtWidgets
 from cryptography.fernet import Fernet
 
-from LiveboxMonitor.app import LmQtTools
+from LiveboxMonitor.app import LmQtTools, LmTheme
+from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.api.LmSession import DEFAULT_TIMEOUT
 from LiveboxMonitor.api.LmSession import LmSession
 from LiveboxMonitor.api.LmLiveboxInfoApi import LiveboxInfoApi
@@ -51,7 +52,9 @@ DCFG_LIST_HEADER_FONT_SIZE = 0
 DCFG_LIST_LINE_HEIGHT = 30
 DCFG_LIST_LINE_FONT_SIZE = 0
 DCFG_REALTIME_WIFI_STATS = False
-DCFG_NATIVE_UI_STYLE = False
+DCFG_UI_STYLE = LmTheme.STYLE_MODERN
+DCFG_COLOR_SCHEME = LmTheme.SCHEME_SYSTEM
+DCFG_DEVICE_ICONS = LmTheme.DEVICE_ICONS_MODERN
 DCFG_LOG_LEVEL = 0
 DCFG_NO_RELEASE_WARNING = 0
 DCFG_REPEATERS = None
@@ -78,6 +81,7 @@ ICON_URL = "assets/common/images/app_conf/"
 WIND_HEIGHT_ADJUST = 0      # Space to add to a window height to respect a table wished height inside
 DIAG_HEIGHT_ADJUST = 0      # Space to add to a dialog height to respect a table wished height inside
 TABLE_ADJUST = 4            # Space to add to a table height to respect a table wished height
+HEADER_ADJUST = 0           # Space to add to the list header height set in preferences
 LIST_HEADER_FONT_SIZE = 0   # 0 = default system font, value can be overriden by LmConf.ListHeaderFontSize
 LIST_HEADER_FONT = None
 LIST_LINE_FONT_SIZE = 0     # 0 = default system font, value can be overriden by LmConf.ListLineFontSize
@@ -192,6 +196,7 @@ def set_application_style():
     global WIND_HEIGHT_ADJUST
     global DIAG_HEIGHT_ADJUST
     global TABLE_ADJUST
+    global HEADER_ADJUST
     global LIST_HEADER_FONT_SIZE
     global LIST_HEADER_FONT
     global LIST_LINE_FONT_SIZE
@@ -202,13 +207,24 @@ def set_application_style():
     keys = QtWidgets.QStyleFactory.keys()
     system =  platform.system()
     style = "Fusion"
-    if LmConf.NativeUIStyle:
+    if LmConf.UIStyle == LmTheme.STYLE_NATIVE:
         if system == "Windows":
             style = "Windows"
         elif system == "Darwin":
             style = "macOS"
 
-    if style == "Fusion":
+    HEADER_ADJUST = 0
+    if LmConf.UIStyle == LmTheme.STYLE_MODERN:
+        # Tables style is part of the theme style sheet
+        WIND_HEIGHT_ADJUST = 2
+        DIAG_HEIGHT_ADJUST = 0
+        TABLE_ADJUST = 2
+        HEADER_ADJUST = 5
+        LIST_HEADER_FONT_SIZE = 0       # Let system default
+        LIST_LINE_FONT_SIZE = 0         # Let system default
+        LIST_STYLESHEET = ""
+        LIST_HEADER_STYLESHEET = ""
+    elif style == "Fusion":
         if system == "Windows":
             WIND_HEIGHT_ADJUST = 2
             DIAG_HEIGHT_ADJUST = -4
@@ -293,10 +309,18 @@ def set_application_style():
     if style in keys:
         QtWidgets.QApplication.setStyle(QtWidgets.QStyleFactory.create(style))
 
+    LmTheme.LmTheme.apply(LmConf.UIStyle, LmConf.ColorScheme)
+    LmIcon.load()
+
+
+### Get height of tables header
+def header_height():
+    return LmConf.ListHeaderHeight + HEADER_ADJUST
+
 
 ### Compute table height based on nb of rows
 def table_height(row_nb):
-    return LmConf.ListHeaderHeight + (LmConf.ListLineHeight * row_nb) + TABLE_ADJUST
+    return header_height() + (LmConf.ListLineHeight * row_nb) + TABLE_ADJUST
 
 
 ### Compute base height of a window based on nb of rows of a single table
@@ -311,6 +335,9 @@ def dialog_height(row_nb):
 
 ### Assign Tooltips to all QWidgets in a window/dialog/tab
 def set_tooltips(qt_object, key):
+    if not isinstance(qt_object, QtWidgets.QGroupBox):      # Groups are handled with their parent
+        LmTheme.LmTheme.decorate_buttons(qt_object, key)
+
     if LmConf.Tooltips:
         item_list = qt_object.findChildren(QtWidgets.QWidget, options = QtCore.Qt.FindChildOption.FindDirectChildrenOnly)
         for item in item_list:
@@ -437,7 +464,10 @@ class LmConf:
     ListLineFontSize = DCFG_LIST_LINE_FONT_SIZE
     RealtimeWifiStats = DCFG_REALTIME_WIFI_STATS
     RealtimeWifiStats_save = RealtimeWifiStats  # Need to decouple saving as master value must not be changed live
-    NativeUIStyle = DCFG_NATIVE_UI_STYLE
+    UIStyle = DCFG_UI_STYLE
+    ColorScheme = DCFG_COLOR_SCHEME
+    DeviceIcons = DCFG_DEVICE_ICONS
+    SidebarCollapsed = False
     LogLevel = DCFG_LOG_LEVEL
     NoReleaseWarning = DCFG_NO_RELEASE_WARNING
     Repeaters = DCFG_REPEATERS
@@ -546,9 +576,20 @@ class LmConf:
             if p is not None:
                 LmConf.RealtimeWifiStats = bool(p)
                 LmConf.RealtimeWifiStats_save = LmConf.RealtimeWifiStats
-            p = config.get("Native UI Style")
+            p = config.get("UI Style")
+            if p in LmTheme.UI_STYLES:
+                LmConf.UIStyle = p
+            elif config.get("Native UI Style"):     # Setup from versions having only this option
+                LmConf.UIStyle = LmTheme.STYLE_NATIVE
+            p = config.get("Color Scheme")
+            if p in LmTheme.COLOR_SCHEMES:
+                LmConf.ColorScheme = p
+            p = config.get("Device Icons")
+            if p in LmTheme.DEVICE_ICONS:
+                LmConf.DeviceIcons = p
+            p = config.get("Sidebar Collapsed")
             if p is not None:
-                LmConf.NativeUIStyle = bool(p)
+                LmConf.SidebarCollapsed = bool(p)
             p = config.get("Log Level")
             if p is not None:
                 LmConf.LogLevel = int(p)
@@ -949,7 +990,10 @@ class LmConf:
         config["List Line Height"] = LmConf.ListLineHeight
         config["List Line Font Size"] = LmConf.ListLineFontSize
         config["Realtime Wifi Stats"] = LmConf.RealtimeWifiStats_save
-        config["Native UI Style"] = LmConf.NativeUIStyle
+        config["UI Style"] = LmConf.UIStyle
+        config["Color Scheme"] = LmConf.ColorScheme
+        config["Device Icons"] = LmConf.DeviceIcons
+        config["Sidebar Collapsed"] = LmConf.SidebarCollapsed
         config["Log Level"] = LmConf.LogLevel
         config["No Release Warning"] = LmConf.NoReleaseWarning
         config["Repeaters"] = LmConf.Repeaters
@@ -1254,6 +1298,12 @@ class LmConf:
     ### Get a device icon
     @staticmethod
     def get_device_icon(device):
+        # Custom icons always have priority, types unknown by the modern icons use the Livebox ones
+        if (LmConf.DeviceIcons == LmTheme.DEVICE_ICONS_MODERN) and not device.get("Custom", False):
+            icon_pixmap = LmTheme.LmTheme.device_pixmap(device["Key"])
+            if icon_pixmap is not None:
+                return icon_pixmap
+
         if LmConf.AllDeviceIconsLoaded:
             return device["PixMap"]
         else:
@@ -1295,7 +1345,8 @@ class LmConf:
             for d in DEVICE_TYPES:
                 LmConf.get_device_icon(d)
 
-            LmConf.AllDeviceIconsLoaded = True
+            # With modern icons the Livebox ones are not all loaded
+            LmConf.AllDeviceIconsLoaded = LmConf.DeviceIcons == LmTheme.DEVICE_ICONS_LIVEBOX
 
 
     ### Load custom device icons
@@ -1322,6 +1373,7 @@ class LmConf:
                         if d["Icon"] == icon_file_name:
                             create_device_entry = False
                             d["PixMap"] = icon_pixmap
+                            d["Custom"] = True
 
                     # Search if device name is already referenced as key
                     device_name = os.path.splitext(icon_file_name)[0]
@@ -1331,6 +1383,7 @@ class LmConf:
                                 create_device_entry = False
                                 d["Icon"] = icon_file_name
                                 d["PixMap"] = icon_pixmap
+                                d["Custom"] = True
                                 break
 
                     # If doesn't exit, create it
@@ -1340,6 +1393,7 @@ class LmConf:
                         device["Name"] = device_name
                         device["Icon"] = icon_file_name
                         device["PixMap"] = icon_pixmap
+                        device["Custom"] = True
                         DEVICE_TYPES.append(device)
                         sort_device_types = True
                 else:
