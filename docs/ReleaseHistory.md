@@ -17,6 +17,9 @@
 - **Tableaux plus lisibles** : quadrillage allégé, ligne sous la souris mise en évidence, badge pour les appareils inconnus et appareils inactifs grisés.
 - **Nouvelles icônes** : des icônes génériques sont utilisées par défaut pour les appareils, celles de la Livebox peuvent être sélectionnées dans les préférences. Les icônes personnalisées restent prioritaires.
 
+### Répéteurs Wifi
+- **Déclaration manuelle d'un répéteur Wifi** : une case à cocher *Répéteur Wifi* dans l'onglet Infos Appareil permet de déclarer un répéteur non détecté automatiquement, par exemple avec un firmware spécifique. Son onglet est alors immédiatement créé si le modèle est pris en charge.
+
 ## 🔧 Améliorations
 - **Interrupteurs Wifi** : dans les onglets Actions et Répéteurs, les boutons ON/OFF du Wifi, du Wifi invité et du planificateur Wifi sont remplacés par des interrupteurs qui affichent l'état réel, ou `?` s'il ne peut pas être lu. Les messages de confirmation sont supprimés.
 
