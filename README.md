@@ -648,19 +648,19 @@ Les actions concernant le **Wifi** :
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_WifiConfig.png)
 
-    Les boutons `ON` et `OFF` permettent d'activer ou de désactiver rapidement l'interface Wifi de la Livebox.
+    L'interrupteur `ON` / `OFF` sur la droite indique si l'interface Wifi de la Livebox est activée, et permet de l'activer ou de la désactiver rapidement. Il affiche `?` si l'état ne peut pas être lu. Son état ainsi que celui des autres interrupteurs sont actualisés à chaque affichage de l'onglet.
 - **`Invité...`** : permet de configurer toutes les bandes radios du réseau Wifi Invité.
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_WifiConfigGuest.png)
 
-    Les boutons `ON` et `OFF` permettent d'activer ou de désactiver rapidement l'interface Wifi Invité de la Livebox.
+    L'interrupteur `ON` / `OFF` indique si l'interface Wifi Invité de la Livebox est activée, et permet de l'activer ou de la désactiver rapidement.
 - **`Planificateur...`** : permet de configurer le planificateur du réseau Wifi de la Livebox.
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_Scheduler.png)
 
     La planification peut être configurée à la souris (vert = activé / rouge = désactivé) avec une résolution au quart d'heure. Il est aussi possible via la zone "Ajouter Période" de configurer des plages horaires d'activation ou de désactivation avec une précision à la minute. Attention si vous cliquez sur la table ensuite la résolution reviendra automatiquement au quart d'heure.
     Si un ou plusieurs répéteurs Wifi Orange sont connectés à la Livebox l'option `Appliquer à tous les répéteurs` permet de configurer exactement la même planification pour tous.
-    Les boutons `ON` et `OFF` permettent d'activer ou de désactiver rapidement le planificateur.
+    L'interrupteur `ON` / `OFF` indique si le planificateur est activé, et permet de l'activer ou de le désactiver rapidement.
 - **`État Global Wifi...`** : permet d'afficher l'état global du Wifi, en incluant l'état Wifi de tous les répéteurs Wifi Orange potentiellement connectés.
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_WifiGlobalStatus.png)
@@ -829,15 +829,14 @@ Les statistiques semblent parfois surprenantes, mais il s'agit d'une interpréta
 ### Actions - Boutons d'actions et de contrôle
 
 Les actions concernant le **Wifi** :
-- **`Wifi ON`** : permet d'activer l'interface Wifi du répéteur.
-- **`Wifi OFF`** : permet de désactiver l'interface Wifi du répéteur.
+- **`Wifi`** : l'interrupteur `ON` / `OFF` indique si l'interface Wifi du répéteur est activée, et permet de l'activer ou de la désactiver. Il affiche `?` si l'état ne peut pas être lu.
 - **`Planificateur Wifi...`** : permet de configurer le planificateur du réseau Wifi du répéteur.
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_Scheduler.png)
 
     La planification peut être configurée à la souris (vert = activé / rouge = désactivé) avec une résolution au quart d'heure. Il est aussi possible via la zone "Ajouter Période" de configurer des plages horaires d'activation ou de désactivation avec une précision à la minute. Attention si vous cliquez sur la table ensuite la résolution reviendra automatiquement au quart d'heure.
     Si un ou plusieurs autres répéteurs Wifi Orange sont connectés à la Livebox l'option `Appliquer à tous les répéteurs` permet de configurer exactement la même planification pour tous.
-    Les boutons `ON` et `OFF` permettent d'activer ou de désactiver rapidement le planificateur.
+    L'interrupteur `ON` / `OFF` indique si le planificateur est activé, et permet de l'activer ou de le désactiver rapidement.
 
 L'état global du Wifi peut être consulté via le bouton `État Global Wifi...` de l'onglet `Actions`.
 

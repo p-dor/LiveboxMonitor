@@ -316,12 +316,14 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
                         self.suspend_stats_loop()
                         self.suspend_repeater_stats_loop()
                         self.suspend_tvdecoder_status_loop()
+                    QtCore.QTimer.singleShot(0, lambda: self.actions_tab_click())
                 case LmRepeaterTab.TAB_NAME:
                     if not NO_THREAD:
                         self.suspend_wifi_stats_loop()
                         self.suspend_stats_loop()
                         self.resume_repeater_stats_loop()
                         self.suspend_tvdecoder_status_loop()
+                    QtCore.QTimer.singleShot(0, lambda: self.repeater_tab_click(tab.property("Key")))
                 case LmTvDecoderTab.TAB_NAME:
                     if not NO_THREAD:
                         self.suspend_wifi_stats_loop()

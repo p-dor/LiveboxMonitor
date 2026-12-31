@@ -8,6 +8,7 @@ from LiveboxMonitor.app import LmGenApiDocumentation
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmIcons import LmIcon
 from LiveboxMonitor.app.LmConfig import LmConf, set_application_style
+from LiveboxMonitor.app.LmSwitch import LmSwitch
 from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.dlg.LmPrefs import PrefsDialog
 from LiveboxMonitor.dlg.LmEmailSetup import EmailSetupDialog
@@ -43,6 +44,7 @@ class LmActions:
     ### Create actions tab
     def create_actions_tab(self):
         self._actions_tab = QtWidgets.QWidget(objectName=TAB_NAME)
+        self._wifi_switches_loading = False
 
         # Wifi & Misc column
         left_zone = QtWidgets.QVBoxLayout()
@@ -60,15 +62,11 @@ class LmActions:
         wifi_config_button = QtWidgets.QPushButton(lx("Configuration..."), objectName="wifiConfig")
         wifi_config_button.clicked.connect(self.wifi_config_button_click)
         wifi_config_button.setMinimumWidth(BUTTON_WIDTH)
-        wifi_set.addWidget(wifi_config_button)
+        wifi_set.addWidget(wifi_config_button, 1)
 
-        wifi_on_button = QtWidgets.QPushButton(lx("ON"), objectName="wifiOn")
-        wifi_on_button.clicked.connect(self.wifi_on_button_click)
-        wifi_set.addWidget(wifi_on_button)
-
-        wifi_off_button = QtWidgets.QPushButton(lx("OFF"), objectName="wifiOff")
-        wifi_off_button.clicked.connect(self.wifi_off_button_click)
-        wifi_set.addWidget(wifi_off_button)
+        self._wifi_switch = LmSwitch(lx("ON"), lx("OFF"), objectName="wifiSwitch")
+        self._wifi_switch._state_requested.connect(self.wifi_switch_click)
+        wifi_set.addWidget(self._wifi_switch)
         wifi_buttons.addLayout(wifi_set, 0)
 
         guest_wifi_set = QtWidgets.QHBoxLayout()
@@ -77,15 +75,11 @@ class LmActions:
         wifi_guest_config_button = QtWidgets.QPushButton(lx("Guest..."), objectName="wifiGuestConfig")
         wifi_guest_config_button.clicked.connect(self.wifi_guest_config_button_click)
         wifi_guest_config_button.setMinimumWidth(BUTTON_WIDTH)
-        guest_wifi_set.addWidget(wifi_guest_config_button)
+        guest_wifi_set.addWidget(wifi_guest_config_button, 1)
 
-        guest_wifi_on_button = QtWidgets.QPushButton(lx("ON"), objectName="guestWifiOn")
-        guest_wifi_on_button.clicked.connect(self.guest_wifi_on_button_click)
-        guest_wifi_set.addWidget(guest_wifi_on_button)
-
-        guest_wifi_off_button = QtWidgets.QPushButton(lx("OFF"), objectName="guestWifiOff")
-        guest_wifi_off_button.clicked.connect(self.guest_wifi_off_button_click)
-        guest_wifi_set.addWidget(guest_wifi_off_button)
+        self._guest_wifi_switch = LmSwitch(lx("ON"), lx("OFF"), objectName="guestWifiSwitch")
+        self._guest_wifi_switch._state_requested.connect(self.guest_wifi_switch_click)
+        guest_wifi_set.addWidget(self._guest_wifi_switch)
         wifi_buttons.addLayout(guest_wifi_set, 0)
 
         scheduler_set = QtWidgets.QHBoxLayout()
@@ -94,15 +88,11 @@ class LmActions:
         scheduler_config_button = QtWidgets.QPushButton(lx("Scheduler..."), objectName="schedulerConfig")
         scheduler_config_button.clicked.connect(self.scheduler_config_button_click)
         scheduler_config_button.setMinimumWidth(BUTTON_WIDTH)
-        scheduler_set.addWidget(scheduler_config_button)
+        scheduler_set.addWidget(scheduler_config_button, 1)
 
-        scheduler_on_button = QtWidgets.QPushButton(lx("ON"), objectName="schedulerOn")
-        scheduler_on_button.clicked.connect(self.scheduler_on_button_click)
-        scheduler_set.addWidget(scheduler_on_button)
-
-        scheduler_off_button = QtWidgets.QPushButton(lx("OFF"), objectName="schedulerOff")
-        scheduler_off_button.clicked.connect(self.scheduler_off_button_click)
-        scheduler_set.addWidget(scheduler_off_button)
+        self._scheduler_switch = LmSwitch(lx("ON"), lx("OFF"), objectName="schedulerSwitch")
+        self._scheduler_switch._state_requested.connect(self.scheduler_switch_click)
+        scheduler_set.addWidget(self._scheduler_switch)
         wifi_buttons.addLayout(scheduler_set, 0)
 
         separator = QtWidgets.QFrame()
@@ -293,6 +283,34 @@ class LmActions:
         self._tab_widget.addTab(self._actions_tab, lx("Actions"))
 
 
+    ### Click on Actions tab
+    def actions_tab_click(self):
+        self.load_wifi_switches()
+
+
+    ### Load the states of the Wifi switches, except potentially one for which the state is already known
+    def load_wifi_switches(self, except_switch=None):
+        if self._wifi_switches_loading or not self.is_signed():     # Avoid reentrency during tab drag&drop
+            return
+
+        self._wifi_switches_loading = True
+        self._task.start(lx("Getting Wifi Status..."))
+        try:
+            switches = [(s, f) for s, f in ((self._wifi_switch, self._api._wifi.get_enable),
+                                            (self._guest_wifi_switch, self._api._wifi.get_guest_enable),
+                                            (self._scheduler_switch, self._api._wifi.get_scheduler_enable))
+                        if s is not except_switch]
+            reachable = switches[0][0].load_state(switches[0][1])
+            for s, f in switches[1:]:
+                if reachable:
+                    s.load_state(f)
+                else:   # Livebox most likely unreachable, don't wait for a timeout for each switch
+                    s.set_state(None)
+        finally:
+            self._task.end()
+            self._wifi_switches_loading = False
+
+
     ### Click on Wifi config button
     def wifi_config_button_click(self):
         self._task.start(lx("Getting Wifi Configuration..."))
@@ -317,6 +335,7 @@ class LmActions:
                     LmTools.error(str(e))
                 finally:
                     self._task.end()
+                self.load_wifi_switches()
 
 
     ### Click on Wifi guest config button
@@ -343,6 +362,7 @@ class LmActions:
                     LmTools.error(str(e))
                 finally:
                     self._task.end()
+                self.load_wifi_switches()
 
 
     ### Click on Wifi scheduler config button
@@ -376,84 +396,56 @@ class LmActions:
                 self.display_error(str(e))
             finally:
                 self._task.end()
+            self.load_wifi_switches()
 
 
-    ### Click on Wifi ON button
-    def wifi_on_button_click(self):
-        self._task.start(lx("Activating Wifi..."))
+    ### Click on Wifi switch
+    def wifi_switch_click(self, enable):
+        if enable:
+            self.set_wifi_switch(self._wifi_switch, True, self._api._wifi.set_enable,
+                                 lx("Activating Wifi..."), mx("Wifi activated.", "wifiOn"))
+        else:
+            self.set_wifi_switch(self._wifi_switch, False, self._api._wifi.set_enable,
+                                 lx("Deactivating Wifi..."), mx("Wifi deactivated.", "wifiOff"))
+
+
+    ### Click on guest Wifi switch
+    def guest_wifi_switch_click(self, enable):
+        if enable:
+            self.set_wifi_switch(self._guest_wifi_switch, True, self._api._wifi.set_guest_enable,
+                                 lx("Activating Guest Wifi..."), mx("Guest Wifi activated. Reactivate Scheduler if required.", "gwifiOn"))
+        else:
+            self.set_wifi_switch(self._guest_wifi_switch, False, self._api._wifi.set_guest_enable,
+                                 lx("Deactivating Guest Wifi..."), mx("Guest Wifi deactivated.", "gwifiOff"))
+
+
+    ### Click on Scheduler switch
+    def scheduler_switch_click(self, enable):
+        if enable:
+            self.set_wifi_switch(self._scheduler_switch, True, self._api._wifi.set_scheduler_enable,
+                                 lx("Activating Wifi Scheduler..."), mx("Scheduler activated.", "schedOn"))
+        else:
+            self.set_wifi_switch(self._scheduler_switch, False, self._api._wifi.set_scheduler_enable,
+                                 lx("Deactivating Wifi Scheduler..."), mx("Scheduler deactivated.", "schedOff"))
+
+
+    ### Apply the state requested by a Wifi switch
+    def set_wifi_switch(self, switch, enable, set_function, task, done_msg):
+        done_switch = None
+        self._task.start(task)
         try:
-            self._api._wifi.set_enable(True)
+            set_function(enable)
         except Exception as e:
             self.display_error(str(e))
         else:
-            self.display_status(mx("Wifi activated.", "wifiOn"))
+            switch.set_state(enable)
+            done_switch = switch
+            self.display_status(done_msg)
         finally:
             self._task.end()
 
-
-    ### Click on Wifi OFF button
-    def wifi_off_button_click(self):
-        self._task.start(lx("Deactivating Wifi..."))
-        try:
-            self._api._wifi.set_enable(False)
-        except Exception as e:
-            self.display_error(str(e))
-        else:
-            self.display_status(mx("Wifi deactivated.", "wifiOff"))
-        finally:
-            self._task.end()
-
-
-    ### Click on guest Wifi ON button
-    def guest_wifi_on_button_click(self):
-        self._task.start(lx("Activating Guest Wifi..."))
-        try:
-            self._api._wifi.set_guest_enable(True)
-        except Exception as e:
-            self.display_error(str(e))
-        else:
-            self.display_status(mx("Guest Wifi activated. Reactivate Scheduler if required.", "gwifiOn"))
-        finally:
-            self._task.end()
-
-
-    ### Click on guest Wifi OFF button
-    def guest_wifi_off_button_click(self):
-        self._task.start(lx("Deactivating Guest Wifi..."))
-        try:
-            self._api._wifi.set_guest_enable(False)
-        except Exception as e:
-            self.display_error(str(e))
-        else:
-            self.display_status(mx("Guest Wifi deactivated.", "gwifiOff"))
-        finally:
-            self._task.end()
-
-
-    ### Click on Scheduler ON button
-    def scheduler_on_button_click(self):
-        self._task.start(lx("Activating Wifi Scheduler..."))
-        try:
-            self._api._wifi.set_scheduler_enable(True)
-        except Exception as e:
-            self.display_error(str(e))
-        else:
-            self.display_status(mx("Scheduler activated.", "schedOn"))
-        finally:
-            self._task.end()
-
-
-    ### Click on Scheduler OFF button
-    def scheduler_off_button_click(self):
-        self._task.start(lx("Deactivating Wifi Scheduler..."))
-        try:
-            self._api._wifi.set_scheduler_enable(False)
-        except Exception as e:
-            self.display_error(str(e))
-        else:
-            self.display_status(mx("Scheduler deactivated.", "schedOff"))
-        finally:
-            self._task.end()
+        # Settings depend on each other, e.g. deactivating the scheduler activates the Wifi
+        self.load_wifi_switches(done_switch)
 
 
     ### Click on Global Wifi Status button

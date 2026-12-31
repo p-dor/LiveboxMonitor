@@ -595,13 +595,13 @@ TOOLTIPS = {
     "actions": {
         "wifiConfig": "Allows you to configure all radio bands of the Wifi network.",
         "wifiGuestConfig": "Allows you to configure all radio bands of the Guest Wifi network.",
-        "wifiOn": "Allows you to enable the Wifi interface of the Livebox.",
-        "wifiOff": "Allows you to disable the Wifi interface of the Livebox.",
-        "guestWifiOn": "Allows you to enable the guest Wifi interface of the Livebox.",
-        "guestWifiOff": "Allows you to disable the guest Wifi interface of the Livebox.",
+        "wifiSwitch": "Indicates whether the Wifi interface of the Livebox is enabled, click to enable or disable it.\n"
+                      "Displays \"?\" if the current state cannot be read.",
+        "guestWifiSwitch": "Indicates whether the guest Wifi interface of the Livebox is enabled, click to enable or disable it.\n"
+                           "Displays \"?\" if the current state cannot be read.",
         "schedulerConfig": "Allows you to configure the Wifi network scheduler.",
-        "schedulerOn": "Allows you to enable the Wifi scheduler of the Livebox.",
-        "schedulerOff": "Allows you to disable the Wifi scheduler of the Livebox.",
+        "schedulerSwitch": "Indicates whether the Wifi scheduler of the Livebox is enabled, click to enable or disable it.\n"
+                           "Displays \"?\" if the current state cannot be read.",
         "wifiGlobalStatus": "Allows you to display the global status of Wifi, including the Wifi status of all\n"
                             "potentially connected Orange Wifi repeaters.",
         "backupRestore": "Allows you to set up automatic backup of the Livebox configuration,\n"
@@ -825,8 +825,10 @@ TOOLTIPS = {
         "wifiOn": "Allows you to enable the repeater's Wifi interface.",
         "wifiOff": "Allows you to disable the repeater's Wifi interface.",
         "schedulerConfig": "Allows you to configure the Wifi scheduler of the repeater.",
-        "schedulerOn": "Allows you to enable the Wifi scheduler of the repeater.",
-        "schedulerOff": "Allows you to disable the Wifi scheduler of the repeater.",
+        "schedulerSwitch": "Indicates whether the Wifi scheduler of the repeater is enabled, click to enable or disable it.\n"
+                           "Displays \"?\" if the current state cannot be read.",
+        "wifiSwitch": "Indicates whether the repeater's Wifi interface is enabled, click to enable or disable it.\n"
+                      "Displays \"?\" if the current state cannot be read.",
         "rebootRepeater": "Allows you to force a reboot of the repeater.",
         "resetRepeater": "Allows you to reset the repeater to factory settings.",
         "rebootHistory": "Allows you to display the history of the latest reboots.\n"

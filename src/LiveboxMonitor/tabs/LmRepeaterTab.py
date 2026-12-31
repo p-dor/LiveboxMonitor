@@ -7,6 +7,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
 from LiveboxMonitor.app.LmConfig import LmConf
+from LiveboxMonitor.app.LmSwitch import LmSwitch
 from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmThread import LmThread
 from LiveboxMonitor.app.LmIcons import LmIcon
@@ -93,34 +94,24 @@ class LmRepeater:
         buttons_set1 = QtWidgets.QHBoxLayout()
         buttons_set1.setSpacing(20)
 
-        wifi_on_button = QtWidgets.QPushButton(lx("Wifi ON"), objectName="wifiOn")
-        wifi_on_button.clicked.connect(repeater.wifi_on_button_click)
-        buttons_set1.addWidget(wifi_on_button)
+        buttons_set1.addWidget(QtWidgets.QLabel(lx("Wifi"), objectName="wifiLabel"), 1)
 
-        wifi_off_button = QtWidgets.QPushButton(lx("Wifi OFF"), objectName="wifiOff")
-        wifi_off_button.clicked.connect(repeater.wifi_off_button_click)
-        buttons_set1.addWidget(wifi_off_button)
+        repeater._wifi_switch = LmSwitch(lx("ON"), lx("OFF"), objectName="wifiSwitch")
+        repeater._wifi_switch._state_requested.connect(repeater.wifi_switch_click)
+        buttons_set1.addWidget(repeater._wifi_switch)
 
-        # 2nd action buttons line
+        # 2nd action buttons line, if scheduler is supported
         if repeater.has_scheduler():
             buttons_set2 = QtWidgets.QHBoxLayout()
             buttons_set2.setSpacing(20)
 
             scheduler_config_button = QtWidgets.QPushButton(lx("Wifi Scheduler..."), objectName="schedulerConfig")
             scheduler_config_button.clicked.connect(repeater.scheduler_config_button_click)
-            buttons_set2.addWidget(scheduler_config_button)
+            buttons_set2.addWidget(scheduler_config_button, 1)
 
-            scheduler_onoff_hbox = QtWidgets.QHBoxLayout()
-
-            scheduler_on_button = QtWidgets.QPushButton(lx("ON"), objectName="schedulerOn")
-            scheduler_on_button.clicked.connect(repeater.scheduler_on_button_click)
-            scheduler_onoff_hbox.addWidget(scheduler_on_button)
-
-            scheduler_off_button = QtWidgets.QPushButton(lx("OFF"), objectName="schedulerOff")
-            scheduler_off_button.clicked.connect(repeater.scheduler_off_button_click)
-            scheduler_onoff_hbox.addWidget(scheduler_off_button)
-
-            buttons_set2.addLayout(scheduler_onoff_hbox, 0)
+            repeater._scheduler_switch = LmSwitch(lx("ON"), lx("OFF"), objectName="schedulerSwitch")
+            repeater._scheduler_switch._state_requested.connect(repeater.scheduler_switch_click)
+            buttons_set2.addWidget(repeater._scheduler_switch)
 
         # 3nd action buttons line
         buttons_set3 = QtWidgets.QHBoxLayout()
@@ -337,6 +328,13 @@ class LmRepeater:
             repeater.process_update_device_name()
 
 
+    ### Click on a repeater tab
+    def repeater_tab_click(self, device_key):
+        repeater = self.find_repeater(device_key)
+        if repeater:
+            repeater.load_wifi_switches()
+
+
     ### React to device updated event
     def repeater_device_updated_event(self, device_key, event):
         repeater = self.find_repeater(device_key)
@@ -461,6 +459,10 @@ class LmRepeater:
                 up_rate = QtWidgets.QTableWidgetItem("")
             r._stats_list.setItem(list_line, StatsCol.UpRate, up_rate)
 
+        # Load Wifi switches if a new session has been opened while the tab is displayed
+        if r._new_session and (self._tab_widget.currentWidget() is r._tab):
+            r.load_wifi_switches()
+
 
 
 # ################################ LmRepHandler class ################################
@@ -483,6 +485,10 @@ class LmRepHandler:
         self._stats_list = None
         self._stats_map = {}
         self._alist = None
+        self._wifi_switch = None
+        self._scheduler_switch = None
+        self._wifi_switches_loading = False
+        self._new_session = False       # Session opened since last load of Wifi switches
         self.set_net_intf()
 
 
@@ -548,6 +554,7 @@ class LmRepHandler:
             self._api._info.set_model(self._model)
             self._api._info.set_model_name(self._model_name)
             self._api._intf.set_list(self._netIntf)
+            self._new_session = True    # Can be called from a thread, so Wifi switches cannot be loaded here
         self.set_tab_icon()
 
 
@@ -669,6 +676,7 @@ class LmRepHandler:
                 self._signed = False
                 self._api = None
                 self.set_tab_icon()
+                self.load_wifi_switches()
 
 
     ### Process a IP Address change event
@@ -677,6 +685,7 @@ class LmRepHandler:
         self._api = None
         self._ip_addr = ipv4
         self.set_tab_icon()
+        self.load_wifi_switches()
         self.signin()
 
 
@@ -756,36 +765,74 @@ class LmRepHandler:
             self._app.display_error(mx("Not signed to repeater.", "noSign"))
 
 
-    ### Click on Wifi ON button
-    def wifi_on_button_click(self):
+    ### Load the states of the Wifi switches, except potentially one for which the state is already known
+    def load_wifi_switches(self, except_switch=None):
+        if self._wifi_switches_loading or (self._wifi_switch is None):      # Avoid reentrency during tab drag&drop
+            return
+
+        switches = [s for s in (self._wifi_switch, self._scheduler_switch) if (s is not None) and (s is not except_switch)]
+        if not self.is_signed():
+            for s in switches:
+                s.set_state(None)
+            return
+
+        self._new_session = False
+        self._wifi_switches_loading = True
+        self._app._task.start(lx("Getting Wifi Status..."))
+        try:
+            wifi_api = self._api._wifi
+            reachable = True
+            for s in switches:
+                if reachable:
+                    reachable = s.load_state(wifi_api.get_enable if s is self._wifi_switch else wifi_api.get_scheduler_enable)
+                else:   # Repeater most likely unreachable, don't wait for a timeout for each switch
+                    s.set_state(None)
+        finally:
+            self._app._task.end()
+            self._wifi_switches_loading = False
+
+
+    ### Click on Wifi switch
+    def wifi_switch_click(self, enable):
         if self.is_signed():
-            self._app._task.start(lx("Activating Repeater Wifi..."))
-            try:
-                self._api._wifi.set_enable(True)
-            except Exception as e:
-                self._app.display_error(str(e))
+            if enable:
+                self.set_wifi_switch(self._wifi_switch, True, self._api._wifi.set_enable,
+                                     lx("Activating Repeater Wifi..."), mx("Wifi activated.", "wifiOn"))
             else:
-                self._app.display_status(mx("Wifi activated.", "wifiOn"))
-            finally:
-                self._app._task.end()
+                self.set_wifi_switch(self._wifi_switch, False, self._api._wifi.set_enable,
+                                     lx("Deactivating Repeater Wifi..."), mx("Wifi deactivated.", "wifiOff"))
         else:
             self._app.display_error(mx("Not signed to repeater.", "noSign"))
 
 
-    ### Click on Wifi OFF button
-    def wifi_off_button_click(self):
+    ### Click on Wifi Scheduler switch
+    def scheduler_switch_click(self, enable):
         if self.is_signed():
-            self._app._task.start(lx("Deactivating Repeater Wifi..."))
-            try:
-                self._api._wifi.set_enable(False)
-            except Exception as e:
-                self._app.display_error(str(e))
+            if enable:
+                self.set_wifi_switch(self._scheduler_switch, True, self._api._wifi.set_scheduler_enable,
+                                     lx("Activating Repeater Scheduler..."), mx("Scheduler activated.", "schedOn"))
             else:
-                self._app.display_status(mx("Wifi deactivated.", "wifiOff"))
-            finally:
-                self._app._task.end()
+                self.set_wifi_switch(self._scheduler_switch, False, self._api._wifi.set_scheduler_enable,
+                                     lx("Deactivating Repeater Scheduler..."), mx("Scheduler deactivated.", "schedOff"))
         else:
             self._app.display_error(mx("Not signed to repeater.", "noSign"))
+
+
+    ### Apply the state requested by a Wifi switch
+    def set_wifi_switch(self, switch, enable, set_function, task, done_msg):
+        done_switch = None
+        self._app._task.start(task)
+        try:
+            set_function(enable)
+        except Exception as e:
+            self._app.display_error(str(e))
+        else:
+            switch.set_state(enable)
+            done_switch = switch
+            self._app.display_status(done_msg)
+        finally:
+            self._app._task.end()
+        self.load_wifi_switches(done_switch)
 
 
     ### Click on Wifi scheduler config button
@@ -820,38 +867,7 @@ class LmRepHandler:
                     self._app.display_error(str(e))
                 finally:
                     self._app._task.end()
-        else:
-            self._app.display_error(mx("Not signed to repeater.", "noSign"))
-
-
-    ### Click on Wifi Scheduler ON button
-    def scheduler_on_button_click(self):
-        if self.is_signed():
-            self._app._task.start(lx("Activating Repeater Scheduler..."))
-            try:
-                self._api._wifi.set_scheduler_enable(True)
-            except Exception as e:
-                self._app.display_error(str(e))
-            else:
-                self._app.display_status(mx("Scheduler activated.", "schedOn"))
-            finally:
-                self._app._task.end()
-        else:
-            self._app.display_error(mx("Not signed to repeater.", "noSign"))
-
-
-    ### Click on Wifi Scheduler OFF button
-    def scheduler_off_button_click(self):
-        if self.is_signed():
-            self._app._task.start(lx("Deactivating Repeater Scheduler..."))
-            try:
-                self._api._wifi.set_scheduler_enable(False)
-            except Exception as e:
-                self._app.display_error(str(e))
-            else:
-                self._app.display_status(mx("Scheduler deactivated.", "schedOff"))
-            finally:
-                self._app._task.end()
+                self.load_wifi_switches()
         else:
             self._app.display_error(mx("Not signed to repeater.", "noSign"))
 

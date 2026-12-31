@@ -756,6 +756,7 @@ LABELS = {
         "Setting Guest Wifi Configuration...": "Configuration du réseau Wifi Invité...",
         "Getting Wifi Scheduler Configuration...": "Chargement de la configuration du planificateur Wifi...",
         "Setting Wifi Scheduler Configuration...": "Configuration du planificateur Wifi...",
+        "Getting Wifi Status...": "Chargement de l'état du Wifi...",
         "Getting Wifi Global Status...": "Chargement de l'état global du Wifi...",
         "Getting Reboot History...": "Chargement de l'historique de redémarrages...",
         "Setting LEDs & Screen Setup...": "Changement des réglages des LEDs et de l'écran...",
@@ -962,6 +963,7 @@ LABELS = {
         "Getting repeater information...": "Chargement des informations du répéteur...",
         "Getting Wifi information...": "Chargement des informations Wifi...",
         "Getting LAN information...": "Chargement des informations LAN...",
+        "Getting Wifi Status...": "Chargement de l'état du Wifi...",
         "Save File": "Enregistrer le fichier",
         "{} Infos.txt": "Infos {}.txt",
         "Exporting all information...": "Export de toutes les informations...",
@@ -1775,13 +1777,13 @@ TOOLTIPS = {
     "actions": {
         "wifiConfig": "Permet de configurer toutes les bandes radios du réseau Wifi.",
         "wifiGuestConfig": "Permet de configurer toutes les bandes radios du réseau Wifi Invité.",
-        "wifiOn": "Permet d'activer l'interface Wifi de la Livebox.",
-        "wifiOff": "Permet de désactiver l'interface Wifi de la Livebox.",
-        "guestWifiOn": "Permet d'activer l'interface Wifi invité de la Livebox.",
-        "guestWifiOff": "Permet de désactiver l'interface Wifi invité de la Livebox.",
+        "wifiSwitch": "Indique si l'interface Wifi de la Livebox est activée. Cliquez pour l'activer ou la désactiver.\n"
+                      "Affiche \"?\" si l'état actuel ne peut pas être lu.",
+        "guestWifiSwitch": "Indique si l'interface Wifi invité de la Livebox est activée. Cliquez pour l'activer ou la désactiver.\n"
+                           "Affiche \"?\" si l'état actuel ne peut pas être lu.",
         "schedulerConfig": "Permet de configurer le planificateur du réseau Wifi.",
-        "schedulerOn": "Permet d'activer le planificateur Wifi de la Livebox.",
-        "schedulerOff": "Permet de désactiver le planificateur Wifi de la Livebox.",
+        "schedulerSwitch": "Indique si le planificateur Wifi de la Livebox est activé. Cliquez pour l'activer ou le désactiver.\n"
+                           "Affiche \"?\" si l'état actuel ne peut pas être lu.",
         "wifiGlobalStatus": "Permet d'afficher l'état global du Wifi, en incluant l'état Wifi de tous\n"
                             "les répéteurs Wifi Orange potentiellement connectés.",
         "backupRestore": "Permet de régler la sauvegarde automatique de la configuration de la Livebox,\n"
@@ -2006,8 +2008,10 @@ TOOLTIPS = {
         "wifiOn": "Permet d'activer l'interface Wifi du répéteur.",
         "wifiOff": "Permet de désactiver l'interface Wifi du répéteur.",
         "schedulerConfig": "Permet de configurer le planificateur Wifi du répéteur.",
-        "schedulerOn": "Permet d'activer le planificateur Wifi du répéteur.",
-        "schedulerOff": "Permet de désactiver le planificateur Wifi du répéteur.",
+        "schedulerSwitch": "Indique si le planificateur Wifi du répéteur est activé. Cliquez pour l'activer ou le désactiver.\n"
+                           "Affiche \"?\" si l'état actuel ne peut pas être lu.",
+        "wifiSwitch": "Indique si l'interface Wifi du répéteur est activée. Cliquez pour l'activer ou la désactiver.\n"
+                      "Affiche \"?\" si l'état actuel ne peut pas être lu.",
         "rebootRepeater": "Permet de forcer un redémarrage du répéteur.",
         "resetRepeater": "Permet de réinitialiser le répéteur aux paramètres d'usine.",
         "rebootHistory": "Permet d'afficher l'historique des derniers redémarrages.\n"
