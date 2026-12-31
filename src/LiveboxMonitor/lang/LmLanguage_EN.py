@@ -47,10 +47,10 @@ TOOLTIPS = {
         "unknownCard": "Number of devices without a local name.\nNames can be assigned in the device tabs.",
         "missedCard": "Number of calls missed today, checked every minute.",
         "trafficCard": "Internet traffic during the last hour, with the latest measured rates.",
-        "newCard": "Devices connected for the first time during the last 7 days, still known by the Livebox.",
+        "newCard": "Devices connected for the first time during the last 7 days, still known by the Livebox.\nDouble click on a device to display its information.",
         "wifiCard": "Wifi status per band, checked every minute.",
         "topCard": "Devices having the highest traffic at the moment.",
-        "eventsCard": "Latest events, the most recent first.\nThe connections and disconnections are known only since the application started."
+        "eventsCard": "Latest events, the most recent first.\nThe connections and disconnections are known only since the application started.\nDouble click on a device to display its information."
     },
 
     # Device list

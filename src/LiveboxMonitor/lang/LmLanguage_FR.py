@@ -1264,10 +1264,10 @@ TOOLTIPS = {
         "unknownCard": "Nombre d'appareils sans nom local.\nLes noms peuvent être attribués dans les onglets des appareils.",
         "missedCard": "Nombre d'appels manqués aujourd'hui, vérifié toutes les minutes.",
         "trafficCard": "Débit Internet pendant la dernière heure, avec les derniers débits mesurés.",
-        "newCard": "Appareils connectés pour la première fois ces 7 derniers jours, encore connus de la Livebox.",
+        "newCard": "Appareils connectés pour la première fois ces 7 derniers jours, encore connus de la Livebox.\nDouble-cliquer sur un appareil pour afficher ses informations.",
         "wifiCard": "État du Wifi par bande, vérifié toutes les minutes.",
         "topCard": "Appareils ayant le plus de trafic en ce moment.",
-        "eventsCard": "Derniers événements, le plus récent en premier.\nLes connexions et déconnexions ne sont connues que depuis le démarrage de l'application."
+        "eventsCard": "Derniers événements, le plus récent en premier.\nLes connexions et déconnexions ne sont connues que depuis le démarrage de l'application.\nDouble-cliquer sur un appareil pour afficher ses informations."
     },
 
     # Device list

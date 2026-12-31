@@ -143,11 +143,15 @@ class DashboardText(QtWidgets.QWidget):
 # ################################ Rows of cells ################################
 # Widgets are reused when the content changes, so the scroll position is kept and there is no blinking
 class DashboardRows(QtWidgets.QWidget):
+    _row_double_clicked = QtCore.pyqtSignal(str)    # Key of the row
+
     # Columns is a string with one character per column: I=Icon, T=Text taking all the space, L=Left text, R=Right text
     def __init__(self, columns, spacing=ROW_SPACING, parent=None):
         super().__init__(parent)
         self._columns = columns
         self._rows = []
+        self._keys = []             # Row keys, None if a row has no double click action
+        self._pressed_key = None
         self._empty_label = QtWidgets.QLabel()
         self._empty_label.setStyleSheet(LmTheme.text_style("muted"))
         self._empty_label.hide()
@@ -186,7 +190,9 @@ class DashboardRows(QtWidgets.QWidget):
 
 
     ### Set all rows, each one being a list of pixmaps and texts, or tuples with DashboardText.set_content() parameters
-    def set_rows(self, rows, empty_text=""):
+    # Keys is the list of keys to send when double clicking on each row, None for no action
+    def set_rows(self, rows, empty_text="", keys=None):
+        self._keys = keys or []
         while len(self._rows) < len(rows):
             self.add_row()
         for cells, row in zip(self._rows, rows):
@@ -200,6 +206,27 @@ class DashboardRows(QtWidgets.QWidget):
                 cell.setVisible(i < len(rows))
         self._empty_label.setText(empty_text)
         self._empty_label.setVisible(not rows)
+
+
+    ### Find the key of the row at a vertical position, None if no row or no key
+    def find_key(self, y):
+        margin = self._grid.verticalSpacing() / 2
+        for i, key in enumerate(self._keys):
+            rect = self._grid.cellRect(i, 0)
+            if (rect.top() - margin) <= y <= (rect.bottom() + margin):
+                return key
+        return None
+
+
+    ### Mouse events - rows can move between both clicks when a new one is added, the first click decides
+    def mousePressEvent(self, event):
+        self._pressed_key = self.find_key(event.position().y())
+        super().mousePressEvent(event)
+
+
+    def mouseDoubleClickEvent(self, event):
+        if (event.button() == QtCore.Qt.MouseButton.LeftButton) and (self._pressed_key is not None):
+            self._row_double_clicked.emit(self._pressed_key)
 
 
 # ################################ Card ################################
@@ -328,6 +355,7 @@ class LmDashboard:
         self._dashboard_new_card.set_bold_title()
         self._dashboard_new_card.add_link(lx("Devices"), self.switch_to_device_list_tab)
         self._dashboard_new_rows = DashboardRows("ITLLRI")
+        self._dashboard_new_rows._row_double_clicked.connect(self.dashboard_device_double_click)
         self._dashboard_dots = {True: LmTheme.dot_pixmap("good"), False: LmTheme.dot_pixmap("muted", False)}
         self._dashboard_new_card.add_scroll_area(self._dashboard_new_rows, 3 * (ROW_ICON_SIZE + ROW_SPACING))
 
@@ -350,6 +378,7 @@ class LmDashboard:
         events_card.set_bold_title()
         events_card.add_link(lx("Events"), self.switch_to_device_events_tab)
         self._dashboard_event_rows = DashboardRows("ITR", 9)
+        self._dashboard_event_rows._row_double_clicked.connect(self.dashboard_device_double_click)
         events_card.add_scroll_area(self._dashboard_event_rows, 100)
 
         # Layout
@@ -438,6 +467,14 @@ class LmDashboard:
     def dashboard_tab_click(self):
         self.update_dashboard()
         self.request_dashboard_data((time.time() - self._dashboard_last_full) > FULL_CHECK_AGE)
+
+
+    ### Double click on a device - open its information
+    def dashboard_device_double_click(self, device_key):
+        line = self.find_device_line(self._info_dlist, device_key)
+        if line >= 0:
+            self._info_dlist.selectRow(line)
+            self.switch_to_device_infos_tab()
 
 
     ### Is the dashboard the current tab
@@ -851,7 +888,7 @@ class LmDashboard:
     ### Update new devices
     def update_dashboard_new_devices(self, devices):
         limit = self.dashboard_new_device_limit()
-        new_devices = [(first_seen, devices[key]) for key, first_seen in self._dashboard_first_seen.items()
+        new_devices = [(first_seen, devices[key], key) for key, first_seen in self._dashboard_first_seen.items()
                        if (first_seen is not None) and (first_seen >= limit) and (key in devices)]
         new_devices.sort(key=lambda d: d[0], reverse=True)
 
@@ -861,10 +898,10 @@ class LmDashboard:
                  (d["Link"], "", "muted"),
                  (self.dashboard_time(first_seen, True), "", "muted"),
                  self._dashboard_dots[d["Active"]]]
-                for first_seen, d in new_devices]
+                for first_seen, d, _ in new_devices]
         title = lx("New devices, last {} days").format(NEW_DEVICE_DAYS)
         self._dashboard_new_card._title.setText(f"{title} ({len(rows)})")
-        self._dashboard_new_rows.set_rows(rows, lx("No new device"))
+        self._dashboard_new_rows.set_rows(rows, lx("No new device"), [d[2] for d in new_devices])
 
 
     ### Build a badge content
@@ -905,6 +942,7 @@ class LmDashboard:
     ### Update latest events
     def update_dashboard_events(self, devices):
         rows = []
+        keys = []
         for e in self._dashboard_journal[:MAX_EVENTS]:
             key = e["Key"]
             device = devices.get(key)
@@ -924,8 +962,9 @@ class LmDashboard:
                 case _:
                     icon, color, text = "phone-missed", "error", lx("Missed call")
                     name = e["Name"] or self.find_matching_contact(LmPhone.intl_phone_number(key)) or key or lx("Unknown number")
+            keys.append(key if device else None)        # Calls and deleted devices have no information to display
             rows.append([LmTheme.svg_pixmap(icon, color, ROW_ICON_SIZE), (name, text), (self.dashboard_time(e["Time"]), "", "muted")])
-        self._dashboard_event_rows.set_rows(rows, lx("No event"))
+        self._dashboard_event_rows.set_rows(rows, lx("No event"), keys)
 
 
     ### Format a time, relative to current day

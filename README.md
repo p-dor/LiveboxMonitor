@@ -267,6 +267,7 @@ Cet onglet est affiché au démarrage de l'application, sauf si vous l'avez dép
 - **Derniers événements** : connexions, déconnexions, changements d'accès, nouveaux appareils, appareils supprimés et appels manqués, du plus récent au plus ancien. Les très courtes coupures sont ignorées, selon la même durée que celle configurée pour les notifications.
 
 Les liens en haut à droite des cadres affichent l'onglet correspondant.
+Un **double clic** sur un appareil, dans les nouveaux appareils ou les derniers événements, permet de basculer directement dans l'onglet `Infos Appareil` pour cet appareil.
 
 ### Mise à jour
 - Les appareils, leur trafic, le débit Internet et les événements sont mis à jour en temps réel grâce aux événements envoyés par la Livebox, même si un autre onglet est affiché.
