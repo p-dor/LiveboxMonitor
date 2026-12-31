@@ -88,6 +88,21 @@ RC_BUTTON_STYLE = """
     }
     """
 
+# Remote control buttons with modern style, using theme colors
+RC_MODERN_BUTTON_STYLE = """
+    QPushButton {{ background: {field}; color: {text}; border: 1px solid {border}; border-radius: 18px; padding: 6px;
+                   font-size: 14px; font-weight: bold; }}
+    QPushButton:hover {{ background: {press}; }}
+    QPushButton:pressed {{ background: {accent_bg}; border-color: {accent}; }}
+    QPushButton:focus {{ border-color: {accent}; }}
+    QPushButton#ok {{ background: {accent}; color: {on_accent}; border-color: {accent}; }}
+    QPushButton#ok:hover {{ background: {accent_hover}; }}
+    QPushButton:disabled, QPushButton#ok:disabled {{ background: transparent; color: {disabled}; border-color: {line}; }}
+    """
+
+# Remote control buttons having a red icon with modern style, by Qt object name
+RC_RED_BUTTONS = ["power", "record"]
+
 
 
 # ################################ LmTvDecoder class ################################
@@ -365,10 +380,15 @@ class LmTvDecoder:
         button = QtWidgets.QPushButton(title, objectName=name)
         button.setFixedWidth(70)
         button.setFixedHeight(37)
-        button.setStyleSheet(RC_BUTTON_STYLE)
+        button.setStyleSheet(RC_MODERN_BUTTON_STYLE.format(**LmTheme.Colors) if LmTheme.Modern else RC_BUTTON_STYLE)
 
         if icon:
-            button.setIcon(QtGui.QIcon(icon))
+            if LmTheme.Modern:
+                button_icon = QtGui.QIcon(LmTheme.tinted_pixmap(icon, "error" if name in RC_RED_BUTTONS else "text"))
+                button_icon.addPixmap(LmTheme.tinted_pixmap(icon, "disabled"), QtGui.QIcon.Mode.Disabled)
+            else:
+                button_icon = QtGui.QIcon(icon)
+            button.setIcon(button_icon)
             button.setIconSize(QtCore.QSize(22, 22))
 
         button.clicked.connect(connect)

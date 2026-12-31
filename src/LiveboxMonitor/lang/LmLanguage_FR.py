@@ -1254,7 +1254,8 @@ TOOLTIPS = {
                    "Utile par exemple si le programme est actif alors que l'ordinateur sort de veille : des événements ayant probablement\n"
                    "été raté par le programme, un rafraîchissement permettra de retrouver une vue à jour.",
         "assignNames": "Assigne à tous les appareils inconnus un nom local équivalent à celui connu de la Livebox.",
-        "deviceInfo": "Bascule dans l'onglet \"Infos Appareil\" pour l'appareil sélectionné afin de voir directement ses informations.",
+        "deviceInfo": "Bascule dans l'onglet \"Infos Appareil\" pour l'appareil sélectionné afin de voir directement ses informations.\n"
+                      "Un double clic sur un appareil a le même effet.",
         "deviceEvents": "Bascule dans l'onglet \"Événements\" pour l'appareil sélectionné afin de voir directement les événements reçus le concernant.",
         "ipv6": "Permet d'avoir le statut d'activation de l'IPv6, l'adresse IPv6 de la Livebox ainsi que son préfixe,\n"
                 "et la liste des appareils connectés ou non ayant une ou plusieurs IPv6 assignées.\n"

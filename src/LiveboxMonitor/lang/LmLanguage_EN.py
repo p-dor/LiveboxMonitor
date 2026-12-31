@@ -75,7 +75,8 @@ TOOLTIPS = {
                    "Useful for example if the program is active while the computer wakes from sleep: "
                    "events may have been missed by the program, a refresh will restore an up-to-date view.",
         "assignNames": "Assigns to all unknown devices a local name equivalent to that known by the Livebox.",
-        "deviceInfo": "Switches to the \"Device Info\" tab for the selected device to view its information directly.",
+        "deviceInfo": "Switches to the \"Device Info\" tab for the selected device to view its information directly.\n"
+                      "Double-clicking on a device has the same effect.",
         "deviceEvents": "Switches to the \"Events\" tab for the selected device to view directly the events received about it.",
         "ipv6": "Allows you to get the IPv6 activation status, the Livebox IPv6 address and its prefix,\n"
                 "and the list of connected or non-connected devices with one or more assigned IPv6 addresses.\n"

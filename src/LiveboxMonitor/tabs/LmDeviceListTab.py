@@ -76,6 +76,7 @@ class LmDeviceList:
         self._device_list.set_header_resize([DevCol.Name, DevCol.LBName, DevCol.Link])
         self._device_list.set_standard_setup(self)
         self._device_list.setItemDelegate(CenteredIconsDelegate(self, ICON_COLUMNS, DevCol.Active))
+        self._device_list.doubleClicked.connect(self.device_info_button_click)
 
         # Button bar
         hbox = QtWidgets.QHBoxLayout()

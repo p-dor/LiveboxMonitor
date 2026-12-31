@@ -487,6 +487,17 @@ class LmTheme:
         return pixmap
 
 
+    ### Create a copy of a single color pixmap with another color, color is a theme color name
+    @staticmethod
+    def tinted_pixmap(pixmap, color):
+        tinted = QtGui.QPixmap(pixmap)
+        painter = QtGui.QPainter(tinted)
+        painter.setCompositionMode(QtGui.QPainter.CompositionMode.CompositionMode_SourceIn)
+        painter.fillRect(tinted.rect(), LmTheme.color(color))
+        painter.end()
+        return tinted
+
+
     ### Create a pixmap from a SVG icon with margins around, useful to have a consistent size in tables
     @staticmethod
     def icon_pixmap(icon, color, icon_size=16):

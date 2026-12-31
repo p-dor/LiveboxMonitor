@@ -273,6 +273,8 @@ Si une statistique s'affiche en rouge cela signifie que des erreurs de transfert
 Les statistiques semblent parfois surprenantes, mais il s'agit d'une interprétation sans filtre de ce que renvoie la Livebox (il ne s'agit pas d'un défaut du programme).  
 **Note** : le trafic TV standard de la box TV UHD n'est pas comptabilisé dans les statistiques pour cet appareil. Par contre celui de services VOD tel que Netflix est bien comptabilisé.
 
+Un **double clic** sur un appareil permet de basculer directement dans l'onglet `Infos Appareil` pour cet appareil.
+
 
 ### Boutons
 L'onglet `Appareils` propose les boutons suivants :
