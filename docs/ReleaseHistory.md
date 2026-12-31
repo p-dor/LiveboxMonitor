@@ -1,6 +1,29 @@
 # ![Icone](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_AppIcon.png) LiveboxMonitor - historique des versions
 
 
+## v2.0 - à venir
+
+## ✨ Nouveautés
+
+### Tableau de bord
+- **Nouvel onglet Tableau de bord**, affiché en premier au démarrage, qui résume l'état du réseau : connexion Internet, appareils actifs et inconnus, appels manqués du jour, débit Internet de la dernière heure, état du Wifi, appareils les plus actifs et derniers événements. ([#132](https://github.com/p-dor/LiveboxMonitor/pull/132))
+- **Nouveaux appareils** : liste des appareils connectés pour la première fois ces 7 derniers jours, même si l'application n'était pas lancée.
+- **Mise à jour en temps réel** grâce aux événements de la Livebox, complétée par une vérification toutes les minutes d'Internet, du Wifi et des appels. Le bouton *Rafraîchir* recharge tout en conservant les événements déjà affichés.
+- **Double clic** sur un appareil, dans les nouveaux appareils ou les derniers événements, pour afficher ses informations.
+
+### Interface modernisée
+- **Nouveau style « Moderne »**, utilisé par défaut, avec un thème clair et un thème sombre qui suivent par défaut le réglage du système. L'ancienne interface reste disponible dans les préférences avec les styles *Classique* et *Natif*. ([#131](https://github.com/p-dor/LiveboxMonitor/pull/131))
+- **Barre latérale** : avec le style moderne, les onglets sont regroupés par thème dans une barre latérale qui peut être réduite. Ils peuvent toujours être déplacés à la souris à l'intérieur de leur groupe.
+- **Tableaux plus lisibles** : quadrillage allégé, ligne sous la souris mise en évidence, badge pour les appareils inconnus et appareils inactifs grisés.
+- **Nouvelles icônes** : des icônes génériques sont utilisées par défaut pour les appareils, celles de la Livebox peuvent être sélectionnées dans les préférences. Les icônes personnalisées restent prioritaires.
+
+## 🔧 Améliorations
+- **Interrupteurs Wifi** : dans les onglets Actions et Répéteurs, les boutons ON/OFF du Wifi, du Wifi invité et du planificateur Wifi sont remplacés par des interrupteurs qui affichent l'état réel, ou `?` s'il ne peut pas être lu. Les messages de confirmation sont supprimés.
+
+## 🐛 Corrections
+- **État global du Wifi** : correction d'un plantage lorsqu'un répéteur est inactif ou non authentifié.
+
+
 ## v1.8 - 21/12/2026
 
 ## ✨ Nouveautés
