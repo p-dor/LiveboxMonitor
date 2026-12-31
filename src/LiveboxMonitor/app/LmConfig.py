@@ -473,6 +473,7 @@ class LmConf:
     Repeaters = DCFG_REPEATERS
     Graph = DCFG_GRAPH
     Tabs = DCFG_TABS
+    NetworkMap = {}
     Window = DCFG_WINDOW
     AllDeviceIconsLoaded = False
     NotificationRules = DCFG_NOTIFICATION_RULES
@@ -610,6 +611,9 @@ class LmConf:
             p = config.get("Tabs")
             if p is not None:
                 LmConf.Tabs = p
+            p = config.get("Network Map")
+            if isinstance(p, dict):
+                LmConf.NetworkMap = p
             p = config.get("Window")
             if isinstance(p, dict):
                 LmConf.Window = p
@@ -999,6 +1003,7 @@ class LmConf:
         config["Repeaters"] = LmConf.Repeaters
         config["Graph"] = LmConf.Graph
         config["Tabs"] = LmConf.Tabs
+        config["Network Map"] = LmConf.NetworkMap
         config["Window"] = LmConf.Window
         config["NotificationRules"] = LmConf.NotificationRules
         config["NotificationFlushFrequency"] = LmConf.NotificationFlushFrequency

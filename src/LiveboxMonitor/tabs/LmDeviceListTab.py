@@ -299,6 +299,7 @@ class LmDeviceList:
                 self.display_error(mx("Error getting device topology.", "topoErr"))
             else:
                 self.build_link_maps(topology)
+                self.load_map_topology(topology)
 
             # Load devices in list, trying to identify Wifi repeaters & TV Decoders on the fly
             i = 0
@@ -711,9 +712,29 @@ class LmDeviceList:
 #DBG    self.display_infos('Device map', str(self._device_map))
 
 
+    ### Get the name of an interface from its topology node
+    def get_interface_name(self, interface, device_name):
+        key = interface.get("Key", "")
+        if interface.get("InterfaceType", "") == "Ethernet":
+            name = interface.get("Name", "").capitalize()
+            if len(name) == 0:
+                name = interface.get("NetDevName", "").capitalize()
+            name_map = LmConfig.INTF_NAME_MAP if device_name == "Livebox" else INTF_NAME_MAP_WR
+            return name_map.get(name, name) if name_map else name
+
+        if device_name == "Livebox":
+            i = next((i for i in self._api._intf.get_list() if i["Key"] == key), None)
+            if i is not None:
+                return i["Name"]
+        else:
+            wifi_band = interface.get("OperatingFrequencyBand", "")
+            if len(wifi_band):
+                return f"Wifi {wifi_band}"
+        return interface.get("Name", key)
+
+
     ### Handle a topology node to build links map
     def build_links_map_node(self, node, device_key, device_name, interface_key, interface_name):
-        intf_list = self._api._intf.get_list()
         for d in node:
             tags = d.get("Tags", "").split()
 
@@ -726,33 +747,8 @@ class LmDeviceList:
             # Handle interface end points
             if "interface" in tags:
                 node_interface_key = d.get("Key", "")
-                interface_type = d.get("InterfaceType", "")
-                if interface_type == "Ethernet":
-                    interface_type = "eth"
-                    node_interface_name = d.get("Name", "").capitalize()
-                    if len(node_interface_name) == 0:
-                        node_interface_name = d.get("NetDevName", "").capitalize()
-                    if device_name == "Livebox":
-                        name_map = LmConfig.INTF_NAME_MAP
-                    else:
-                        name_map = INTF_NAME_MAP_WR
-                    mapped_name = name_map.get(node_interface_name)
-                    if mapped_name is not None:
-                        node_interface_name = mapped_name
-                else:
-                    interface_type = "wif"
-                    if device_name == "Livebox":
-                        i = next((i for i in intf_list if i["Key"] == node_interface_key), None)
-                        if i is None:
-                            node_interface_name = d.get("Name", node_interface_key)
-                        else:
-                            node_interface_name = i["Name"]
-                    else:
-                        wifi_band = d.get("OperatingFrequencyBand", "")
-                        if len(wifi_band):
-                            node_interface_name = f"Wifi {wifi_band}"
-                        else:
-                            node_interface_name = d.get("Name", node_interface_key)
+                interface_type = "eth" if d.get("InterfaceType", "") == "Ethernet" else "wif"
+                node_interface_name = self.get_interface_name(d, device_name)
 
                 map_entry = {
                     "Key": node_interface_key,
@@ -1062,6 +1058,9 @@ class LmDeviceList:
             # Restore sorting
             self._device_list.setSortingEnabled(True)
 
+            # Update the network map
+            self.map_device_event(device_key, event)
+
         # Refresh if the device is the selected one in the device info tab
         self.refresh_device_if_selected(device_key)
 
@@ -1126,6 +1125,7 @@ class LmDeviceList:
             # Update UI
             self.add_device_line(0, event)
             self.update_device_line(0, event, True)
+            self.map_device_event(device_key, event)
 
             # Add as repeater if it is one
             self.add_potential_repeater(event)

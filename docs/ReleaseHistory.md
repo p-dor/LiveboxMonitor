@@ -11,6 +11,11 @@
 - **Mise à jour en temps réel** grâce aux événements de la Livebox, complétée par une vérification toutes les minutes d'Internet, du Wifi et des appels. Le bouton *Rafraîchir* recharge tout en conservant les événements déjà affichés.
 - **Double clic** sur un appareil, dans les nouveaux appareils ou les derniers événements, pour afficher ses informations.
 
+### Carte du réseau
+- **Nouvel onglet Carte**, qui affiche graphiquement la hiérarchie du réseau autour de la Livebox : interfaces Wifi et Ethernet, switchs, répéteurs Wifi et appareils, avec leur adresse IP et la qualité de leur signal Wifi. La couleur des liens indique le type de connexion.
+- **Carte interactive** : zoom à la molette, déplacement des éléments à la souris avec mémorisation des positions, et double clic sur un appareil pour afficher ses informations.
+- **Détection des switchs** : un switch est affiché lorsque plusieurs appareils actifs sont connectés au même port Ethernet.
+
 ### Interface modernisée
 - **Nouveau style « Moderne »**, utilisé par défaut, avec un thème clair et un thème sombre qui suivent par défaut le réglage du système. L'ancienne interface reste disponible dans les préférences avec les styles *Classique* et *Natif*. ([#131](https://github.com/p-dor/LiveboxMonitor/pull/131))
 - **Barre latérale** : avec le style moderne, les onglets sont regroupés par thème dans une barre latérale qui peut être réduite. Ils peuvent toujours être déplacés à la souris à l'intérieur de leur groupe.

@@ -39,15 +39,16 @@ L'application est dynamique car elle réagit aux événements envoyés par la Li
 14. [Graphes - Courbes de trafic par interface et par appareil](#graphs)
 15. [Infos Appareil - Informations détaillées pour chaque appareil connu](#deviceinfos)
 16. [Événements - Liste des événements reçus pour chaque appareil connu](#events)
-17. [DHCP - Contrôle fin du serveur DHCP](#dhcp)
-18. [NAT/PAT - Règles de redirection de port et de protocole](#natpat)
-19. [Pare-feu - Niveaux, réponses aux pings et règles de filtrage](#firewall)
-20. [Téléphone - Liste des appels téléphoniques / liste des contacts](#phone)
-21. [Actions - Boutons d'actions et de contrôle](#actions)
-22. [Onglets répéteurs Wifi](#repeaters)
-23. [Onglets décodeurs TV](#tvdecoders)
-24. [Gestion et personnalisation des icônes d'appareil](#icons)
-25. [Utiliser les APIs Livebox dans votre propre programme Python](#codingguide)
+17. [Carte - Carte graphique du réseau](#networkmap)
+18. [DHCP - Contrôle fin du serveur DHCP](#dhcp)
+19. [NAT/PAT - Règles de redirection de port et de protocole](#natpat)
+20. [Pare-feu - Niveaux, réponses aux pings et règles de filtrage](#firewall)
+21. [Téléphone - Liste des appels téléphoniques / liste des contacts](#phone)
+22. [Actions - Boutons d'actions et de contrôle](#actions)
+23. [Onglets répéteurs Wifi](#repeaters)
+24. [Onglets décodeurs TV](#tvdecoders)
+25. [Gestion et personnalisation des icônes d'appareil](#icons)
+26. [Utiliser les APIs Livebox dans votre propre programme Python](#codingguide)
 
 
 ## Installation <a id="install"></a>
@@ -460,6 +461,39 @@ Un double clic sur un événement ou un clic sur le bouton **`Afficher Événeme
     Préférences des notifications:
     - **`Fréquences Résolution des Événements`** : les événements sont détectés instantanément, cependant certains événements peuvent s'annuler lorsque générés dans une courte fenêtre de temps, tels que la déconnexion suivie d'une reconnexion dans les 15 secondes d'un appareil donné (arrive fréquemment). Pour éviter des notifications intempestives un temps d'attente de 30 secondes est fortement recommandé pour laisser le programme identifier ces situations. Un temps inférieur à 5 secondes est fortement déconseillé pour éviter que le programme ne consomme trop de ressources.
     - **`Répertoire des fichiers CSV`** : répertoire dans lequel générer les fichiers CSV journaliers. Cocher l'option `Défaut` pour générer les fichiers dans le [le répertoire de configuration du programme](#configuration). Sinon cliquer sur le bouton `Sélectionner` pour choisir un répertoire spécifique.
+
+## Carte - Carte graphique du réseau <a id="networkmap"></a>
+
+![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Map.png)
+
+Cet onglet affiche la hiérarchie complète de votre réseau, avec la Livebox au centre : les interfaces Wifi et Ethernet, puis les bandes et les ports, les switchs, les répéteurs Wifi avec leurs propres interfaces, et enfin les appareils.
+- **Couleur des liens** : indique le type de connexion, selon la légende en bas à gauche. Les appareils connectés en Wifi sont reliés par des pointillés.
+- **Appareils** : chaque appareil est affiché avec l'icône de son type, son nom local et son adresse IP. S'il n'a pas de nom local il est affiché avec le nom connu de la Livebox et la mention `Inconnu`.
+- **Qualité du signal** : l'anneau autour des appareils connectés en Wifi indique la qualité du signal, de un à cinq segments.
+- **Appareils inactifs** : ils sont grisés, et affichés seulement si leur dernier point d'accès est connu.
+
+### Utilisation
+- **Déplacer un élément** : avec la souris, tout ce qui est connecté derrière lui se déplace en même temps. Les positions sont mémorisées pour les prochains lancements de l'application.
+- **Zoomer** : avec la molette de la souris ou les boutons **`+`** et **`−`**.
+- **Déplacer la carte** : en faisant glisser le fond avec la souris.
+- **Double clic** sur un appareil : permet de basculer directement dans l'onglet `Infos Appareil` pour cet appareil.
+
+La carte est mise à jour en temps réel lorsque des appareils se connectent, se déconnectent ou changent de point d'accès. L'état des interfaces et la qualité du signal sont vérifiés toutes les minutes tant que l'onglet est affiché.
+
+### Switchs réseau
+La Livebox ne fournit pas d'information sur les switchs, leur présence est donc déduite : si plusieurs appareils actifs sont connectés au même port Ethernet, c'est qu'il y a un switch.
+- Si l'un de ces appareils est lui-même un switch connu de la Livebox, c'est lui qui est affiché. Il faut pour cela que son type soit `Switch (4 ports)` ou `Switch (8 ports)`, à choisir avec le bouton **`Assigner Type...`** de l'onglet `Infos Appareil`.
+- Sinon un switch avec la mention `déduit` est affiché.
+- Un switch derrière lequel un seul appareil est actif ne peut pas être détecté, sauf s'il est lui-même connu de la Livebox.
+
+### Boutons
+Les boutons et options suivants sont proposés :
+- **`Rafraîchir`** : permet de recharger la carte et les appareils depuis la Livebox. Les positions sont conservées.
+- **`Appareils inactifs`** : permet d'afficher ou non les appareils inactifs.
+- **`Interfaces inutilisées`** : permet d'afficher ou non les bandes Wifi et les ports Ethernet auxquels rien n'est connecté.
+- **`Ajuster`** : permet d'ajuster le zoom pour voir toute la carte.
+- **`Réinitialiser`** : permet d'oublier les positions choisies avec la souris et de replacer automatiquement tous les éléments.
+
 
 ## DHCP - Contrôle fin du serveur DHCP <a id="dhcp"></a>
 

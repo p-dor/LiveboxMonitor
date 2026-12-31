@@ -64,6 +64,23 @@ LABELS = {
         "Yesterday": "Hier"
     },
 
+    # Network map
+    "map": {
+        "Map": "Carte",
+        "Refresh": "Rafraîchir",
+        "Inactive devices": "Appareils inactifs",
+        "Unused interfaces": "Interfaces inutilisées",
+        "Ethernet": "Ethernet",
+        "Inactive": "Inactif",
+        "Fit": "Ajuster",
+        "Reset layout": "Réinitialiser",
+        "Unknown": "Inconnu",
+        "Guest": "Invité",
+        "deduced": "déduit",
+        "Several devices are connected to this port, so there is a network switch": "Plusieurs appareils sont connectés à ce port, il y a donc un switch",
+        "Active devices: {}   Wifi repeaters: {}   Switches: {}": "Appareils actifs : {}   Répéteurs Wifi : {}   Switchs : {}"
+    },
+
     # Device list
     "dlist": {
         "T": "T",
@@ -1234,6 +1251,7 @@ TOOLTIPS = {
         "graphTab": "Courbes de trafic par interface et par appareil.",
         "deviceInfoTab": "Informations détaillées et réglages pour chaque appareil.",
         "eventsTab": "Journal d'événements pour chaque appareil.",
+        "networkMapTab": "Carte graphique du réseau : Livebox, interfaces, switchs, répéteurs et appareils.",
         "dhcpTab": "Informations détaillées et réglages DHCP.",
         "natPatTab": "Réglages de redirection de ports et de protocoles.",
         "firewallTab": "Réglages du pare-feu et des règles de filtrage.",
@@ -1268,6 +1286,17 @@ TOOLTIPS = {
         "wifiCard": "État du Wifi par bande, vérifié toutes les minutes.",
         "topCard": "Appareils ayant le plus de trafic en ce moment.",
         "eventsCard": "Derniers événements, le plus récent en premier.\nLes connexions et déconnexions ne sont connues que depuis le démarrage de l'application.\nDouble-cliquer sur un appareil pour afficher ses informations."
+    },
+
+    # Network map
+    "map": {
+        "refresh": "Recharger la carte du réseau et les appareils depuis la Livebox.\nLes positions sont conservées.",
+        "showInactive": "Afficher aussi les appareils inactifs dont le dernier point d'accès est connu.",
+        "showUnused": "Afficher aussi les bandes Wifi et les ports Ethernet auxquels rien n'est connecté.",
+        "zoomOut": "Zoom arrière. La molette de la souris peut aussi être utilisée.",
+        "zoomIn": "Zoom avant. La molette de la souris peut aussi être utilisée.",
+        "fitMap": "Ajuster le zoom pour voir toute la carte.",
+        "resetMap": "Oublier les positions choisies à la souris et replacer automatiquement tous les éléments."
     },
 
     # Device list

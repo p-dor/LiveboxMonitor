@@ -147,7 +147,7 @@ BUTTON_ICONS = {
 }
 
 # Main action of tabs, by tooltips key & Qt object name, modern style only
-PRIMARY_BUTTONS = [("dashboard", "refresh"), ("dlist", "refresh"), ("dinfo", "refresh"), ("dhcp", "refreshBinding"), ("natpat", "refreshPat"),
+PRIMARY_BUTTONS = [("dashboard", "refresh"), ("map", "refresh"), ("dlist", "refresh"), ("dinfo", "refresh"), ("dhcp", "refreshBinding"), ("natpat", "refreshPat"),
                    ("firewall", "refreshFwl"), ("phone", "refreshCall"), ("graph", "apply")]
 
 # Buttons with strong consequences by Qt object name, modern style only
@@ -171,6 +171,21 @@ CLASSIC_COLORS = {
     "muted": "#808080",             # Secondary texts in dashboard
     "rx": "#2A78D6",                # Traffic curves in dashboard
     "tx": "#E8590C",
+    "map_center": "#FFFFFF",         # Network map background
+    "map_edge": "#EDF1F6",
+    "map_grid": "#D5DCE7",
+    "map_node_top": "#FFFFFF",
+    "map_node_bottom": "#EEF3FA",
+    "map_text": "#1C1F24",         # Network map texts
+    "map_muted": "#5F6672",
+    "map_off": "#9AA1AC",
+    "map_badge": "#FCE4E4",
+    "map_livebox": "#EA580C",         # Network map links & nodes
+    "map_eth": "#0D9488",
+    "map_wifi": "#5B6BD6",
+    "map_wifi2": "#D97706",
+    "map_wifi5": "#2563EB",
+    "map_wifi6": "#9333EA",
     "sched_on": "#C8FFC8",          # Scheduler grid
     "sched_off": "#FFC8C8",
     "sched_bg": "#F5F5F5",
@@ -207,6 +222,21 @@ LIGHT_COLORS = {
     "graph_label": "#9AA1AC",
     "rx": "#2A78D6",
     "tx": "#E8590C",
+    "map_center": "#FFFFFF",
+    "map_edge": "#EDF1F6",
+    "map_grid": "#D5DCE7",
+    "map_node_top": "#FFFFFF",
+    "map_node_bottom": "#EEF3FA",
+    "map_text": "#1C1F24",
+    "map_muted": "#5F6672",
+    "map_off": "#9AA1AC",
+    "map_badge": "#FCE4E4",
+    "map_livebox": "#EA580C",
+    "map_eth": "#0D9488",
+    "map_wifi": "#5B6BD6",
+    "map_wifi2": "#D97706",
+    "map_wifi5": "#2563EB",
+    "map_wifi6": "#9333EA",
     "sched_on": "#BFE8CB",
     "sched_off": "#F8CFCF",
     "sched_bg": "#F4F5F7",
@@ -243,6 +273,21 @@ DARK_COLORS = {
     "graph_label": "#A0A7B3",
     "rx": "#3987E5",
     "tx": "#E06A24",
+    "map_center": "#1B2130",
+    "map_edge": "#0E1116",
+    "map_grid": "#272D3A",
+    "map_node_top": "#2A3142",
+    "map_node_bottom": "#151922",
+    "map_text": "#E8EAED",
+    "map_muted": "#A0A7B3",
+    "map_off": "#6B7280",
+    "map_badge": "#452123",
+    "map_livebox": "#FB923C",
+    "map_eth": "#2DD4BF",
+    "map_wifi": "#93A4F8",
+    "map_wifi2": "#FBBF24",
+    "map_wifi5": "#60A5FA",
+    "map_wifi6": "#C084FC",
     "sched_on": "#1F5A35",
     "sched_off": "#6B2F32",
     "sched_bg": "#262A30",
@@ -291,6 +336,7 @@ MODERN_STYLESHEET = """
     QPushButton#sidebarButton:hover {{ background: {hover}; }}
     QPushButton#sidebarButton:focus {{ border-color: {accent}; }}
     QPushButton#sidebarButton:checked {{ background: {accent_bg}; color: {accent}; }}
+    QFrame#mapPanel {{ background: {surface}; border: 1px solid {line}; border-radius: 10px; }}
     QPushButton#dashboardLink {{ background: transparent; color: {accent}; border: 1px solid transparent; padding: 0 4px; }}
     QPushButton#dashboardLink:hover {{ background: {hover}; }}
     QPushButton#dashboardLink:focus {{ border-color: {accent}; }}

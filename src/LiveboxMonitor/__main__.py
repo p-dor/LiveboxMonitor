@@ -21,7 +21,7 @@ from LiveboxMonitor.api.LmSession import LmSession
 from LiveboxMonitor.api.LmApiRegistry import ApiRegistry
 from LiveboxMonitor.tabs import (LmDeviceListTab, LmInfoTab, LmGraphTab, LmDeviceInfoTab, LmEventsTab,
                                  LmDhcpTab, LmNatPatTab, LmFirewallTab, LmPhoneTab, LmActionsTab,
-                                 LmRepeaterTab, LmTvDecoderTab, LmDashboardTab)
+                                 LmRepeaterTab, LmTvDecoderTab, LmDashboardTab, LmMapTab)
 from LiveboxMonitor.dlg.LmLiveboxCnx import LiveboxCnxDialog
 from LiveboxMonitor.dlg.LmLiveboxSignin import LiveboxSigninDialog
 from LiveboxMonitor.lang.LmLanguages import LANGUAGES_LOCALE, get_main_label as lx, get_main_message as mx
@@ -41,6 +41,7 @@ TAB_ORDER = [
     LmGraphTab.TAB_NAME,
     LmDeviceInfoTab.TAB_NAME,
     LmEventsTab.TAB_NAME,
+    LmMapTab.TAB_NAME,
     LmDhcpTab.TAB_NAME,
     LmNatPatTab.TAB_NAME,
     LmFirewallTab.TAB_NAME,
@@ -62,6 +63,7 @@ SIDEBAR_GROUPS = [
         LmPhoneTab.TAB_NAME: "phone"
     }),
     ("Network", {
+        LmMapTab.TAB_NAME: "waypoints",
         LmDhcpTab.TAB_NAME: "network",
         LmNatPatTab.TAB_NAME: "route",
         LmFirewallTab.TAB_NAME: "shield"
@@ -91,7 +93,8 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
                                               LmActionsTab.LmActions,
                                               LmRepeaterTab.LmRepeater,
                                               LmTvDecoderTab.LmTvDecoder,
-                                              LmDashboardTab.LmDashboard):
+                                              LmDashboardTab.LmDashboard,
+                                              LmMapTab.LmMap):
 
     ### Initialize the application
     def __init__(self):
@@ -112,6 +115,7 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
             self.init_repeater_stats_loop()
             self.init_tvdecoder_status_loop()
         self.init_dashboard_loop()
+        self.init_map_loop()
         self._application_name = f"Livebox Monitor v{__version__}"
         self.setWindowIcon(QtGui.QIcon(LmIcon.AppIconPixmap))
         if self.restore_window_geometry():
@@ -137,6 +141,7 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
             if not NO_THREAD:
                 self.start_event_loop()
                 self.start_dashboard_loop()
+                self.start_map_loop()
 
             # Force tag change tasks once app is ready, starting also the loop of the current tab
             self.tab_changed_event(self._tab_widget.currentIndex())
@@ -179,6 +184,8 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
                     self.create_device_info_tab()
                 case LmEventsTab.TAB_NAME:
                     self.create_events_tab()
+                case LmMapTab.TAB_NAME:
+                    self.create_map_tab()
                 case LmDhcpTab.TAB_NAME:
                     self.create_dhcp_tab()
                 case LmNatPatTab.TAB_NAME:
@@ -202,6 +209,7 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
         self._sidebar = LmSidebar(self._tab_widget, groups)
         self._page_header = LmPageHeader(self._tab_widget)
         self._page_header.set_action(self._dashboard_tab, self._dashboard_refresh_button)
+        self._page_header.set_action(self._map_tab, self._map_refresh_button)
 
         page_box = QtWidgets.QVBoxLayout()
         page_box.setContentsMargins(0, 0, 0, 0)
@@ -298,6 +306,13 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
                         self.suspend_stats_loop()
                         self.suspend_repeater_stats_loop()
                         self.suspend_tvdecoder_status_loop()
+                case LmMapTab.TAB_NAME:
+                    if not NO_THREAD:
+                        self.suspend_wifi_stats_loop()
+                        self.suspend_stats_loop()
+                        self.suspend_repeater_stats_loop()
+                        self.suspend_tvdecoder_status_loop()
+                    QtCore.QTimer.singleShot(0, lambda: self.map_tab_click())
                 case LmDhcpTab.TAB_NAME:
                     if not NO_THREAD:
                         self.suspend_wifi_stats_loop()
@@ -363,6 +378,10 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
         # Dashboard is the first tab for configurations saved before its creation
         if LmDashboardTab.TAB_NAME not in LmConf.Tabs:
             LmConf.Tabs.insert(0, LmDashboardTab.TAB_NAME)
+
+        # Map is the first network tab for configurations saved before its creation
+        if (LmMapTab.TAB_NAME not in LmConf.Tabs) and (LmDhcpTab.TAB_NAME in LmConf.Tabs):
+            LmConf.Tabs.insert(LmConf.Tabs.index(LmDhcpTab.TAB_NAME), LmMapTab.TAB_NAME)
 
         # Rebuild the list by checking in case it would be corrupted / incomplete
         # Keep the order from config for known tabs, then add any missing standard tabs
@@ -460,6 +479,7 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
                 self.stop_repeater_stats_loop()
                 self.stop_tvdecoder_status_loop()
                 self.stop_dashboard_loop()
+                self.stop_map_loop()
             finally:
                 self._task.end()
         event.accept()
@@ -636,6 +656,11 @@ class LiveboxMonitorUI(QtWidgets.QMainWindow, LmDeviceListTab.LmDeviceList,
             LmQtTools.display_infos(title, info_msg, info_doc, self)
         finally:
             self._task.resume()
+
+
+    ### Switch to network map tab
+    def switch_to_map_tab(self):
+        self._tab_widget.setCurrentWidget(self._map_tab)
 
 
     ### Switch to dashboard tab

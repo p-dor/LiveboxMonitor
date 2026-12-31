@@ -71,6 +71,23 @@ LABELS = {
         "Yesterday": ""
     },
 
+    # Network map
+    "map": {
+        "Map": "",
+        "Refresh": "",
+        "Inactive devices": "",
+        "Unused interfaces": "",
+        "Ethernet": "",
+        "Inactive": "",
+        "Fit": "",
+        "Reset layout": "",
+        "Unknown": "",
+        "Guest": "",
+        "deduced": "",
+        "Several devices are connected to this port, so there is a network switch": "",
+        "Active devices: {}   Wifi repeaters: {}   Switches: {}": ""
+    },
+
     # Device list
     "dlist": {
         "T": "",
@@ -1412,6 +1429,7 @@ TOOLTIPS = {
         "graphTab": "",
         "deviceInfoTab": "",
         "eventsTab": "",
+        "networkMapTab": "",
         "dhcpTab": "",
         "natPatTab": "",
         "firewallTab": "",
@@ -1442,6 +1460,17 @@ TOOLTIPS = {
         "wifiCard": "",
         "topCard": "",
         "eventsCard": ""
+    },
+
+    # Network map
+    "map": {
+        "refresh": "",
+        "showInactive": "",
+        "showUnused": "",
+        "zoomOut": "",
+        "zoomIn": "",
+        "fitMap": "",
+        "resetMap": ""
     },
 
     # Device list
