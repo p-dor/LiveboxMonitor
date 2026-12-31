@@ -17,6 +17,7 @@ TOOLTIPS = {
         "graphTab": "Traffic curves per interface and per device.",
         "deviceInfoTab": "Detailed information and settings for each device.",
         "eventsTab": "Event log for each device.",
+        "networkMapTab": "Graphical map of the network: Livebox, interfaces, switches, repeaters and devices.",
         "dhcpTab": "Detailed DHCP information and settings.",
         "netPatTab": "Port & protocol forwarding settings.",
         "firewallTab": "Firewall and filtering rule settings.",
@@ -51,6 +52,17 @@ TOOLTIPS = {
         "wifiCard": "Wifi status per band, checked every minute.",
         "topCard": "Devices having the highest traffic at the moment.",
         "eventsCard": "Latest events, the most recent first.\nThe connections and disconnections are known only since the application started.\nDouble click on a device to display its information."
+    },
+
+    # Network map
+    "map": {
+        "refresh": "Reload the network map and the devices from the Livebox.\nPositions are kept.",
+        "showInactive": "Display also the inactive devices for which the last access point is known.",
+        "showUnused": "Display also the Wifi bands and Ethernet ports to which nothing is connected.",
+        "zoomOut": "Zoom out. The mouse wheel can be used too.",
+        "zoomIn": "Zoom in. The mouse wheel can be used too.",
+        "fitMap": "Adjust the zoom to see the full map.",
+        "resetMap": "Forget the positions chosen with the mouse and place all items automatically."
     },
 
     # Device list
