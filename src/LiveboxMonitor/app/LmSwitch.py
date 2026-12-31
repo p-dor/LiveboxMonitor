@@ -1,5 +1,7 @@
 ### Livebox Monitor switch widget module ###
 
+import time
+
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app.LmTheme import LmTheme
@@ -14,11 +16,13 @@ TRACK_HEIGHT = 20
 KNOB_MARGIN = 4
 TEXT_SPACING = 8
 UNKNOWN_TEXT = "?"
+CHECK_COUNT = 6         # Max number of reads to get an expected state
+CHECK_DELAY = 0.5       # Delay between those reads in seconds
 
 
 # ################################ LmSwitch class ################################
 # ON/OFF switch displaying a real state, which is either True, False or None if unknown.
-# A click never changes the state by itself: it emits the requested one, then set_state() must be called once applied.
+# A click never changes the state by itself: it emits the requested one, then the real one must be loaded once applied.
 class LmSwitch(QtWidgets.QAbstractButton):
     _state_requested = QtCore.pyqtSignal(bool)
 
@@ -47,9 +51,20 @@ class LmSwitch(QtWidgets.QAbstractButton):
 
 
     ### Set state from the result of a function, returns False if failed - state is then unknown
-    def load_state(self, get_function):
+    # If a state is expected after a change, leave some time for it to be effective. The real state is always the one displayed.
+    def load_state(self, get_function, expected=None):
         try:
-            self.set_state(get_function())
+            state = get_function()
+            if expected is not None:
+                for _ in range(CHECK_COUNT - 1):
+                    if bool(state) == expected:
+                        break
+                    time.sleep(CHECK_DELAY)
+                    state = get_function()
+                else:
+                    if bool(state) != expected:
+                        LmTools.error(f"Switch {self.objectName()}: state is still {state} after having requested {expected}.")
+            self.set_state(state)
         except Exception as e:
             LmTools.error(str(e))
             self.set_state(None)

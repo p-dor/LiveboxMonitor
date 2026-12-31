@@ -288,22 +288,24 @@ class LmActions:
         self.load_wifi_switches()
 
 
-    ### Load the states of the Wifi switches, except potentially one for which the state is already known
-    def load_wifi_switches(self, except_switch=None):
+    ### Load the real states of the Wifi switches, potentially with the state expected for one of them after a change
+    def load_wifi_switches(self, changed_switch=None, expected=None):
         if self._wifi_switches_loading or not self.is_signed():     # Avoid reentrency during tab drag&drop
             return
 
         self._wifi_switches_loading = True
         self._task.start(lx("Getting Wifi Status..."))
         try:
-            switches = [(s, f) for s, f in ((self._wifi_switch, self._api._wifi.get_enable),
-                                            (self._guest_wifi_switch, self._api._wifi.get_guest_enable),
-                                            (self._scheduler_switch, self._api._wifi.get_scheduler_enable))
-                        if s is not except_switch]
-            reachable = switches[0][0].load_state(switches[0][1])
-            for s, f in switches[1:]:
+            switches = [(self._wifi_switch, self._api._wifi.get_enable),
+                        (self._guest_wifi_switch, self._api._wifi.get_guest_enable),
+                        (self._scheduler_switch, self._api._wifi.get_scheduler_enable)]
+            switches.sort(key=lambda s: s[0] is not changed_switch)     # Changed one first
+            reachable = True
+            for s, get_function in switches:
                 if reachable:
-                    s.load_state(f)
+                    loaded = s.load_state(get_function, expected if s is changed_switch else None)
+                    if s is self._wifi_switch:
+                        reachable = loaded
                 else:   # Livebox most likely unreachable, don't wait for a timeout for each switch
                     s.set_state(None)
         finally:
@@ -327,15 +329,18 @@ class LmActions:
             wifi_config_dialog = WifiConfigDialog(self, c, False)
             if wifi_config_dialog.exec():
                 self._task.start(lx("Setting Wifi Configuration..."))
+                expected = None
                 try:
                     n = wifi_config_dialog.get_config()
-                    if not self._api._wifi.set_config(c, n):
+                    if self._api._wifi.set_config(c, n):
+                        expected = n["Enable"]
+                    else:
                         self.display_error(mx("Something failed while trying to set wifi configuration.", "wifiSetConfErr"))
                 except Exception as e:
                     LmTools.error(str(e))
                 finally:
                     self._task.end()
-                self.load_wifi_switches()
+                self.load_wifi_switches(self._wifi_switch, expected)
 
 
     ### Click on Wifi guest config button
@@ -354,15 +359,18 @@ class LmActions:
             wifi_config_dialog = WifiConfigDialog(self, c, True)
             if wifi_config_dialog.exec():
                 self._task.start(lx("Setting Guest Wifi Configuration..."))
+                expected = None
                 try:
                     n = wifi_config_dialog.get_config()
-                    if not self._api._wifi.set_guest_config(c, n):
+                    if self._api._wifi.set_guest_config(c, n):
+                        expected = n["Enable"]
+                    else:
                         self.display_error(mx("Something failed while trying to set wifi configuration.", "wifiSetConfErr"))
                 except Exception as e:
                     LmTools.error(str(e))
                 finally:
                     self._task.end()
-                self.load_wifi_switches()
+                self.load_wifi_switches(self._guest_wifi_switch, expected)
 
 
     ### Click on Wifi scheduler config button
@@ -403,49 +411,46 @@ class LmActions:
     def wifi_switch_click(self, enable):
         if enable:
             self.set_wifi_switch(self._wifi_switch, True, self._api._wifi.set_enable,
-                                 lx("Activating Wifi..."), mx("Wifi activated.", "wifiOn"))
+                                 lx("Activating Wifi..."))
         else:
             self.set_wifi_switch(self._wifi_switch, False, self._api._wifi.set_enable,
-                                 lx("Deactivating Wifi..."), mx("Wifi deactivated.", "wifiOff"))
+                                 lx("Deactivating Wifi..."))
 
 
     ### Click on guest Wifi switch
     def guest_wifi_switch_click(self, enable):
         if enable:
             self.set_wifi_switch(self._guest_wifi_switch, True, self._api._wifi.set_guest_enable,
-                                 lx("Activating Guest Wifi..."), mx("Guest Wifi activated. Reactivate Scheduler if required.", "gwifiOn"))
+                                 lx("Activating Guest Wifi..."))
         else:
             self.set_wifi_switch(self._guest_wifi_switch, False, self._api._wifi.set_guest_enable,
-                                 lx("Deactivating Guest Wifi..."), mx("Guest Wifi deactivated.", "gwifiOff"))
+                                 lx("Deactivating Guest Wifi..."))
 
 
     ### Click on Scheduler switch
     def scheduler_switch_click(self, enable):
         if enable:
             self.set_wifi_switch(self._scheduler_switch, True, self._api._wifi.set_scheduler_enable,
-                                 lx("Activating Wifi Scheduler..."), mx("Scheduler activated.", "schedOn"))
+                                 lx("Activating Wifi Scheduler..."))
         else:
             self.set_wifi_switch(self._scheduler_switch, False, self._api._wifi.set_scheduler_enable,
-                                 lx("Deactivating Wifi Scheduler..."), mx("Scheduler deactivated.", "schedOff"))
+                                 lx("Deactivating Wifi Scheduler..."))
 
 
     ### Apply the state requested by a Wifi switch
-    def set_wifi_switch(self, switch, enable, set_function, task, done_msg):
-        done_switch = None
+    def set_wifi_switch(self, switch, enable, set_function, task):
+        expected = None
         self._task.start(task)
         try:
             set_function(enable)
+            expected = enable
         except Exception as e:
             self.display_error(str(e))
-        else:
-            switch.set_state(enable)
-            done_switch = switch
-            self.display_status(done_msg)
         finally:
             self._task.end()
 
-        # Settings depend on each other, e.g. deactivating the scheduler activates the Wifi
-        self.load_wifi_switches(done_switch)
+        # Load all states as settings depend on each other, e.g. deactivating the scheduler activates the Wifi
+        self.load_wifi_switches(switch, expected)
 
 
     ### Click on Global Wifi Status button

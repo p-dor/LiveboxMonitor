@@ -765,12 +765,12 @@ class LmRepHandler:
             self._app.display_error(mx("Not signed to repeater.", "noSign"))
 
 
-    ### Load the states of the Wifi switches, except potentially one for which the state is already known
-    def load_wifi_switches(self, except_switch=None):
+    ### Load the real states of the Wifi switches, potentially with the state expected for one of them after a change
+    def load_wifi_switches(self, changed_switch=None, expected=None):
         if self._wifi_switches_loading or (self._wifi_switch is None):      # Avoid reentrency during tab drag&drop
             return
 
-        switches = [s for s in (self._wifi_switch, self._scheduler_switch) if (s is not None) and (s is not except_switch)]
+        switches = [s for s in (self._wifi_switch, self._scheduler_switch) if s is not None]
         if not self.is_signed():
             for s in switches:
                 s.set_state(None)
@@ -782,9 +782,11 @@ class LmRepHandler:
         try:
             wifi_api = self._api._wifi
             reachable = True
+            switches.sort(key=lambda s: s is not changed_switch)        # Changed one first
             for s in switches:
                 if reachable:
-                    reachable = s.load_state(wifi_api.get_enable if s is self._wifi_switch else wifi_api.get_scheduler_enable)
+                    reachable = s.load_state(wifi_api.get_enable if s is self._wifi_switch else wifi_api.get_scheduler_enable,
+                                             expected if s is changed_switch else None)
                 else:   # Repeater most likely unreachable, don't wait for a timeout for each switch
                     s.set_state(None)
         finally:
@@ -797,10 +799,10 @@ class LmRepHandler:
         if self.is_signed():
             if enable:
                 self.set_wifi_switch(self._wifi_switch, True, self._api._wifi.set_enable,
-                                     lx("Activating Repeater Wifi..."), mx("Wifi activated.", "wifiOn"))
+                                     lx("Activating Repeater Wifi..."))
             else:
                 self.set_wifi_switch(self._wifi_switch, False, self._api._wifi.set_enable,
-                                     lx("Deactivating Repeater Wifi..."), mx("Wifi deactivated.", "wifiOff"))
+                                     lx("Deactivating Repeater Wifi..."))
         else:
             self._app.display_error(mx("Not signed to repeater.", "noSign"))
 
@@ -810,29 +812,26 @@ class LmRepHandler:
         if self.is_signed():
             if enable:
                 self.set_wifi_switch(self._scheduler_switch, True, self._api._wifi.set_scheduler_enable,
-                                     lx("Activating Repeater Scheduler..."), mx("Scheduler activated.", "schedOn"))
+                                     lx("Activating Repeater Scheduler..."))
             else:
                 self.set_wifi_switch(self._scheduler_switch, False, self._api._wifi.set_scheduler_enable,
-                                     lx("Deactivating Repeater Scheduler..."), mx("Scheduler deactivated.", "schedOff"))
+                                     lx("Deactivating Repeater Scheduler..."))
         else:
             self._app.display_error(mx("Not signed to repeater.", "noSign"))
 
 
     ### Apply the state requested by a Wifi switch
-    def set_wifi_switch(self, switch, enable, set_function, task, done_msg):
-        done_switch = None
+    def set_wifi_switch(self, switch, enable, set_function, task):
+        expected = None
         self._app._task.start(task)
         try:
             set_function(enable)
+            expected = enable
         except Exception as e:
             self._app.display_error(str(e))
-        else:
-            switch.set_state(enable)
-            done_switch = switch
-            self._app.display_status(done_msg)
         finally:
             self._app._task.end()
-        self.load_wifi_switches(done_switch)
+        self.load_wifi_switches(switch, expected)
 
 
     ### Click on Wifi scheduler config button
