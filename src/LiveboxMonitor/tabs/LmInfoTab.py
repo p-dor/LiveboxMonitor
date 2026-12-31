@@ -211,6 +211,7 @@ class LmInfo:
 
                 # Update UI
                 self.process_livebox_stats(e)
+                self.dashboard_traffic_event(intf, e["Timestamp"], e.get("RxBytes"), e.get("TxBytes"))
 
                 # Update potential running graph
                 bytes_received = e["RxBytes"]

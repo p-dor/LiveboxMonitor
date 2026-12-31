@@ -33,20 +33,21 @@ L'application est dynamique car elle réagit aux événements envoyés par la Li
 8. [Accès à distance](#remoteaccess)
 9. [Configuration](#configuration)
 10. [Linux](#linux)
-11. [Appareils - Liste des appareils connectés](#devicelist)
-12. [Stats/Infos Livebox - Statistiques de trafic et infos avancées de la Livebox](#infos)
-13. [Graphes - Courbes de trafic par interface et par appareil](#graphs)
-14. [Infos Appareil - Informations détaillées pour chaque appareil connu](#deviceinfos)
-15. [Événements - Liste des événements reçus pour chaque appareil connu](#events)
-16. [DHCP - Contrôle fin du serveur DHCP](#dhcp)
-17. [NAT/PAT - Règles de redirection de port et de protocole](#natpat)
-18. [Pare-feu - Niveaux, réponses aux pings et règles de filtrage](#firewall)
-19. [Téléphone - Liste des appels téléphoniques / liste des contacts](#phone)
-20. [Actions - Boutons d'actions et de contrôle](#actions)
-21. [Onglets répéteurs Wifi](#repeaters)
-22. [Onglets décodeurs TV](#tvdecoders)
-23. [Gestion et personnalisation des icônes d'appareil](#icons)
-24. [Utiliser les APIs Livebox dans votre propre programme Python](#codingguide)
+11. [Tableau de bord - Vue d'ensemble](#dashboard)
+12. [Appareils - Liste des appareils connectés](#devicelist)
+13. [Stats/Infos Livebox - Statistiques de trafic et infos avancées de la Livebox](#infos)
+14. [Graphes - Courbes de trafic par interface et par appareil](#graphs)
+15. [Infos Appareil - Informations détaillées pour chaque appareil connu](#deviceinfos)
+16. [Événements - Liste des événements reçus pour chaque appareil connu](#events)
+17. [DHCP - Contrôle fin du serveur DHCP](#dhcp)
+18. [NAT/PAT - Règles de redirection de port et de protocole](#natpat)
+19. [Pare-feu - Niveaux, réponses aux pings et règles de filtrage](#firewall)
+20. [Téléphone - Liste des appels téléphoniques / liste des contacts](#phone)
+21. [Actions - Boutons d'actions et de contrôle](#actions)
+22. [Onglets répéteurs Wifi](#repeaters)
+23. [Onglets décodeurs TV](#tvdecoders)
+24. [Gestion et personnalisation des icônes d'appareil](#icons)
+25. [Utiliser les APIs Livebox dans votre propre programme Python](#codingguide)
 
 
 ## Installation <a id="install"></a>
@@ -248,6 +249,35 @@ En cas d'erreurs avec Wayland, il est possible de changer le moteur de rendu de 
 Par exemple : `QT_QPA_PLATFORM=xcb python3 lbm.py` permet d'utiliser X Window directement (qui éventuellement sera rendu avec Xwayland mais cela fonctionne).
 
 Une autre méthode consiste à supprimer la variable d’environnement `WAYLAND_DISPLAY` uniquement pour l’exécution du programme et pas de façon globale, pour ce faire : `env -u WAYLAND_DISPLAY python3 lbm.py`.
+
+
+## Tableau de bord - Vue d'ensemble <a id="dashboard"></a>
+
+![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Dashboard.png)
+
+Cet onglet est affiché au démarrage de l'application, sauf si vous l'avez déplacé, et résume l'état de votre réseau :
+- **Internet** : état de la connexion Internet, type d'accès et protocoles IP disponibles.
+- **Appareils actifs** : nombre d'appareils connectés, parmi tous ceux connus de la Livebox.
+- **Appareils inconnus** : nombre d'appareils auxquels aucun nom local n'a été attribué.
+- **Appels manqués** : nombre d'appels manqués depuis le début de la journée.
+- **Débit Internet** : courbes de réception (Rx) et d'émission (Tx) pendant la dernière heure, avec les derniers débits mesurés.
+- **Nouveaux appareils** : liste des appareils connectés pour la première fois ces 7 derniers jours, avec leur accès, la date de leur première connexion et leur état actuel. Cette date étant mémorisée par la Livebox, la liste est complète même si l'application n'était pas lancée. Un appareil supprimé puis reconnecté peut être de nouveau considéré comme nouveau.
+- **Wifi** : état du Wifi pour chaque bande et du Wifi invité.
+- **Appareils les plus actifs** : les appareils ayant le plus de trafic en ce moment.
+- **Derniers événements** : connexions, déconnexions, changements d'accès, nouveaux appareils, appareils supprimés et appels manqués, du plus récent au plus ancien. Les très courtes coupures sont ignorées, selon la même durée que celle configurée pour les notifications.
+
+Les liens en haut à droite des cadres affichent l'onglet correspondant.
+Un **double clic** sur un appareil, dans les nouveaux appareils ou les derniers événements, permet de basculer directement dans l'onglet `Infos Appareil` pour cet appareil.
+
+### Mise à jour
+- Les appareils, leur trafic, le débit Internet et les événements sont mis à jour en temps réel grâce aux événements envoyés par la Livebox, même si un autre onglet est affiché.
+- Les états d'Internet et du Wifi ainsi que les appels téléphoniques sont vérifiés toutes les minutes tant que l'onglet est affiché, et à chaque fois qu'il est de nouveau affiché. Un `?` indique que l'information n'a pas pu être lue.
+- Au démarrage, la liste des événements contient seulement ce qui est mémorisé par la Livebox : les appels manqués et les nouveaux appareils. Les connexions et déconnexions s'ajoutent ensuite au fur et à mesure, et sont conservées en mémoire jusqu'à la fermeture de l'application.
+- Après une mise en veille de l'ordinateur toutes les informations sont automatiquement rechargées.
+
+### Boutons
+Le bouton suivant est proposé :
+- **`Rafraîchir`** : permet de recharger toutes les informations depuis la Livebox. Les événements déjà affichés sont conservés.
 
 
 ## Appareils - Liste des appareils connectés <a id="devicelist"></a>

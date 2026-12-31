@@ -307,6 +307,7 @@ class LmPageHeader(QtWidgets.QWidget):
         super().__init__(parent, objectName="pageHeader")
         self._tab_widget = tab_widget
         self._subtitles = {}    # Subtitles by tab
+        self._actions = {}      # Action widgets by tab, displayed on the right
 
         self._title = QtWidgets.QLabel(objectName="pageTitle")
         font = self._title.font()
@@ -332,7 +333,16 @@ class LmPageHeader(QtWidgets.QWidget):
         self.refresh()
 
 
+    ### Set the action widget of a tab
+    def set_action(self, tab, widget):
+        self._actions[tab] = widget
+        self.layout().addWidget(widget, 0, QtCore.Qt.AlignmentFlag.AlignBottom)
+        self.refresh()
+
+
     ### Refresh from current tab
     def refresh(self):
         self._title.setText(self._tab_widget.tabText(self._tab_widget.currentIndex()))
         self._subtitle.setText(self._subtitles.get(self._tab_widget.currentWidget(), ""))
+        for tab, widget in self._actions.items():
+            widget.setVisible(tab is self._tab_widget.currentWidget())

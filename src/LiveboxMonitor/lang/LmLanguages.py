@@ -93,6 +93,9 @@ def get_main_label(string): return get_label("main", string)
 def get_main_message(string, key): return get_message("main", string, key)
 def get_export_table_label(string): return get_label("export_table", string)
 
+# Dashboard
+def get_dashboard_label(string): return get_label("dashboard", string)
+
 # Device list
 def get_device_list_label(string): return get_label("dlist", string)
 def get_device_list_message(string, key): return get_message("dlist", string, key)

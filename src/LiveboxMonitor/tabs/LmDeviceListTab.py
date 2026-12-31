@@ -289,6 +289,7 @@ class LmDeviceList:
             else:
                 self.build_device_ip_name_map()
                 self._device_ip_name_map_dirty = False
+                self.merge_dashboard_devices(self._livebox_devices)
 
             # Get topology infos from Livebox & build link & device maps
             try:
@@ -886,6 +887,7 @@ class LmDeviceList:
         stats["Tx"] = up_bytes
         stats["Time"] = timestamp
         self._stats_map[device_key] = stats
+        self.dashboard_device_rate_event(device_key, down_rate_bytes, up_rate_bytes)
 
         # Update UI
         # Useful stats events are related to device MAC address instead of key (in case they are not identical)
