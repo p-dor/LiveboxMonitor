@@ -147,7 +147,7 @@ BUTTON_ICONS = {
 }
 
 # Main action of tabs, by tooltips key & Qt object name, modern style only
-PRIMARY_BUTTONS = [("dlist", "refresh"), ("dinfo", "refresh"), ("dhcp", "refreshBinding"), ("natpat", "refreshPat"),
+PRIMARY_BUTTONS = [("dashboard", "refresh"), ("dlist", "refresh"), ("dinfo", "refresh"), ("dhcp", "refreshBinding"), ("natpat", "refreshPat"),
                    ("firewall", "refreshFwl"), ("phone", "refreshCall"), ("graph", "apply")]
 
 # Buttons with strong consequences by Qt object name, modern style only
@@ -168,6 +168,9 @@ CLASSIC_COLORS = {
     "title_bg": "#00FFFF",          # Title lines in attribute/value lists
     "unknown_bg": "#FF0000",        # Unknown device names
     "graph_label": "#FF0000",       # Axis labels in graphs
+    "muted": "#808080",             # Secondary texts in dashboard
+    "rx": "#2A78D6",                # Traffic curves in dashboard
+    "tx": "#E8590C",
     "sched_on": "#C8FFC8",          # Scheduler grid
     "sched_off": "#FFC8C8",
     "sched_bg": "#F5F5F5",
@@ -202,6 +205,8 @@ LIGHT_COLORS = {
     "title_bg": "#FDEBDD",
     "unknown_bg": "#FCE4E4",
     "graph_label": "#9AA1AC",
+    "rx": "#2A78D6",
+    "tx": "#E8590C",
     "sched_on": "#BFE8CB",
     "sched_off": "#F8CFCF",
     "sched_bg": "#F4F5F7",
@@ -236,6 +241,8 @@ DARK_COLORS = {
     "title_bg": "#41291A",
     "unknown_bg": "#452123",
     "graph_label": "#A0A7B3",
+    "rx": "#3987E5",
+    "tx": "#E06A24",
     "sched_on": "#1F5A35",
     "sched_off": "#6B2F32",
     "sched_bg": "#262A30",
@@ -266,6 +273,7 @@ MODERN_STYLESHEET = """
     #sidebarGroup {{ color: {muted}; padding: 10px 0 3px 8px; }}
     #pageSubtitle {{ color: {muted}; padding-bottom: 2px; }}
     LmTabWidget::pane {{ border: 0; }}
+    DashboardCard, DashboardFigure {{ background: {surface}; border: 1px solid {line}; border-radius: 10px; }}
 
     QPushButton {{ background: {field}; color: {text}; border: 1px solid {border}; border-radius: 6px; padding: 5px 6px; }}
     QDialog QPushButton {{ padding: 5px 12px; }}
@@ -283,6 +291,9 @@ MODERN_STYLESHEET = """
     QPushButton#sidebarButton:hover {{ background: {hover}; }}
     QPushButton#sidebarButton:focus {{ border-color: {accent}; }}
     QPushButton#sidebarButton:checked {{ background: {accent_bg}; color: {accent}; }}
+    QPushButton#dashboardLink {{ background: transparent; color: {accent}; border: 1px solid transparent; padding: 0 4px; }}
+    QPushButton#dashboardLink:hover {{ background: {hover}; }}
+    QPushButton#dashboardLink:focus {{ border-color: {accent}; }}
     QPushButton#sidebarCollapse {{ background: transparent; border: 1px solid transparent; padding: 0; }}
     QPushButton#sidebarCollapse:hover {{ background: {hover}; }}
     QPushButton#sidebarCollapse:focus {{ border-color: {accent}; }}

@@ -11,6 +11,7 @@
 TOOLTIPS = {
     # Main window
     "main": {
+        "dashboardTab": "Overview: Internet connection, devices, traffic, Wifi and latest events.",
         "deviceListTab": "Manage the list of devices.",
         "liveboxInfoTab": "Detailed information about the Livebox and traffic statistics.",
         "graphTab": "Traffic curves per interface and per device.",
@@ -36,6 +37,20 @@ TOOLTIPS = {
     # Export table dialog
     "export_table": {
         "exportHeaderCheckbox": "Allows you to choose whether or not to export column headers."
+    },
+
+    # Dashboard
+    "dashboard": {
+        "refresh": "Reload everything from the Livebox.\nThe events already displayed are kept.",
+        "internetCard": "Internet connection status, checked every minute.",
+        "activeCard": "Number of devices currently connected, out of all the devices known by the Livebox.",
+        "unknownCard": "Number of devices without a local name.\nNames can be assigned in the device tabs.",
+        "missedCard": "Number of calls missed today, checked every minute.",
+        "trafficCard": "Internet traffic during the last hour, with the latest measured rates.",
+        "newCard": "Devices connected for the first time during the last 7 days, still known by the Livebox.",
+        "wifiCard": "Wifi status per band, checked every minute.",
+        "topCard": "Devices having the highest traffic at the moment.",
+        "eventsCard": "Latest events, the most recent first.\nThe connections and disconnections are known only since the application started."
     },
 
     # Device list

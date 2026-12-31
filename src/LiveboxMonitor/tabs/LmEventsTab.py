@@ -279,6 +279,8 @@ class LmEvents:
         device_key = LmTools.extract_mac_addr_from_string(h)
         if len(device_key):
             self.update_event_indicator(device_key)
+            if r != "Statistics":
+                self.dashboard_device_event(device_key)
             if r == "Statistics":
                 e = a.get(device_key)
                 if e:
@@ -488,6 +490,7 @@ class LmEvents:
     ### Add a raw event notification in cache log
     def notify_add_raw_event(self, event):
         t = event["Type"]
+        self.dashboard_notification_event(event)
 
         ### Debug logs
         if LmTools.get_verbosity() >= 1:

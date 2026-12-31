@@ -184,6 +184,11 @@ SVG_ICONS = {
         '<circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
     "laptop":
         '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+    "layout-dashboard":
+        '<rect width="7" height="9" x="3" y="3" rx="1"/>'
+        '<rect width="7" height="5" x="14" y="3" rx="1"/>'
+        '<rect width="7" height="9" x="14" y="12" rx="1"/>'
+        '<rect width="7" height="5" x="3" y="16" rx="1"/>',
     "layout-grid":
         '<rect width="7" height="7" x="3" y="3" rx="1"/>'
         '<rect width="7" height="7" x="14" y="3" rx="1"/>'
@@ -432,6 +437,14 @@ SVG_ICONS = {
         '<path d="M2 8.82a15 15 0 0 1 20 0"/>'
         '<path d="M5 12.859a10 10 0 0 1 14 0"/>'
         '<path d="M8.5 16.429a5 5 0 0 1 7 0"/>',
+    "wifi-off":
+        '<path d="M12 20h.01"/>'
+        '<path d="M8.5 16.429a5 5 0 0 1 7 0"/>'
+        '<path d="M5 12.859a10 10 0 0 1 5.17-2.69"/>'
+        '<path d="M19 12.859a10 10 0 0 0-2.007-1.523"/>'
+        '<path d="M2 8.82a15 15 0 0 1 4.177-2.643"/>'
+        '<path d="M22 8.82a15 15 0 0 0-11.288-3.764"/>'
+        '<path d="m2 2 20 20"/>',
     "x":
         '<path d="M18 6 6 18"/>'
         '<path d="m6 6 12 12"/>',

@@ -26,6 +26,44 @@ LABELS = {
         "Exporting data...": "Exportation des données..."
     },
 
+    # Dashboard
+    "dashboard": {
+        "Dashboard": "Tableau de bord",
+        "Refresh": "Rafraîchir",
+        "{}, up for {}": "{}, en service depuis {}",
+        "{} days": "{} jours",
+        "Connected": "Connecté",
+        "Disconnected": "Déconnecté",
+        "Fiber": "Fibre",
+        "Active devices": "Appareils actifs",
+        "out of {}": "sur {}",
+        "Unknown devices": "Appareils inconnus",
+        "to identify": "à identifier",
+        "Missed calls": "Appels manqués",
+        "today": "aujourd'hui",
+        "Internet traffic, last hour": "Débit Internet, dernière heure",
+        "New devices, last {} days": "Nouveaux appareils, {} derniers jours",
+        "No new device": "Aucun nouvel appareil",
+        "Unknown": "Inconnu",
+        "Devices": "Appareils",
+        "Guest": "Invité",
+        "Active": "Actif",
+        "Inactive": "Inactif",
+        "Most active devices": "Appareils les plus actifs",
+        "No activity": "Aucune activité",
+        "Graph": "Graphe",
+        "Latest events": "Derniers événements",
+        "No event": "Aucun événement",
+        "Events": "Événements",
+        "New device": "Nouvel appareil",
+        "Device deleted": "Appareil supprimé",
+        "Access change": "Changement d'accès",
+        "Missed call": "Appel manqué",
+        "Unknown number": "Numéro inconnu",
+        "Today": "Aujourd'hui",
+        "Yesterday": "Hier"
+    },
+
     # Device list
     "dlist": {
         "T": "T",
@@ -1190,6 +1228,7 @@ LABELS = {
 TOOLTIPS = {
     # Main window
     "main": {
+        "dashboardTab": "Vue d'ensemble : connexion Internet, appareils, trafic, Wifi et derniers événements.",
         "deviceListTab": "Gérer la liste des appareils.",
         "liveboxInfoTab": "Informations détaillées sur la Livebox et statistiques de trafic.",
         "graphTab": "Courbes de trafic par interface et par appareil.",
@@ -1215,6 +1254,20 @@ TOOLTIPS = {
     # Export table dialog
     "export_table": {
         "exportHeaderCheckbox": "Permet de choisir d'exporter les titres de colonnes ou non."
+    },
+
+    # Dashboard
+    "dashboard": {
+        "refresh": "Recharger toutes les informations depuis la Livebox.\nLes événements déjà affichés sont conservés.",
+        "internetCard": "État de la connexion Internet, vérifié toutes les minutes.",
+        "activeCard": "Nombre d'appareils actuellement connectés, parmi tous ceux connus de la Livebox.",
+        "unknownCard": "Nombre d'appareils sans nom local.\nLes noms peuvent être attribués dans les onglets des appareils.",
+        "missedCard": "Nombre d'appels manqués aujourd'hui, vérifié toutes les minutes.",
+        "trafficCard": "Débit Internet pendant la dernière heure, avec les derniers débits mesurés.",
+        "newCard": "Appareils connectés pour la première fois ces 7 derniers jours, encore connus de la Livebox.",
+        "wifiCard": "État du Wifi par bande, vérifié toutes les minutes.",
+        "topCard": "Appareils ayant le plus de trafic en ce moment.",
+        "eventsCard": "Derniers événements, le plus récent en premier.\nLes connexions et déconnexions ne sont connues que depuis le démarrage de l'application."
     },
 
     # Device list

@@ -30,6 +30,47 @@ LABELS = {
         "Exporting data...": ""
     },
 
+    # Dashboard
+    "dashboard": {
+        "Dashboard": "",
+        "Refresh": "",
+        "{}, up for {}": "",
+        "{} days": "",
+        "Internet": "",
+        "Connected": "",
+        "Disconnected": "",
+        "Fiber": "",
+        "Active devices": "",
+        "out of {}": "",
+        "Unknown devices": "",
+        "to identify": "",
+        "Missed calls": "",
+        "today": "",
+        "Internet traffic, last hour": "",
+        "New devices, last {} days": "",
+        "No new device": "",
+        "Unknown": "",
+        "Devices": "",
+        "Wifi": "",
+        "Guest": "",
+        "Active": "",
+        "Inactive": "",
+        "Actions": "",
+        "Most active devices": "",
+        "No activity": "",
+        "Graph": "",
+        "Latest events": "",
+        "No event": "",
+        "Events": "",
+        "New device": "",
+        "Device deleted": "",
+        "Access change": "",
+        "Missed call": "",
+        "Unknown number": "",
+        "Today": "",
+        "Yesterday": ""
+    },
+
     # Device list
     "dlist": {
         "T": "",
@@ -1365,6 +1406,7 @@ LABELS = {
 TOOLTIPS = {
     # Main window
     "main": {
+        "dashboardTab": "",
         "deviceListTab": "",
         "liveboxInfoTab": "",
         "graphTab": "",
@@ -1386,6 +1428,20 @@ TOOLTIPS = {
         "columnsLabel": "",
         "ok": "",
         "cancel": ""
+    },
+
+    # Dashboard
+    "dashboard": {
+        "refresh": "",
+        "internetCard": "",
+        "activeCard": "",
+        "unknownCard": "",
+        "missedCard": "",
+        "trafficCard": "",
+        "newCard": "",
+        "wifiCard": "",
+        "topCard": "",
+        "eventsCard": ""
     },
 
     # Device list
