@@ -25,12 +25,14 @@
 - **Nouvelles icônes** : des icônes génériques sont utilisées par défaut pour les appareils, celles de la Livebox peuvent être sélectionnées dans les préférences. Les icônes personnalisées restent prioritaires.
 
 ### Répéteurs Wifi
+- **Configuration Wifi des répéteurs** : un bouton *Configuration Wifi...* dans les onglets Répéteurs permet de configurer le canal, le mode et la largeur de bande de chaque bande radio.
 - **Déclaration manuelle d'un répéteur Wifi** : une case à cocher *Répéteur Wifi* dans l'onglet Infos Appareil permet de déclarer un répéteur non détecté automatiquement, par exemple avec un firmware spécifique. Son onglet est alors immédiatement créé si le modèle est pris en charge.
 
 ## 🔧 Améliorations
 - **Interrupteurs Wifi** : dans les onglets Actions et Répéteurs, les boutons ON/OFF du Wifi, du Wifi invité et du planificateur Wifi sont remplacés par des interrupteurs qui affichent l'état réel, ou `?` s'il ne peut pas être lu. Les messages de confirmation sont supprimés.
 
 ## 🐛 Corrections
+- **Configuration Wifi** : la largeur de bande ou le mode sélectionné n'était pas le bon si la valeur courante ne faisait pas partie de la liste proposée.
 - **État global du Wifi** : correction d'un plantage lorsqu'un répéteur est inactif ou non authentifié.
 
 

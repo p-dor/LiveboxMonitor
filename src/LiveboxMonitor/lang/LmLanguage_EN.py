@@ -853,6 +853,8 @@ TOOLTIPS = {
                         "Expressed in bytes or bits per second depending on the unit selected in preferences.",
         "wifiOn": "Allows you to enable the repeater's Wifi interface.",
         "wifiOff": "Allows you to disable the repeater's Wifi interface.",
+        "wifiConfig": "Allows you to configure the radio bands of the repeater: channel, mode and bandwidth.\n"
+                      "The other parameters of the bands cannot be changed.",
         "schedulerConfig": "Allows you to configure the Wifi scheduler of the repeater.",
         "schedulerSwitch": "Indicates whether the Wifi scheduler of the repeater is enabled, click to enable or disable it.\n"
                            "Displays \"?\" if the current state cannot be read.",

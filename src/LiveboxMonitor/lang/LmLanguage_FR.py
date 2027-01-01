@@ -1006,6 +1006,7 @@ LABELS = {
         "Name": "Nom",
         "RxRate": "TauxRx",
         "TxRate": "TauxTx",
+        "Wifi Configuration...": "Configuration Wifi...",
         "Wifi Scheduler...": "Planificateur Wifi...",
         "Reboot Repeater...": "Redémarrer le Répéteur...",
         "Reset Repeater...": "Réinitialiser le Répéteur...",
@@ -2096,6 +2097,8 @@ TOOLTIPS = {
                         "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.",
         "wifiOn": "Permet d'activer l'interface Wifi du répéteur.",
         "wifiOff": "Permet de désactiver l'interface Wifi du répéteur.",
+        "wifiConfig": "Permet de configurer les bandes radios du répéteur : canal, mode et largeur de bande.\n"
+                      "Les autres paramètres des bandes ne sont pas modifiables.",
         "schedulerConfig": "Permet de configurer le planificateur Wifi du répéteur.",
         "schedulerSwitch": "Indique si le planificateur Wifi du répéteur est activé. Cliquez pour l'activer ou le désactiver.\n"
                            "Affiche \"?\" si l'état actuel ne peut pas être lu.",

@@ -897,7 +897,9 @@ Les statistiques semblent parfois surprenantes, mais il s'agit d'une interpréta
 ### Actions - Boutons d'actions et de contrôle
 
 Les actions concernant le **Wifi** :
-- **`Wifi`** : l'interrupteur `ON` / `OFF` indique si l'interface Wifi du répéteur est activée, et permet de l'activer ou de la désactiver. Il affiche `?` si l'état ne peut pas être lu.
+- **`Configuration Wifi...`** : permet de configurer les bandes radios du répéteur : canal, mode et largeur de bande. Les autres paramètres des bandes (activation, SSID, sécurité, mot de passe...) ne sont pas modifiables et sont affichés à titre indicatif. L'activation globale du Wifi du répéteur peut aussi y être changée.
+
+    L'interrupteur `ON` / `OFF` sur la droite indique si l'interface Wifi du répéteur est activée, et permet de l'activer ou de la désactiver. Il affiche `?` si l'état ne peut pas être lu.
 - **`Planificateur Wifi...`** : permet de configurer le planificateur du réseau Wifi du répéteur.
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_Scheduler.png)

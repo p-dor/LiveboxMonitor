@@ -18,12 +18,13 @@ MAC_FILTERING_MODES = ["Off", "WhiteList", "BlackList"]
 
 # ################################ Wifi Configuration dialog ################################
 class WifiConfigDialog(QtWidgets.QDialog):
-    def __init__(self, parent, config, guest):
+    def __init__(self, parent, config, guest=False, repeater=False):
         super().__init__(parent)
 
         self._app = parent
         self._guest = guest
-        if self._guest:
+        self._repeater = repeater       # Repeaters get most of their setup from the Livebox
+        if self._guest or self._repeater:
             self.resize(390, 350)
         else:
             self.resize(390, 420)
@@ -156,6 +157,21 @@ class WifiConfigDialog(QtWidgets.QDialog):
             grid.addWidget(bandwidth_label, 10, 0)
             grid.addWidget(self._bandwidth_combo, 10, 1)
 
+            if self._repeater:
+                # Setup which cannot be changed on a repeater, display only
+                self._ssid_edit.setEnabled(False)
+                self._freq_enabled_checkbox.setEnabled(False)   # Repeaters ignore both VAP & radio activation changes
+                self._broadcast_checkbox.setEnabled(False)
+                self._secu_combo.setEnabled(False)
+                self._pass_edit.setEnabled(False)
+
+                # Not relevant for a repeater
+                self._wps_checkbox.hide()
+                self._eco_checkbox.hide()
+                mac_filtering_label.hide()
+                self._mac_filtering_combo.hide()
+                self._mac_filtering_entries_combo.hide()
+
         self._ok_button = QtWidgets.QPushButton(lx("OK"), objectName="ok")
         self._ok_button.clicked.connect(self.accept)
         self._ok_button.setDefault(True)
@@ -180,7 +196,10 @@ class WifiConfigDialog(QtWidgets.QDialog):
 
         self.set_config(config)
 
-        self._ssid_edit.setFocus()
+        if self._repeater:
+            self._freq_combo.setFocus()
+        else:
+            self._ssid_edit.setFocus()
         self.setModal(True)
         self.show()
 
@@ -198,7 +217,7 @@ class WifiConfigDialog(QtWidgets.QDialog):
             timer = self._config["Timer"]
             if timer:
                 self._enable_checkbox.setText(lx(f"Enabled for {LmTools.fmt_time(timer, True)}"))
-        else:
+        elif not self._repeater:
             self.load_filtering_entries_combo()
 
         self.enable_click()      
@@ -291,19 +310,21 @@ class WifiConfigDialog(QtWidgets.QDialog):
         self._pass_edit.setText(i["KeyPass"])
         self._freq_enabled_checkbox.setChecked(i["Enable"])
         self._broadcast_checkbox.setChecked(i["Broadcast"])
-        self._wps_checkbox.setChecked(i["WPS"])
 
-        try:
-            new_index = MAC_FILTERING_MODES.index(i["MACFiltering"])
-        except ValueError:
-            MAC_FILTERING_MODES.append(i["MACFiltering"])
-            self._mac_filtering_combo.addItem(i["MACFiltering"])
-            new_index = self._mac_filtering_combo.count() - 1
-        self._mac_filtering_combo.setCurrentIndex(new_index)
+        if not self._repeater:
+            self._wps_checkbox.setChecked(i["WPS"])
+
+            try:
+                new_index = MAC_FILTERING_MODES.index(i["MACFiltering"])
+            except ValueError:
+                MAC_FILTERING_MODES.append(i["MACFiltering"])
+                self._mac_filtering_combo.addItem(i["MACFiltering"])
+                new_index = self._mac_filtering_combo.count() - 1
+            self._mac_filtering_combo.setCurrentIndex(new_index)
 
         self.load_secu_combo()
 
-        if not self._guest:
+        if not (self._guest or self._repeater):
             if i["Eco"] is None:
                 self._eco_checkbox.setEnabled(False)
                 self._eco_checkbox.setChecked(False)
@@ -312,6 +333,8 @@ class WifiConfigDialog(QtWidgets.QDialog):
                 self._eco_checkbox.setChecked(i["Eco"])
 
             self._mac_filtering_entries_combo.setDataSelection(i["MACFilteringEntries"])
+
+        if not self._guest:
             self.load_chan_combo()
             self.load_mode_combo()
             self.load_bandwidth_combo()
@@ -324,21 +347,23 @@ class WifiConfigDialog(QtWidgets.QDialog):
                 LmTools.error("Internal error, unconsistent configuration - intf not found")
                 self.reject()
                 return
-            i["SSID"] = self._ssid_edit.text()
-            i["Enable"] = self._freq_enabled_checkbox.isChecked()
-            i["Broadcast"] = self._broadcast_checkbox.isChecked()
-            i["WPS"] = self._wps_checkbox.isChecked()
-            if self._eco_checkbox.isEnabled():
-                i["Eco"] = self._eco_checkbox.isChecked()
-            else:
-                i["Eco"] = None
-            i["MACFiltering"] = self._mac_filtering_combo.currentText()
-            i["Secu"] = self._secu_combo.currentText()
-            if i["Secu"] != "None":
-                i["KeyPass"] = self._pass_edit.text()
+            if not self._repeater:      # Never touch what cannot be changed on a repeater
+                i["Enable"] = self._freq_enabled_checkbox.isChecked()
+                i["SSID"] = self._ssid_edit.text()
+                i["Broadcast"] = self._broadcast_checkbox.isChecked()
+                i["WPS"] = self._wps_checkbox.isChecked()
+                if self._eco_checkbox.isEnabled():
+                    i["Eco"] = self._eco_checkbox.isChecked()
+                else:
+                    i["Eco"] = None
+                i["MACFiltering"] = self._mac_filtering_combo.currentText()
+                i["Secu"] = self._secu_combo.currentText()
+                if i["Secu"] != "None":
+                    i["KeyPass"] = self._pass_edit.text()
+                if not self._guest:
+                    i["MACFilteringEntries"] = self._mac_filtering_entries_combo.currentData()
 
             if not self._guest:
-                i["MACFilteringEntries"] = self._mac_filtering_entries_combo.currentData()
                 chan = self._chan_combo.currentText()
                 if chan == "Auto":
                     i["ChannelAuto"] = True
@@ -398,6 +423,9 @@ class WifiConfigDialog(QtWidgets.QDialog):
 
 
     def secu_selected(self, index):
+        if self._repeater:      # Display only
+            return
+
         key, i = self.get_current_key_intf()
         if i is None:
             return
@@ -499,7 +527,7 @@ class WifiConfigDialog(QtWidgets.QDialog):
         if selection == -1:
             if current_mode is not None:
                 self._mode_combo.addItem(current_mode)
-                selection = n
+                selection = self._mode_combo.count() - 1
                 LmTools.log_debug(1, f"Warning - mode {current_mode} not in list")
             elif n == 0:
                 LmTools.error("Internal error, unconsistent configuration - no mode")
@@ -530,7 +558,6 @@ class WifiConfigDialog(QtWidgets.QDialog):
 
         if bandwidths is None:
             self._bandwidth_combo.setEnabled(False)
-            n = 0
         else:
             self._bandwidth_combo.setEnabled(True)
             bandwidths = bandwidths.split(",")
@@ -542,7 +569,7 @@ class WifiConfigDialog(QtWidgets.QDialog):
         if selection == -1:
             if current_bandwidth is not None:
                 self._bandwidth_combo.addItem(current_bandwidth)
-                selection = n
+                selection = self._bandwidth_combo.count() - 1
                 if bandwidths:
                     LmTools.log_debug(1, f"Warning - bandwidth {current_bandwidth} not in list")
             else:
@@ -573,6 +600,9 @@ class WifiConfigDialog(QtWidgets.QDialog):
 
 
     def set_ok_button_state(self):
+        if self._repeater:      # Password cannot be changed
+            return
+
         # Check if another frequency is in background with no passkey
         disable = False
         for i in self._config["Intf"]:

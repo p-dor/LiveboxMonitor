@@ -94,7 +94,9 @@ class LmRepeater:
         buttons_set1 = QtWidgets.QHBoxLayout()
         buttons_set1.setSpacing(20)
 
-        buttons_set1.addWidget(QtWidgets.QLabel(lx("Wifi"), objectName="wifiLabel"), 1)
+        wifi_config_button = QtWidgets.QPushButton(lx("Wifi Configuration..."), objectName="wifiConfig")
+        wifi_config_button.clicked.connect(repeater.wifi_config_button_click)
+        buttons_set1.addWidget(wifi_config_button, 1)
 
         repeater._wifi_switch = LmSwitch(lx("ON"), lx("OFF"), objectName="wifiSwitch")
         repeater._wifi_switch._state_requested.connect(repeater.wifi_switch_click)
@@ -792,6 +794,14 @@ class LmRepHandler:
         finally:
             self._app._task.end()
             self._wifi_switches_loading = False
+
+
+    ### Click on Wifi config button
+    def wifi_config_button_click(self):
+        if self.is_signed():
+            self._app.configure_wifi(self._api._wifi, lambda expected: self.load_wifi_switches(self._wifi_switch, expected), repeater=True)
+        else:
+            self._app.display_error(mx("Not signed to repeater.", "noSign"))
 
 
     ### Click on Wifi switch

@@ -315,39 +315,20 @@ class LmActions:
 
     ### Click on Wifi config button
     def wifi_config_button_click(self):
-        self._task.start(lx("Getting Wifi Configuration..."))
-        try:
-            c = self._api._wifi.get_config()
-        except Exception as e:
-            LmTools.error(str(e))
-            c = None
-        finally:
-            self._task.end()
-        if (c is None) or (not len(c["Intf"])):
-            self.display_error(mx("Something failed while trying to get wifi configuration.", "wifiGetConfErr"))
-        else:
-            wifi_config_dialog = WifiConfigDialog(self, c, False)
-            if wifi_config_dialog.exec():
-                self._task.start(lx("Setting Wifi Configuration..."))
-                expected = None
-                try:
-                    n = wifi_config_dialog.get_config()
-                    if self._api._wifi.set_config(c, n):
-                        expected = n["Enable"]
-                    else:
-                        self.display_error(mx("Something failed while trying to set wifi configuration.", "wifiSetConfErr"))
-                except Exception as e:
-                    LmTools.error(str(e))
-                finally:
-                    self._task.end()
-                self.load_wifi_switches(self._wifi_switch, expected)
+        self.configure_wifi(self._api._wifi, lambda expected: self.load_wifi_switches(self._wifi_switch, expected))
 
 
     ### Click on Wifi guest config button
     def wifi_guest_config_button_click(self):
-        self._task.start(lx("Getting Guest Wifi Configuration..."))
+        self.configure_wifi(self._api._wifi, lambda expected: self.load_wifi_switches(self._guest_wifi_switch, expected), guest=True)
+
+
+    ### Configure Wifi of the Livebox, its guest Wifi, or Wifi of a repeater
+    ### load_switches is called once the setup is sent, with the expected enable state or None if it failed
+    def configure_wifi(self, wifi_api, load_switches, guest=False, repeater=False):
+        self._task.start(lx("Getting Guest Wifi Configuration...") if guest else lx("Getting Wifi Configuration..."))
         try:
-            c = self._api._wifi.get_guest_config()
+            c = wifi_api.get_guest_config() if guest else wifi_api.get_config()
         except Exception as e:
             LmTools.error(str(e))
             c = None
@@ -355,22 +336,23 @@ class LmActions:
             self._task.end()
         if (c is None) or (not len(c["Intf"])):
             self.display_error(mx("Something failed while trying to get wifi configuration.", "wifiGetConfErr"))
-        else:
-            wifi_config_dialog = WifiConfigDialog(self, c, True)
-            if wifi_config_dialog.exec():
-                self._task.start(lx("Setting Guest Wifi Configuration..."))
-                expected = None
-                try:
-                    n = wifi_config_dialog.get_config()
-                    if self._api._wifi.set_guest_config(c, n):
-                        expected = n["Enable"]
-                    else:
-                        self.display_error(mx("Something failed while trying to set wifi configuration.", "wifiSetConfErr"))
-                except Exception as e:
-                    LmTools.error(str(e))
-                finally:
-                    self._task.end()
-                self.load_wifi_switches(self._guest_wifi_switch, expected)
+            return
+
+        wifi_config_dialog = WifiConfigDialog(self, c, guest=guest, repeater=repeater)
+        if wifi_config_dialog.exec():
+            self._task.start(lx("Setting Guest Wifi Configuration...") if guest else lx("Setting Wifi Configuration..."))
+            expected = None
+            try:
+                n = wifi_config_dialog.get_config()
+                if wifi_api.set_guest_config(c, n) if guest else wifi_api.set_config(c, n):
+                    expected = n["Enable"]
+                else:
+                    self.display_error(mx("Something failed while trying to set wifi configuration.", "wifiSetConfErr"))
+            except Exception as e:
+                LmTools.error(str(e))
+            finally:
+                self._task.end()
+            load_switches(expected)
 
 
     ### Click on Wifi scheduler config button

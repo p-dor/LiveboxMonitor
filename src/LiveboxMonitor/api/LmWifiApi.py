@@ -415,6 +415,8 @@ class WifiApi(LmApi):
 
     ### Determine if Livebox model supports MLO Wifi 7 technology - returns True if yes
     def has_mlo(self):
+        if self._api._is_repeater:      # MLO setup is managed by the Livebox only
+            return False
         if self._has_mlo is None:
             try:
                 mlo = self.get_mlo_enable()
@@ -441,6 +443,8 @@ class WifiApi(LmApi):
 
     ### Get eco mode for a given Wifi interface name - return None if no eco mode
     def get_eco_mode(self, intf_name):
+        if self._api._is_repeater:      # Eco mode is managed by the Livebox only
+            return None
         if self._api._info.get_model() >= 4:    # Eco mode available only starting Livebox 4
             profile_name = PROFILE_NAME_MAP.get(intf_name)
             if profile_name:
@@ -542,6 +546,7 @@ class WifiApi(LmApi):
             c["Bandwidth"] = q.get("OperatingChannelBandwidth")
 
             intf.append(c)
+        intf.sort(key=lambda c: c["Name"])      # 2.4GHz, 5GHz then 6GHz - repeaters don't return them in this order
         config["Intf"] = intf
 
         # Get available modes & channels per interface
@@ -549,7 +554,8 @@ class WifiApi(LmApi):
         for c in intf:
             intf_key = c["LLIntf"]
             try:
-                d = self._api._intf.get_info(intf_key)
+                # Repeaters provide all the required information in the radio MIBs already retrieved
+                d = w[intf_key] if self._api._is_repeater else self._api._intf.get_info(intf_key)
             except Exception as e:
                 LmTools.error(str(e))
             else:
@@ -562,7 +568,8 @@ class WifiApi(LmApi):
                     m["Bandwidths"] = bandwidths
                 else:
                     bandwidths = []
-                    auto_enabled = d.get("AutoChannelEnable")
+                    # Repeaters allow an auto bandwidth whatever the current channel setup is
+                    auto_enabled = d.get("AutoChannelSupported" if self._api._is_repeater else "AutoChannelEnable")
                     max_bandwidth = d.get("MaxChannelBandwidth")
                     if auto_enabled:
                         bandwidths.append("Auto")
