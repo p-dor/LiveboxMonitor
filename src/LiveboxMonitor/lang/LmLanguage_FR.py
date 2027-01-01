@@ -55,6 +55,9 @@ LABELS = {
         "Latest events": "Derniers événements",
         "No event": "Aucun événement",
         "Events": "Événements",
+        "Firmware versions": "Versions des firmwares",
+        "Updated": "Mis à jour",
+        "Previous version: {0}\nChange displayed since: {1}": "Version précédente : {0}\nChangement affiché depuis : {1}",
         "New device": "Nouvel appareil",
         "Device deleted": "Appareil supprimé",
         "Access change": "Changement d'accès",
@@ -1285,6 +1288,7 @@ TOOLTIPS = {
         "newCard": "Appareils connectés pour la première fois ces 7 derniers jours, encore connus de la Livebox.\nDouble-cliquer sur un appareil pour afficher ses informations.",
         "wifiCard": "État du Wifi par bande, vérifié toutes les minutes.",
         "topCard": "Appareils ayant le plus de trafic en ce moment.",
+        "firmwareCard": "Versions des firmwares de la Livebox et des répéteurs Wifi, vérifiées au démarrage et en cliquant sur Rafraîchir.\nUn changement de version est signalé pendant 7 jours.",
         "eventsCard": "Derniers événements, le plus récent en premier.\nLes connexions et déconnexions ne sont connues que depuis le démarrage de l'application.\nDouble-cliquer sur un appareil pour afficher ses informations."
     },
 

@@ -474,6 +474,7 @@ class LmConf:
     Graph = DCFG_GRAPH
     Tabs = DCFG_TABS
     NetworkMap = {}
+    Firmwares = {}      # Last known firmware versions of the Livebox & repeaters, by device key
     Window = DCFG_WINDOW
     AllDeviceIconsLoaded = False
     NotificationRules = DCFG_NOTIFICATION_RULES
@@ -614,6 +615,9 @@ class LmConf:
             p = config.get("Network Map")
             if isinstance(p, dict):
                 LmConf.NetworkMap = p
+            p = config.get("Firmwares")
+            if isinstance(p, dict):
+                LmConf.Firmwares = {k: v for k, v in p.items() if isinstance(v, dict)}
             p = config.get("Window")
             if isinstance(p, dict):
                 LmConf.Window = p
@@ -1004,6 +1008,7 @@ class LmConf:
         config["Graph"] = LmConf.Graph
         config["Tabs"] = LmConf.Tabs
         config["Network Map"] = LmConf.NetworkMap
+        config["Firmwares"] = LmConf.Firmwares
         config["Window"] = LmConf.Window
         config["NotificationRules"] = LmConf.NotificationRules
         config["NotificationFlushFrequency"] = LmConf.NotificationFlushFrequency
@@ -1136,6 +1141,20 @@ class LmConf:
                 return
             del LmConf.Repeaters[mac_addr]
         LmConf.save()
+
+
+    ### Remember the current firmware version of a device, returns True if the configuration must be saved
+    # When changed, the previous version is kept until the end of the change signal, which starts at its first display
+    @staticmethod
+    def set_firmware_version(device_key, version):
+        firmware = LmConf.Firmwares.get(device_key, {})
+        known_version = firmware.get("Version")
+        if version == known_version:
+            return False
+        LmConf.Firmwares[device_key] = {"Version": version}
+        if known_version:
+            LmConf.Firmwares[device_key]["Previous"] = known_version
+        return True
 
 
     ### Load MAC address table

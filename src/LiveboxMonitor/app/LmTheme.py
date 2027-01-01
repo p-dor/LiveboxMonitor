@@ -167,6 +167,7 @@ CLASSIC_COLORS = {
     "link": "#0000FF",              # URLs
     "title_bg": "#00FFFF",          # Title lines in attribute/value lists
     "unknown_bg": "#FF0000",        # Unknown device names
+    "changed_bg": "#FFBF00",        # Changed firmware versions
     "graph_label": "#FF0000",       # Axis labels in graphs
     "muted": "#808080",             # Secondary texts in dashboard
     "rx": "#2A78D6",                # Traffic curves in dashboard
@@ -219,6 +220,7 @@ LIGHT_COLORS = {
     "link": "#C2410C",
     "title_bg": "#FDEBDD",
     "unknown_bg": "#FCE4E4",
+    "changed_bg": "#FBEFC4",
     "graph_label": "#9AA1AC",
     "rx": "#2A78D6",
     "tx": "#E8590C",
@@ -270,6 +272,7 @@ DARK_COLORS = {
     "link": "#FB923C",
     "title_bg": "#41291A",
     "unknown_bg": "#452123",
+    "changed_bg": "#40371A",
     "graph_label": "#A0A7B3",
     "rx": "#3987E5",
     "tx": "#E06A24",

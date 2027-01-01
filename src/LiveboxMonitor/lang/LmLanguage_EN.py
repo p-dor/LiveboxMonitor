@@ -51,6 +51,7 @@ TOOLTIPS = {
         "newCard": "Devices connected for the first time during the last 7 days, still known by the Livebox.\nDouble click on a device to display its information.",
         "wifiCard": "Wifi status per band, checked every minute.",
         "topCard": "Devices having the highest traffic at the moment.",
+        "firmwareCard": "Firmware versions of the Livebox and the Wifi repeaters, checked at startup and when clicking on Refresh.\nA version change is signaled for 7 days.",
         "eventsCard": "Latest events, the most recent first.\nThe connections and disconnections are known only since the application started.\nDouble click on a device to display its information."
     },
 

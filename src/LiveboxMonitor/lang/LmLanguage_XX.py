@@ -62,6 +62,9 @@ LABELS = {
         "Latest events": "",
         "No event": "",
         "Events": "",
+        "Firmware versions": "",
+        "Updated": "",
+        "Previous version: {0}\nChange displayed since: {1}": "",
         "New device": "",
         "Device deleted": "",
         "Access change": "",
@@ -1459,6 +1462,7 @@ TOOLTIPS = {
         "newCard": "",
         "wifiCard": "",
         "topCard": "",
+        "firmwareCard": "",
         "eventsCard": ""
     },
 

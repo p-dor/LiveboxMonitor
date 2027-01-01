@@ -14,6 +14,7 @@ from LiveboxMonitor.app.LmThread import LmThread
 from LiveboxMonitor.tabs.LmDeviceListTab import DevCol
 from LiveboxMonitor.tabs.LmGraphTab import DCFG_STAT_FREQUENCY, UNIT_FACTOR_BITS, UNIT_FACTOR_BYTES
 from LiveboxMonitor.tabs.LmPhoneTab import LmPhone
+from LiveboxMonitor.tabs.LmRepeaterTab import LmRepeater
 from LiveboxMonitor.lang.LmLanguages import get_dashboard_label as lx
 from LiveboxMonitor.tools import LmTools
 
@@ -32,6 +33,7 @@ TRAFFIC_WINDOW = 3600       # Time window of the traffic graph, in seconds
 TRAFFIC_MAX_GAP = 300       # Ignore the rate computed between two samples if too far from each other, in seconds
 RATE_MAX_AGE = 90           # Time after which the last known rate of a device is no longer relevant, in seconds
 NEW_DEVICE_DAYS = 7         # Nb of days during which a device is considered as new
+FIRMWARE_CHANGE_DAYS = 7    # Nb of days during which a firmware change is signaled, from its first display
 SAME_DEVICE_GAP = 3600      # Livebox & computer clocks max difference to consider same first connection, in seconds
 MAX_JOURNAL = 200           # Max nb of events to remember
 MAX_EVENTS = 50             # Max nb of events to display
@@ -53,7 +55,7 @@ class DashboardText(QtWidgets.QWidget):
         self._text = ""
         self._details = ""
         self._color = "text"
-        self._badge = False
+        self._badge = None          # Theme color name of the badge background, None if no badge
         self._align = QtCore.Qt.AlignmentFlag.AlignLeft
         self._shrinkable = False
         self._details_font = QtGui.QFont(self.font())
@@ -61,7 +63,7 @@ class DashboardText(QtWidgets.QWidget):
 
 
     ### Set content
-    def set_content(self, text, details="", color="text", badge=False):
+    def set_content(self, text, details="", color="text", badge=None):
         if (text, details, color, badge) != (self._text, self._details, self._color, self._badge):
             self._text = text
             self._details = details
@@ -120,7 +122,7 @@ class DashboardText(QtWidgets.QWidget):
             badge = QtCore.QRectF(0, (rect.height() - height) / 2, width, height)
             painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
             painter.setPen(QtCore.Qt.PenStyle.NoPen)
-            painter.setBrush(LmTheme.color("unknown_bg"))
+            painter.setBrush(LmTheme.color(self._badge))
             painter.drawRoundedRect(badge, height / 2, height / 2)
             painter.setPen(color)
             painter.drawText(badge, QtCore.Qt.AlignmentFlag.AlignCenter, self._text)
@@ -381,6 +383,12 @@ class LmDashboard:
         self._dashboard_event_rows._row_double_clicked.connect(self.dashboard_device_double_click)
         events_card.add_scroll_area(self._dashboard_event_rows, 100)
 
+        # Firmware versions
+        firmware_card = DashboardCard(lx("Firmware versions"), "firmwareCard")
+        firmware_card.set_bold_title()
+        self._dashboard_firmware_rows = DashboardRows("ITR")
+        firmware_card.add_scroll_area(self._dashboard_firmware_rows, 115)   # Livebox & two repeaters
+
         # Layout
         grid = QtWidgets.QGridLayout()
         grid.setSpacing(12)
@@ -391,7 +399,8 @@ class LmDashboard:
         grid.addWidget(self._dashboard_new_card, 1, 0, 1, 2)
         grid.addWidget(wifi_card, 2, 0)
         grid.addWidget(top_card, 2, 1)
-        grid.addWidget(events_card, 0, 2, 3, 1)
+        grid.addWidget(events_card, 0, 2, 2, 1)
+        grid.addWidget(firmware_card, 2, 2)
         grid.setRowStretch(0, 3)
         grid.setRowStretch(1, 2)
 
@@ -446,6 +455,7 @@ class LmDashboard:
         self._dashboard_status = None           # Last checked data
         self._dashboard_missed_calls = None     # Time of all missed calls, None if unknown
         self._dashboard_boot_time = None        # Livebox boot time
+        self._dashboard_firmwares = []          # Keys of devices having a firmware version, Livebox first
         self._dashboard_pending = False         # A check is running
         self._dashboard_next = None             # Next check to run, None if none, True if full
         self._dashboard_need_full = True        # Everything must be reloaded
@@ -507,7 +517,7 @@ class LmDashboard:
         for signal in (model.rowsInserted, model.rowsRemoved, model.dataChanged, model.modelReset):
             signal.connect(lambda *_: self.dashboard_changed())
 
-        self._dashboard_loop = DashboardThread(self._api, intf)
+        self._dashboard_loop = DashboardThread(self._api, intf, self._repeaters)
         self._dashboard_loop.connect_processor(self.process_dashboard_data)
         self._dashboard_last_tick = time.time()
         self._dashboard_timer = QtCore.QTimer(self)
@@ -578,6 +588,8 @@ class LmDashboard:
             self._dashboard_last_full = time.time()
             self.sync_dashboard_devices(data["Devices"])
             self.merge_dashboard_devices(data["Devices"])
+        if data["Firmwares"] is not None:
+            self.merge_dashboard_firmwares(data["Firmwares"], data["Devices"] is None)
 
         # Reload everything if the Livebox is back
         offline = all(data[k] is None for k in ("Wan", "Wifi", "UpTime", "Calls"))
@@ -683,6 +695,18 @@ class LmDashboard:
                 values.sort()
                 last = values[-1][0]
                 self._dashboard_traffic[i] = values + [v for v in self._dashboard_traffic[i] if v[0] > last]
+
+
+    ### Remember the firmware versions, a version is None if it cannot be read
+    def merge_dashboard_firmwares(self, firmwares, partial):
+        keys = list(firmwares)
+        if partial:     # Repeaters could not be read, keep the known ones
+            keys += [k for k in self._dashboard_firmwares if k not in firmwares]
+        self._dashboard_firmwares = keys
+
+        changes = [LmConf.set_firmware_version(k, v) for k, v in firmwares.items() if v]
+        if any(changes):
+            LmConf.save()
 
 
     ### Sort the journal and limit its size
@@ -821,6 +845,7 @@ class LmDashboard:
         self.update_dashboard_wifi()
         self.update_dashboard_top_devices(devices)
         self.update_dashboard_events(devices)
+        self.update_dashboard_firmwares(devices)
 
 
     ### Update title and key figures
@@ -906,8 +931,8 @@ class LmDashboard:
 
     ### Build a badge content
     @staticmethod
-    def dashboard_badge(text):
-        return (text, "", "error" if LmTheme.Modern else "text", True)
+    def dashboard_badge(text, color="error", background="unknown_bg"):
+        return (text, "", color if LmTheme.Modern else "text", background)
 
 
     ### Update Wifi status
@@ -967,6 +992,50 @@ class LmDashboard:
         self._dashboard_event_rows.set_rows(rows, lx("No event"), keys)
 
 
+    ### Update firmware versions
+    def update_dashboard_firmwares(self, devices):
+        rows = []
+        tooltips = []
+        changes = {k: self.get_dashboard_firmware_change(LmConf.Firmwares.get(k, {})) for k in self._dashboard_firmwares}
+        for key in sorted(changes, key=lambda k: changes[k] is None):       # Changed ones first, to be always visible
+            if key == LmConf.LiveboxMAC:
+                icon, name = "house", self._api._info.get_model_name()
+            elif key in devices:
+                icon, name = "router", devices[key]["Name"]
+            else:       # Repeater has been deleted
+                continue
+            firmware = LmConf.Firmwares.get(key, {})
+            change_time = changes[key]
+            changed = change_time is not None
+            rows.append([LmTheme.svg_pixmap(icon, "warn" if changed else "muted", ROW_ICON_SIZE),
+                         (name, firmware.get("Version", "?")),
+                         self.dashboard_badge(lx("Updated"), "warn", "changed_bg") if changed else ""])
+            tooltips.append(lx("Previous version: {0}\nChange displayed since: {1}").format(
+                firmware["Previous"], self.dashboard_time(change_time, True)) if changed else "")
+        self._dashboard_firmware_rows.set_rows(rows)
+        for cells, tooltip in zip(self._dashboard_firmware_rows._rows, tooltips):
+            cells[2].setToolTip(tooltip)
+
+
+    ### Get the time of the first display of a firmware change, None if there is no change to signal
+    @staticmethod
+    def get_dashboard_firmware_change(firmware):
+        if not firmware.get("Previous"):
+            return None
+        now = datetime.datetime.now().astimezone()
+        try:
+            displayed = datetime.datetime.fromisoformat(firmware["Displayed"]).astimezone()
+        except (KeyError, TypeError, ValueError):
+            displayed = None
+        if (displayed is None) or (displayed > now):    # First display, or computer clock was wrong
+            displayed = now
+            firmware["Displayed"] = now.isoformat(timespec="seconds")
+            LmConf.save()
+        if (now - displayed) >= datetime.timedelta(days=FIRMWARE_CHANGE_DAYS):
+            return None
+        return displayed
+
+
     ### Format a time, relative to current day
     @staticmethod
     def dashboard_time(timestamp, with_day=False):
@@ -991,8 +1060,9 @@ class DashboardThread(LmThread):
     _request = QtCore.pyqtSignal(bool)
     _resume = QtCore.pyqtSignal()
 
-    def __init__(self, api, wan_intf):
+    def __init__(self, api, wan_intf, repeaters):
         self._wan_intf = wan_intf
+        self._repeaters = repeaters
         self._failed = set()        # Queries in error, to log them only once
         self._closing = False
         super().__init__(api)
@@ -1016,16 +1086,20 @@ class DashboardThread(LmThread):
 
     ### Collect all data
     def collect(self, full):
+        info = self.query("DeviceInfo", self._api._info.get_device_info)
         data = {"Full": full,
                 "Wan": self.query("Wan", self._api._info.get_wan_status),
-                "UpTime": self.query("UpTime", lambda: int(self._api._info.get_device_info()["UpTime"])),
+                "UpTime": None if info is None else self.query("UpTime", lambda: int(info["UpTime"])),
                 "Wifi": self.query("Wifi", self.get_wifi_status),
                 "Calls": self.query("Calls", self._api._voip.get_call_list),
                 "Devices": None,
+                "Firmwares": None,
                 "Traffic": None,
                 "TrafficFrequency": DCFG_STAT_FREQUENCY}
         if full:
             data["Devices"] = self.query("Devices", self._api._device.get_list)
+            data["Firmwares"] = {LmConf.LiveboxMAC: info.get("SoftwareVersion") if info else None}
+            data["Firmwares"].update(self.get_repeater_firmwares(data["Devices"] or []))
             if self._wan_intf is not None:
                 data["TrafficFrequency"] = self.query("TrafficFrequency", self._api._stats.get_intf_frequency) or DCFG_STAT_FREQUENCY
                 data["Traffic"] = self.query("Traffic", self.get_traffic)
@@ -1060,6 +1134,24 @@ class DashboardThread(LmThread):
                 status[name] = status.get(name) or up
         bands = [(n, status[n]) for n in sorted(status)]
         return bands + [("Guest", self.query("Guest", self._api._wifi.get_guest_enable))]
+
+
+    ### Get the firmware version of all repeaters by device key, None if unknown
+    # Known by the Livebox for the repeaters it manages, including inactive ones, otherwise must be asked to the repeater
+    def get_repeater_firmwares(self, devices):
+        firmwares = {}
+        for d in devices:
+            key = d.get("Key", "")
+            if not (LmRepeater.is_detected_repeater(d) or LmConf.is_declared_repeater(d.get("PhysAddress", ""))):
+                continue
+            ssw = d.get("SSW")
+            version = ssw.get("SoftwareVersion") if isinstance(ssw, dict) else None
+            if not version:
+                api = next((r._api for r in list(self._repeaters) if (r._key == key) and r.is_signed()), None)
+                if api is not None:
+                    version = self.query(f"Firmware {key}", lambda: api._info.get_device_info().get("SoftwareVersion"))
+            firmwares[key] = version or None
+        return firmwares
 
 
     ### Get WAN traffic history

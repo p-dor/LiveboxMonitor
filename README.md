@@ -266,6 +266,7 @@ Cet onglet est affiché au démarrage de l'application, sauf si vous l'avez dép
 - **Wifi** : état du Wifi pour chaque bande et du Wifi invité.
 - **Appareils les plus actifs** : les appareils ayant le plus de trafic en ce moment.
 - **Derniers événements** : connexions, déconnexions, changements d'accès, nouveaux appareils, appareils supprimés et appels manqués, du plus récent au plus ancien. Les très courtes coupures sont ignorées, selon la même durée que celle configurée pour les notifications.
+- **Versions des firmwares** : version du firmware de la Livebox et de chaque répéteur Wifi connu, même inactif. Ces versions sont mémorisées dans le fichier de configuration : si l'une d'elles change, l'indication `Mis à jour` s'affiche à côté pendant 7 jours à partir de son premier affichage. Laisser la souris sur cette indication permet de voir la version précédente. Un `?` indique que la version n'a jamais pu être lue.
 
 Les liens en haut à droite des cadres affichent l'onglet correspondant.
 Un **double clic** sur un appareil, dans les nouveaux appareils ou les derniers événements, permet de basculer directement dans l'onglet `Infos Appareil` pour cet appareil.
@@ -274,6 +275,7 @@ Un **double clic** sur un appareil, dans les nouveaux appareils ou les derniers 
 - Les appareils, leur trafic, le débit Internet et les événements sont mis à jour en temps réel grâce aux événements envoyés par la Livebox, même si un autre onglet est affiché.
 - Les états d'Internet et du Wifi ainsi que les appels téléphoniques sont vérifiés toutes les minutes tant que l'onglet est affiché, et à chaque fois qu'il est de nouveau affiché. Un `?` indique que l'information n'a pas pu être lue.
 - Au démarrage, la liste des événements contient seulement ce qui est mémorisé par la Livebox : les appels manqués et les nouveaux appareils. Les connexions et déconnexions s'ajoutent ensuite au fur et à mesure, et sont conservées en mémoire jusqu'à la fermeture de l'application.
+- Les versions des firmwares sont vérifiées au démarrage, avec le bouton `Rafraîchir`, et à chaque rechargement complet des informations.
 - Après une mise en veille de l'ordinateur toutes les informations sont automatiquement rechargées.
 
 ### Boutons
