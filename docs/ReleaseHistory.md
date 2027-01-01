@@ -19,7 +19,7 @@
 - **Détection des switchs** : un switch est affiché lorsque plusieurs appareils actifs sont connectés au même port Ethernet.
 
 ### Interface modernisée
-- **Nouveau style « Moderne »**, utilisé par défaut, avec un thème clair et un thème sombre qui suivent par défaut le réglage du système. L'ancienne interface reste disponible dans les préférences avec les styles *Classique* et *Natif*. ([#131](https://github.com/p-dor/LiveboxMonitor/pull/131))
+- **Nouveau style « Moderne »**, utilisé par défaut, avec un thème clair et un thème sombre qui suivent par défaut le réglage du système. Il est automatiquement activé, avec les nouvelles icônes, lors de la mise à jour depuis une version précédente, quel que soit le style utilisé auparavant. L'ancienne interface reste disponible dans les préférences avec les styles *Classique* et *Natif*. ([#131](https://github.com/p-dor/LiveboxMonitor/pull/131))
 - **Barre latérale** : avec le style moderne, les onglets sont regroupés par thème dans une barre latérale qui peut être réduite. Ils peuvent toujours être déplacés à la souris à l'intérieur de leur groupe.
 - **Tableaux plus lisibles** : quadrillage allégé, ligne sous la souris mise en évidence, badge pour les appareils inconnus et appareils inactifs grisés.
 - **Nouvelles icônes** : des icônes génériques sont utilisées par défaut pour les appareils, celles de la Livebox peuvent être sélectionnées dans les préférences. Les icônes personnalisées restent prioritaires.

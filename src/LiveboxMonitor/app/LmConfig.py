@@ -581,8 +581,6 @@ class LmConf:
             p = config.get("UI Style")
             if p in LmTheme.UI_STYLES:
                 LmConf.UIStyle = p
-            elif config.get("Native UI Style"):     # Setup from versions having only this option
-                LmConf.UIStyle = LmTheme.STYLE_NATIVE
             p = config.get("Color Scheme")
             if p in LmTheme.COLOR_SCHEMES:
                 LmConf.ColorScheme = p
@@ -870,6 +868,10 @@ class LmConf:
         if version < 0x010704:
             version = LmConf.convert_for_174(config)
 
+        if version < 0x020000:
+            version = LmConf.convert_for_200(config)
+            dirty_config = True
+
         return dirty_config
 
 
@@ -942,6 +944,20 @@ class LmConf:
 
         # Reset MAC address API key following the switch from macaddress.io to macvendors.com
         config["MacAddr API Key"] = DCFG_MACADDR_API_KEY
+
+        return v
+
+
+    ### Adapt config format to 2.0 version, return corresponding version number
+    @staticmethod
+    def convert_for_200(config):
+        v = 0x020000
+        config["Version"] = v
+
+        # Switch to the modern interface, whatever the style used in previous versions
+        config.pop("Native UI Style", None)
+        config["UI Style"] = LmTheme.STYLE_MODERN
+        config["Device Icons"] = LmTheme.DEVICE_ICONS_MODERN
 
         return v
 
