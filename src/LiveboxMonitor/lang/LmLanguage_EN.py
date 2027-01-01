@@ -43,7 +43,7 @@ TOOLTIPS = {
     # Dashboard
     "dashboard": {
         "refresh": "Reload everything from the Livebox.\nThe events already displayed are kept.",
-        "internetCard": "Internet connection status, checked every minute.",
+        "internetCard": "Internet connection status, checked every minute.\nWith a fiber access, the ONT link quality is signaled if it is not good, and a click displays the ONT information.",
         "activeCard": "Number of devices currently connected, out of all the devices known by the Livebox.",
         "unknownCard": "Number of devices without a local name.\nNames can be assigned in the device tabs.",
         "missedCard": "Number of calls missed today, checked every minute.",

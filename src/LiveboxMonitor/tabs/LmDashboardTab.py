@@ -7,7 +7,7 @@ import time
 from PyQt6 import QtCore, QtGui, QtWidgets
 import pyqtgraph as pg
 
-from LiveboxMonitor.app import LmConfig, LmNotif
+from LiveboxMonitor.app import LmConfig, LmNotif, LmQtTools
 from LiveboxMonitor.app.LmConfig import LmConf
 from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmThread import LmThread
@@ -285,6 +285,7 @@ class DashboardFigure(DashboardCard):
     def __init__(self, title, name, icon, parent=None):
         super().__init__(title, name, parent)
         self._svg_icon = icon
+        self._action = None
         self._icon = QtWidgets.QLabel()
         self._title.setStyleSheet(LmTheme.text_style("muted"))
         self._header.addWidget(self._icon)
@@ -307,10 +308,30 @@ class DashboardFigure(DashboardCard):
 
 
     ### Set content, color is a theme color name for the icon
-    def set_figure(self, value, details, color="muted"):
+    def set_figure(self, value, details, color="muted", details_color="muted"):
         self._value.setText(str(value))
-        self._details.set_content(details, color="muted")
+        self._details.set_content(details, color=details_color)
         self._icon.setPixmap(LmTheme.svg_pixmap(self._svg_icon, color, 20))
+
+
+    ### Set the action to run when clicking anywhere on the card
+    def set_action(self, action):
+        self._action = action
+        self.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
+
+
+    ### Mouse events
+    def mousePressEvent(self, event):
+        if (self._action is None) or (event.button() != QtCore.Qt.MouseButton.LeftButton):
+            super().mousePressEvent(event)
+
+
+    def mouseReleaseEvent(self, event):
+        if (self._action is not None) and (event.button() == QtCore.Qt.MouseButton.LeftButton) and \
+           self.rect().contains(event.position().toPoint()):
+            self._action()
+        else:
+            super().mouseReleaseEvent(event)
 
 
 # ################################ LmDashboard class ################################
@@ -327,6 +348,8 @@ class LmDashboard:
 
         # Key figures
         self._dashboard_internet = DashboardFigure(lx("Internet"), "internetCard", "globe")
+        if self._fiber_link:
+            self._dashboard_internet.set_action(self.dashboard_internet_click)
         self._dashboard_active = DashboardFigure(lx("Active devices"), "activeCard", "monitor")
         self._dashboard_unknown = DashboardFigure(lx("Unknown devices"), "unknownCard", "circle-help")
         self._dashboard_missed = DashboardFigure(lx("Missed calls"), "missedCard", "phone")
@@ -417,6 +440,7 @@ class LmDashboard:
         self._dashboard_tab.setLayout(vbox)
 
         LmConfig.set_tooltips(self._dashboard_tab, "dashboard")
+        self._dashboard_internet_tooltip = self._dashboard_internet.toolTip()
         self._tab_widget.addTab(self._dashboard_tab, lx("Dashboard"))
 
 
@@ -479,6 +503,12 @@ class LmDashboard:
         self.request_dashboard_data((time.time() - self._dashboard_last_full) > FULL_CHECK_AGE)
 
 
+    ### Click on the Internet figure - show the ONT information, only if fiber link
+    def dashboard_internet_click(self):
+        self.switch_to_livebox_infos_tab()
+        self.ont_info_button_click()
+
+
     ### Double click on a device - open its information
     def dashboard_device_double_click(self, device_key):
         line = self.find_device_line(self._info_dlist, device_key)
@@ -517,7 +547,7 @@ class LmDashboard:
         for signal in (model.rowsInserted, model.rowsRemoved, model.dataChanged, model.modelReset):
             signal.connect(lambda *_: self.dashboard_changed())
 
-        self._dashboard_loop = DashboardThread(self._api, intf, self._repeaters)
+        self._dashboard_loop = DashboardThread(self._api, intf, self._repeaters, self._fiber_link)
         self._dashboard_loop.connect_processor(self.process_dashboard_data)
         self._dashboard_last_tick = time.time()
         self._dashboard_timer = QtCore.QTimer(self)
@@ -866,15 +896,7 @@ class LmDashboard:
 
         # Internet
         if self._dashboard_status is not None:
-            wan = self._dashboard_status["Wan"]
-            if wan is None:
-                self._dashboard_internet.set_figure("?", "", "warn")
-            elif str(wan.get("WanState", "")).lower() == "up":
-                details = [lx("Fiber") if self._fiber_link else "ADSL"]
-                details += [n for n, k in (("IPv4", "IPAddress"), ("IPv6", "IPv6Address")) if wan.get(k)]
-                self._dashboard_internet.set_figure(lx("Connected"), ", ".join(details), "good")
-            else:
-                self._dashboard_internet.set_figure(lx("Disconnected"), "", "error")
+            self.update_dashboard_internet()
 
         # Devices
         active = sum(d["Active"] for d in devices.values())
@@ -890,6 +912,37 @@ class LmDashboard:
                 today = datetime.date.today()
                 missed = sum(t.date() == today for t in self._dashboard_missed_calls)
                 self._dashboard_missed.set_figure(missed, lx("today"), "error" if missed else "muted")
+
+
+    ### Update Internet status, the details being replaced by the ONT link quality if it is not good
+    def update_dashboard_internet(self):
+        wan = self._dashboard_status["Wan"]
+        details = ""
+        if wan is None:
+            value, color = "?", "warn"
+        elif str(wan.get("WanState", "")).lower() == "up":
+            value, color = lx("Connected"), "good"
+            details = [lx("Fiber") if self._fiber_link else "ADSL"]
+            details += [n for n, k in (("IPv4", "IPAddress"), ("IPv6", "IPv6Address")) if wan.get(k)]
+            details = ", ".join(details)
+        else:
+            value, color = lx("Disconnected"), "error"
+        details_color = "muted"
+        tooltip = self._dashboard_internet_tooltip
+
+        ont = self._dashboard_status["Ont"]
+        issues = [m for m in self.get_ont_measures(ont) if m[2] != LmQtTools.ValQual.Good] if ont else []
+        if issues:
+            if any(m[2] == LmQtTools.ValQual.Error for m in issues):
+                details, details_color = lx("ONT link issue"), "error"
+            else:
+                details, details_color = lx("ONT link to watch"), "warn"
+            if color != "error":
+                color = details_color
+            details += "  \u203A"
+            tooltip = "\n".join([f"{name}: {v}" for name, v, _ in issues] + ([tooltip] if tooltip else []))
+        self._dashboard_internet.set_figure(value, details, color, details_color)
+        self._dashboard_internet.setToolTip(tooltip)
 
 
     ### Update traffic graph
@@ -1060,9 +1113,10 @@ class DashboardThread(LmThread):
     _request = QtCore.pyqtSignal(bool)
     _resume = QtCore.pyqtSignal()
 
-    def __init__(self, api, wan_intf, repeaters):
+    def __init__(self, api, wan_intf, repeaters, fiber_link):
         self._wan_intf = wan_intf
         self._repeaters = repeaters
+        self._has_ont = fiber_link and (api._info.get_model() != 4)     # No quality limits for the Livebox 4 SFP module
         self._failed = set()        # Queries in error, to log them only once
         self._closing = False
         super().__init__(api)
@@ -1089,6 +1143,7 @@ class DashboardThread(LmThread):
         info = self.query("DeviceInfo", self._api._info.get_device_info)
         data = {"Full": full,
                 "Wan": self.query("Wan", self._api._info.get_wan_status),
+                "Ont": self.query("Ont", self._api._intf.get_ont_mibs) if self._has_ont else None,
                 "UpTime": None if info is None else self.query("UpTime", lambda: int(info["UpTime"])),
                 "Wifi": self.query("Wifi", self.get_wifi_status),
                 "Calls": self.query("Calls", self._api._voip.get_call_list),

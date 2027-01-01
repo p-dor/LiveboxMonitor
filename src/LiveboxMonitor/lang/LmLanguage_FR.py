@@ -35,6 +35,8 @@ LABELS = {
         "Connected": "Connecté",
         "Disconnected": "Déconnecté",
         "Fiber": "Fibre",
+        "ONT link issue": "Problème lien ONT",
+        "ONT link to watch": "Lien ONT à surveiller",
         "Active devices": "Appareils actifs",
         "out of {}": "sur {}",
         "Unknown devices": "Appareils inconnus",
@@ -1280,7 +1282,7 @@ TOOLTIPS = {
     # Dashboard
     "dashboard": {
         "refresh": "Recharger toutes les informations depuis la Livebox.\nLes événements déjà affichés sont conservés.",
-        "internetCard": "État de la connexion Internet, vérifié toutes les minutes.",
+        "internetCard": "État de la connexion Internet, vérifié toutes les minutes.\nAvec la fibre, la qualité du lien ONT est signalée si elle n'est pas bonne, et un clic affiche les informations ONT.",
         "activeCard": "Nombre d'appareils actuellement connectés, parmi tous ceux connus de la Livebox.",
         "unknownCard": "Nombre d'appareils sans nom local.\nLes noms peuvent être attribués dans les onglets des appareils.",
         "missedCard": "Nombre d'appels manqués aujourd'hui, vérifié toutes les minutes.",

@@ -257,7 +257,7 @@ Une autre méthode consiste à supprimer la variable d’environnement `WAYLAND_
 ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Dashboard.png)
 
 Cet onglet est affiché au démarrage de l'application, sauf si vous l'avez déplacé, et résume l'état de votre réseau :
-- **Internet** : état de la connexion Internet, type d'accès et protocoles IP disponibles.
+- **Internet** : état de la connexion Internet, type d'accès et protocoles IP disponibles. Avec la fibre (sauf Livebox 4), si au moins une des valeurs de qualité des `Infos ONT` n'est pas verte, l'icône passe en orange ou en rouge et `Lien ONT à surveiller` ou `Problème lien ONT` est affiché ; laisser la souris dessus permet de voir les valeurs concernées. Un **clic** sur ce cadre affiche les `Infos ONT` dans l'onglet `Stats/Infos Livebox`.
 - **Appareils actifs** : nombre d'appareils connectés, parmi tous ceux connus de la Livebox.
 - **Appareils inconnus** : nombre d'appareils auxquels aucun nom local n'a été attribué.
 - **Appels manqués** : nombre d'appels manqués depuis le début de la journée.
@@ -273,7 +273,7 @@ Un **double clic** sur un appareil, dans les nouveaux appareils ou les derniers 
 
 ### Mise à jour
 - Les appareils, leur trafic, le débit Internet et les événements sont mis à jour en temps réel grâce aux événements envoyés par la Livebox, même si un autre onglet est affiché.
-- Les états d'Internet et du Wifi ainsi que les appels téléphoniques sont vérifiés toutes les minutes tant que l'onglet est affiché, et à chaque fois qu'il est de nouveau affiché. Un `?` indique que l'information n'a pas pu être lue.
+- Les états d'Internet, du lien ONT et du Wifi ainsi que les appels téléphoniques sont vérifiés toutes les minutes tant que l'onglet est affiché, et à chaque fois qu'il est de nouveau affiché. Un `?` indique que l'information n'a pas pu être lue.
 - Au démarrage, la liste des événements contient seulement ce qui est mémorisé par la Livebox : les appels manqués et les nouveaux appareils. Les connexions et déconnexions s'ajoutent ensuite au fur et à mesure, et sont conservées en mémoire jusqu'à la fermeture de l'application.
 - Les versions des firmwares sont vérifiées au démarrage, avec le bouton `Rafraîchir`, et à chaque rechargement complet des informations.
 - Après une mise en veille de l'ordinateur toutes les informations sont automatiquement rechargées.

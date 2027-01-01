@@ -8,6 +8,7 @@
 ### Tableau de bord
 - **Nouvel onglet Tableau de bord**, affiché en premier au démarrage, qui résume l'état du réseau : connexion Internet, appareils actifs et inconnus, appels manqués du jour, débit Internet de la dernière heure, état du Wifi, appareils les plus actifs et derniers événements. ([#132](https://github.com/p-dor/LiveboxMonitor/pull/132))
 - **Nouveaux appareils** : liste des appareils connectés pour la première fois ces 7 derniers jours, même si l'application n'était pas lancée.
+- **Qualité du lien fibre** : l'état d'Internet passe en orange ou en rouge si une des valeurs de qualité de l'ONT n'est pas bonne, et un clic affiche les informations ONT.
 - **Versions des firmwares** de la Livebox et des répéteurs Wifi, avec un signalement pendant 7 jours lorsqu'une version change.
 - **Mise à jour en temps réel** grâce aux événements de la Livebox, complétée par une vérification toutes les minutes d'Internet, du Wifi et des appels. Le bouton *Rafraîchir* recharge tout en conservant les événements déjà affichés.
 - **Double clic** sur un appareil, dans les nouveaux appareils ou les derniers événements, pour afficher ses informations.

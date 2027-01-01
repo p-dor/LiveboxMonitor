@@ -997,76 +997,8 @@ class LmInfo:
             if v is not None:
                 i = self.add_info_line(self._livebox_alist, i, lx("Max Bit Rate Supported"), str(v / 1000) + " Gbps")
 
-            v = d.get("SignalRxPower")
-            if v is not None:
-                v /= 1000
-                if self._link_type == "XGS-PON":
-                    if (v < -28.0) or (v > -9.0):
-                        aQual = LmQtTools.ValQual.Error
-                    elif (v < -24.0) or (v > -13.0):
-                        aQual = LmQtTools.ValQual.Warn
-                    else:
-                        aQual = LmQtTools.ValQual.Good                    
-                else:
-                    if (v < -30.0) or (v > -8.0):
-                        aQual = LmQtTools.ValQual.Error
-                    elif (v < -26.0) or (v > -12.0):
-                        aQual = LmQtTools.ValQual.Warn
-                    else:
-                        aQual = LmQtTools.ValQual.Good
-                i = self.add_info_line(self._livebox_alist, i, lx("Signal RxPower"), str(v) + " dBm", aQual)
-
-            v = d.get("SignalTxPower")
-            if v is not None:
-                v /= 1000
-                if self._link_type == "XGS-PON":
-                    if (v < 4.0) or (v > 9.0):
-                        aQual = LmQtTools.ValQual.Error
-                    elif (v < 4.5) or (v > 8.5):
-                        aQual = LmQtTools.ValQual.Warn
-                    else:
-                        aQual = LmQtTools.ValQual.Good
-                else:
-                    if (v < 0.5) or (v > 5.0):
-                        aQual = LmQtTools.ValQual.Error
-                    elif (v < 1.0) or (v > 4.5):
-                        aQual = LmQtTools.ValQual.Warn
-                    else:
-                        aQual = LmQtTools.ValQual.Good
-                i = self.add_info_line(self._livebox_alist, i, lx("Signal TxPower"), str(v) + " dBm", aQual)
-
-            v = d.get("Temperature")
-            if v is not None:
-                if (v < -40) or (v > 100):
-                    aQual = LmQtTools.ValQual.Error
-                elif (v < -10) or (v > 70):
-                    aQual = LmQtTools.ValQual.Warn
-                else:
-                    aQual = LmQtTools.ValQual.Good
-                i = self.add_info_line(self._livebox_alist, i, lx("Temperature"), str(v) + "°", aQual)
-
-            v = d.get("Voltage")
-            if v is not None:
-                v /= 10000
-                if (v < 3.0) or (v > 3.5):
-                    aQual = LmQtTools.ValQual.Error
-                elif (v < 3.1) or (v > 3.4):
-                    aQual = LmQtTools.ValQual.Warn
-                else:
-                    aQual = LmQtTools.ValQual.Good
-                i = self.add_info_line(self._livebox_alist, i, lx("Voltage"), str(round(v, 2)) + " V", aQual)
-
-            v = d.get("Bias")
-            if v is not None:
-                if self._api._info.get_model() >= 6:
-                    v /= 10000
-                if (v < 0) or (v > 150):
-                    aQual = LmQtTools.ValQual.Error
-                elif v > 75:
-                    aQual = LmQtTools.ValQual.Warn
-                else:
-                    aQual = LmQtTools.ValQual.Good
-                i = self.add_info_line(self._livebox_alist, i, lx("BIAS"), str(v) + " mA", aQual)
+            for name, value, qualifier in self.get_ont_measures(d):
+                i = self.add_info_line(self._livebox_alist, i, name, value, qualifier)
 
             i = self.add_info_line(self._livebox_alist, i, lx("Serial Number"), d.get("SerialNumber"))
             i = self.add_info_line(self._livebox_alist, i, lx("Hardware Version"), d.get("HardwareVersion"))
@@ -1097,6 +1029,41 @@ class LmInfo:
                 i = self.add_info_line(self._livebox_alist, i, lx("Current Up Bit Rate"), LmTools.fmt_bytes(rate))
 
         return i
+
+
+    ### Get the quality measures of the ONT link from its MIBs - list of (name, value, qualifier), also used by the dashboard
+    def get_ont_measures(self, mibs):
+        # Limits: error if below the 1st or above the 4th one, warning if below the 2nd or above the 3rd one
+        if self._link_type == "XGS-PON":
+            rx_limits = (-28.0, -24.0, -13.0, -9.0)
+            tx_limits = (4.0, 4.5, 8.5, 9.0)
+        else:
+            rx_limits = (-30.0, -26.0, -12.0, -8.0)
+            tx_limits = (0.5, 1.0, 4.5, 5.0)
+        bias_factor = 10000 if self._api._info.get_model() >= 6 else 1
+
+        measures = []
+        for key, name, factor, unit, limits in (
+                ("SignalRxPower", lx("Signal RxPower"), 1000, " dBm", rx_limits),
+                ("SignalTxPower", lx("Signal TxPower"), 1000, " dBm", tx_limits),
+                ("Temperature", lx("Temperature"), 1, "°", (-40, -10, 70, 100)),
+                ("Voltage", lx("Voltage"), 10000, " V", (3.0, 3.1, 3.4, 3.5)),
+                ("Bias", lx("BIAS"), bias_factor, " mA", (0, 0, 75, 150))):
+            v = mibs.get(key)
+            if v is None:
+                continue
+            if factor != 1:
+                v /= factor
+            if (v < limits[0]) or (v > limits[3]):
+                qualifier = LmQtTools.ValQual.Error
+            elif (v < limits[1]) or (v > limits[2]):
+                qualifier = LmQtTools.ValQual.Warn
+            else:
+                qualifier = LmQtTools.ValQual.Good
+            if key == "Voltage":
+                v = round(v, 2)
+            measures.append((name, f"{v}{unit}", qualifier))
+        return measures
 
 
     ### Load VoIP infos

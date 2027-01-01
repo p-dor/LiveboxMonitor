@@ -40,6 +40,8 @@ LABELS = {
         "Connected": "",
         "Disconnected": "",
         "Fiber": "",
+        "ONT link issue": "",
+        "ONT link to watch": "",
         "Active devices": "",
         "out of {}": "",
         "Unknown devices": "",
