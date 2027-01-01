@@ -3,6 +3,8 @@
 import datetime
 import re
 
+from enum import IntEnum
+
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from LiveboxMonitor.app import LmQtTools, LmConfig
@@ -11,7 +13,7 @@ from LiveboxMonitor.app.LmSwitch import LmSwitch
 from LiveboxMonitor.app.LmTheme import LmTheme
 from LiveboxMonitor.app.LmThread import LmThread
 from LiveboxMonitor.app.LmIcons import LmIcon
-from LiveboxMonitor.app.LmTableWidget import LmTableWidget
+from LiveboxMonitor.app.LmTableWidget import LmTableWidget, NumericSortItem, CenteredIconsDelegate
 from LiveboxMonitor.api.LmSession import LmSession
 from LiveboxMonitor.api.LmApiRegistry import ApiRegistry
 from LiveboxMonitor.dlg.LmScheduler import SchedulerDialog, Mode
@@ -35,6 +37,16 @@ WIFI_REPEATER_PRODUCT_CLASSES = [WIFI_REPEATER_5, WIFI_REPEATER_6, WIFI_REPEATER
 WIFI_REPEATER_MODEL_MAP = {WIFI_REPEATER_5: 5, WIFI_REPEATER_6: 6, WIFI_REPEATER_7: 7}
 WIFI_REPEATER_DEFAULT_MODEL = 6
 DEFAULT_REPEATER_NAME = "RW #"
+DEVICES_UPDATE_DELAY = 200      # Delay to update the connected devices once for a series of changes, in ms
+DEVICES_MIN_LINES = 3           # Minimum number of visible lines in the connected devices list
+
+# Connected devices list columns
+class RepDevCol(IntEnum):
+    Key = 0     # Must be the same as DevCol.Key
+    Name = 1
+    IP = 2
+    Interface = 3
+    Wifi = 4
 
 #  Wifi Repeater 5 Interfaces
 NET_INTF_WR5 = [
@@ -162,12 +174,27 @@ class LmRepeater:
         group_box_layout.addLayout(buttons_set5, 0)
         group_box.setLayout(group_box_layout)
 
-        # Stats & actions box
+        # Connected devices list
+        devices_list = LmTableWidget(objectName="devicesList")
+        devices_list.set_columns({RepDevCol.Key: ["Key", 0, None],
+                                  RepDevCol.Name: [lx("Connected Device"), 150, "devices_Name"],
+                                  RepDevCol.IP: [lx("IP"), 125 if LmTheme.Modern else 105, "devices_IP"],
+                                  RepDevCol.Interface: [lx("Interface"), 95, "devices_Interface"],
+                                  RepDevCol.Wifi: [lx("Wifi"), 50, "devices_Wifi"]})
+        devices_list.set_header_resize([RepDevCol.Name])
+        devices_list.set_standard_setup(self)
+        devices_list.setItemDelegate(CenteredIconsDelegate(self, [RepDevCol.Wifi]))
+        devices_list.sortItems(RepDevCol.Name, QtCore.Qt.SortOrder.AscendingOrder)
+        devices_list.setMinimumHeight(LmConfig.table_height(DEVICES_MIN_LINES))
+        devices_list.doubleClicked.connect(repeater.device_double_click)
+        repeater._devices_list = devices_list
+
+        # Stats, actions & connected devices box
         left_box = QtWidgets.QVBoxLayout()
-        left_box.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
         left_box.setSpacing(20)
         left_box.addWidget(repeater._stats_list, 0, QtCore.Qt.AlignmentFlag.AlignTop)
         left_box.addWidget(group_box, 0, QtCore.Qt.AlignmentFlag.AlignTop)
+        left_box.addWidget(repeater._devices_list, 1)
 
         # Attribute list
         alist = LmTableWidget(objectName="repeaterAList")
@@ -218,6 +245,7 @@ class LmRepeater:
         LmConfig.set_tooltips(repeater._tab, "repeater")
         self._tab_widget.insertTab(repeater.tab_index_from_config(), repeater._tab, repeater._name)
         repeater.set_tab_icon()
+        repeater.update_devices_list()
 
 
     ### Check if a device is automatically detected as a Wifi Repeater
@@ -304,7 +332,35 @@ class LmRepeater:
     def init_repeaters(self):
         for r in self._repeaters:
             self.create_repeater_tab(r)
+
+        # Update the connected devices once for a series of changes, all device changes being reflected in the device list
+        self._repeater_devices_timer = QtCore.QTimer(self)
+        self._repeater_devices_timer.setSingleShot(True)
+        self._repeater_devices_timer.setInterval(DEVICES_UPDATE_DELAY)
+        self._repeater_devices_timer.timeout.connect(self.update_repeater_devices)
+        model = self._device_list.model()
+        for signal in (model.rowsInserted, model.rowsRemoved, model.dataChanged, model.modelReset):
+            signal.connect(lambda *_: self.repeater_devices_changed())
+
         self.signin_repeaters()
+
+
+    ### Something changed in the device list, update the connected devices soon
+    # Must do nothing once the application is closing, as the device list still sends signals while the window is being destroyed
+    def repeater_devices_changed(self):
+        if self._app_ready and not self._repeater_devices_timer.isActive():
+            self._repeater_devices_timer.start()
+
+
+    ### Update the connected devices of all repeaters
+    def update_repeater_devices(self):
+        # Wait if the device list is being changed
+        if not self._device_list.isSortingEnabled():
+            self.repeater_devices_changed()
+            return
+
+        for r in self._repeaters:
+            r.update_devices_list()
 
 
     ### Sign in to all repeaters
@@ -487,6 +543,7 @@ class LmRepHandler:
         self._stats_list = None
         self._stats_map = {}
         self._alist = None
+        self._devices_list = None
         self._wifi_switch = None
         self._scheduler_switch = None
         self._wifi_switches_loading = False
@@ -646,6 +703,52 @@ class LmRepHandler:
                 if self._stats_list.item(i, StatsCol.Key).text() == stats_key:
                     return i
         return -1
+
+
+    ### Update the list of connected devices from the device list
+    # Lines are updated in place to keep the selection, and not to lose a double click in progress
+    def update_devices_list(self):
+        table = self._devices_list
+        if table is None:
+            return
+
+        devices = self._app.get_connected_devices(self._key)
+        keys = {d["Key"] for d in devices}
+
+        # Prevent device lines to change due to sorting
+        table.setSortingEnabled(False)
+
+        # Remove devices no longer connected
+        for i in reversed(range(table.rowCount())):
+            if table.item(i, RepDevCol.Key).text() not in keys:
+                table.removeRow(i)
+
+        # Add or update the others
+        for d in devices:
+            line = self._app.find_device_line(table, d["Key"])
+            if line < 0:
+                line = table.rowCount()
+                table.insertRow(line)
+                table.setItem(line, RepDevCol.Key, QtWidgets.QTableWidgetItem(d["Key"]))
+
+            # Copy the items to get the same look as in the device list
+            name, ip, wifi = d["NameItem"], d["IPItem"], d["WifiItem"]
+            table.setItem(line, RepDevCol.Name, QtWidgets.QTableWidgetItem(name) if name else None)
+            table.setItem(line, RepDevCol.IP, NumericSortItem(ip) if ip else None)
+            table.setItem(line, RepDevCol.Interface, QtWidgets.QTableWidgetItem(d["Interface"]))
+            table.setItem(line, RepDevCol.Wifi, NumericSortItem(wifi) if wifi else None)
+
+        # Restore sorting
+        table.setSortingEnabled(True)
+
+
+    ### Double click on a connected device - open its information
+    def device_double_click(self, index):
+        device_key = self._devices_list.item(index.row(), RepDevCol.Key).text()
+        line = self._app.find_device_line(self._app._info_dlist, device_key)
+        if line >= 0:
+            self._app._info_dlist.selectRow(line)
+            self._app.switch_to_device_infos_tab()
 
 
     ### Process an update of the device name

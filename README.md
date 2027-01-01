@@ -894,6 +894,16 @@ Liste permettant de surveiller l'état du trafic géré par le répéteur :
 Si une statistique s'affiche en rouge cela signifie que des erreurs de transfert ont été détectées par le répéteur.
 Les statistiques semblent parfois surprenantes, mais il s'agit d'une interprétation sans filtre de ce que renvoie le répéteur (il ne s'agit pas d'un défaut du programme).
 
+### Appareils connectés
+
+Liste des appareils actuellement connectés au répéteur, mise à jour en temps réel comme celle de l'onglet `Appareils` :
+- **Appareil connecté** : nom local de l'appareil, ou `Inconnu` s'il n'en a pas.
+- **IP** : adresse IP v4 de l'appareil, en gras si elle est réservée et en rouge si elle n'est pas atteignable.
+- **Interface** : interface du répéteur utilisée par l'appareil, prise Ethernet ou bande Wifi.
+- **Wifi** : qualité de la connexion Wifi, si l'appareil est connecté en Wifi.
+
+Un double clic sur un appareil affiche ses informations dans l'onglet `Infos Appareil`.
+
 ### Actions - Boutons d'actions et de contrôle
 
 Les actions concernant le **Wifi** :

@@ -800,6 +800,25 @@ class LmDeviceList:
         return next((i for i in self._interface_map if i["Key"] == interface_key), None)
 
 
+    ### Get the active devices connected to another device, such as a repeater
+    # Returns the device keys with the interface name, and the corresponding items of the device list (None if empty)
+    def get_connected_devices(self, access_point_key):
+        devices = []
+        for i in range(self._device_list.rowCount()):
+            active = self._device_list.item(i, DevCol.Active)
+            if (active is None) or not active.data(QtCore.Qt.ItemDataRole.UserRole):
+                continue
+            key = self._device_list.item(i, DevCol.Key).text()
+            link_intf = self.find_device_link(key)
+            if link_intf and (link_intf["DevKey"] == access_point_key):
+                devices.append({"Key": key,
+                                "Interface": link_intf["IntName"],
+                                "NameItem": self._device_list.item(i, DevCol.Name),
+                                "IPItem": self._device_list.item(i, DevCol.IP),
+                                "WifiItem": self._device_list.item(i, DevCol.Wifi)})
+        return devices
+
+
     ### Update device link interface key
     def update_device_link_interface(self, device_key, interface_key):
         device = next((d for d in self._device_map if d["Key"] == device_key), None)

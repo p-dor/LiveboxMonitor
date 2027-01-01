@@ -1013,6 +1013,10 @@ LABELS = {
         "Reboot History...": "Historique Redémarrages...",
         "Call APIs...": "Appel APIs...",
         "Resign...": "Réauthentifier...",
+        "Connected Device": "Appareil connecté",
+        "IP": "IP",
+        "Interface": "Interface",
+        "Wifi": "Wifi",
         "Attribute": "Attribut",
         "Value": "Valeur",
         "Repeater Infos": "Informations Répéteur",
@@ -2095,6 +2099,13 @@ TOOLTIPS = {
         "stats_TxRate": "Débit d'émission de l'interface dans les trois dernières secondes.\n"
                         "La fréquence est réglable dans les préférences.\n"
                         "Exprimé en octets ou en bits par seconde selon l'unité choisie dans les préférences.",
+        "devices_Name": "Nom local des appareils actuellement connectés au répéteur.\n"
+                        "Double-cliquer sur un appareil affiche ses informations dans l'onglet \"Infos Appareil\".",
+        "devices_IP": "Adresse IP v4 de l'appareil sur le LAN.\n"
+                      "Elle s'affiche en caractères gras si elle est réservée pour cet appareil,\n"
+                      "et en rouge si elle n'est pas atteignable sur le réseau.",
+        "devices_Interface": "Interface du répéteur utilisée par l'appareil : prise Ethernet ou bande Wifi.",
+        "devices_Wifi": "Qualité de la connexion Wifi.",
         "wifiOn": "Permet d'activer l'interface Wifi du répéteur.",
         "wifiOff": "Permet de désactiver l'interface Wifi du répéteur.",
         "wifiConfig": "Permet de configurer les bandes radios du répéteur : canal, mode et largeur de bande.\n"

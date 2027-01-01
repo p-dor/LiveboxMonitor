@@ -26,6 +26,7 @@
 
 ### Répéteurs Wifi
 - **Configuration Wifi des répéteurs** : un bouton *Configuration Wifi...* dans les onglets Répéteurs permet de configurer le canal, le mode et la largeur de bande de chaque bande radio.
+- **Appareils connectés** : les onglets Répéteurs affichent la liste des appareils actuellement connectés au répéteur, avec leur adresse IP, l'interface utilisée et la qualité de leur signal Wifi. Un double clic sur un appareil affiche ses informations.
 - **Déclaration manuelle d'un répéteur Wifi** : une case à cocher *Répéteur Wifi* dans l'onglet Infos Appareil permet de déclarer un répéteur non détecté automatiquement, par exemple avec un firmware spécifique. Son onglet est alors immédiatement créé si le modèle est pris en charge.
 
 ## 🔧 Améliorations

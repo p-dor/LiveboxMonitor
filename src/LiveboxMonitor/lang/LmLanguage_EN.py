@@ -851,6 +851,13 @@ TOOLTIPS = {
         "stats_TxRate": "Transmission rate of the interface over the last three seconds.\n"
                         "The frequency can be set in the preferences.\n"
                         "Expressed in bytes or bits per second depending on the unit selected in preferences.",
+        "devices_Name": "Local name of the devices currently connected to the repeater.\n"
+                        "Double-clicking on a device displays its information in the \"Device Info\" tab.",
+        "devices_IP": "IPv4 address of the device on the LAN.\n"
+                      "It appears in bold if it is reserved for this device,\n"
+                      "and in red if it is unreachable on the network.",
+        "devices_Interface": "Interface of the repeater used by the device: Ethernet port or Wifi band.",
+        "devices_Wifi": "Quality of the Wifi connection.",
         "wifiOn": "Allows you to enable the repeater's Wifi interface.",
         "wifiOff": "Allows you to disable the repeater's Wifi interface.",
         "wifiConfig": "Allows you to configure the radio bands of the repeater: channel, mode and bandwidth.\n"
