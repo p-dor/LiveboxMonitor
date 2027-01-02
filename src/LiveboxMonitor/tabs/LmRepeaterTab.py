@@ -140,10 +140,14 @@ class LmRepeater:
         buttons_set3.addWidget(reset_repeater_button)
 
         # 4nd action buttons line
-        if repeater.has_reboot_history():
-            buttons_set4 = QtWidgets.QHBoxLayout()
-            buttons_set4.setSpacing(20)
+        buttons_set4 = QtWidgets.QHBoxLayout()
+        buttons_set4.setSpacing(20)
 
+        wifi_analysis_button = QtWidgets.QPushButton(lx("Wifi Analysis..."), objectName="wifiAnalysis")
+        wifi_analysis_button.clicked.connect(repeater.wifi_analysis_button_click)
+        buttons_set4.addWidget(wifi_analysis_button)
+
+        if repeater.has_reboot_history():
             reboot_history_button = QtWidgets.QPushButton(lx("Reboot History..."), objectName="rebootHistory")
             reboot_history_button.clicked.connect(repeater.reboot_history_button_click)
             buttons_set4.addWidget(reboot_history_button)
@@ -169,8 +173,7 @@ class LmRepeater:
         if repeater.has_scheduler():
             group_box_layout.addLayout(buttons_set2, 0)
         group_box_layout.addLayout(buttons_set3, 0)
-        if repeater.has_reboot_history():
-            group_box_layout.addLayout(buttons_set4, 0)
+        group_box_layout.addLayout(buttons_set4, 0)
         group_box_layout.addLayout(buttons_set5, 0)
         group_box.setLayout(group_box_layout)
 
@@ -903,6 +906,17 @@ class LmRepHandler:
     def wifi_config_button_click(self):
         if self.is_signed():
             self._app.configure_wifi(self._api._wifi, lambda expected: self.load_wifi_switches(self._wifi_switch, expected), repeater=True)
+        else:
+            self._app.display_error(mx("Not signed to repeater.", "noSign"))
+
+
+    ### Click on Wifi analysis button
+    def wifi_analysis_button_click(self):
+        if self.is_signed():
+            selection = self._app.analyse_wifi(self)
+            if selection:
+                self._app.configure_wifi(self._api._wifi, lambda expected: self.load_wifi_switches(self._wifi_switch, expected),
+                                         repeater=True, selection=selection)
         else:
             self._app.display_error(mx("Not signed to repeater.", "noSign"))
 

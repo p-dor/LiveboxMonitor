@@ -15,6 +15,7 @@ from LiveboxMonitor.dlg.LmEmailSetup import EmailSetupDialog
 from LiveboxMonitor.dlg.LmWifiConfig import WifiConfigDialog
 from LiveboxMonitor.dlg.LmScheduler import SchedulerDialog, Mode
 from LiveboxMonitor.dlg.LmWifiGlobalStatus import WifiGlobalStatusDialog
+from LiveboxMonitor.dlg.LmWifiAnalysis import WifiAnalysisDialog
 from LiveboxMonitor.dlg.LmRebootHistory import RebootHistoryDialog
 from LiveboxMonitor.dlg.LmSpeedTests import SpeedTestsDialog
 from LiveboxMonitor.dlg.LmDynDns import DynDnsSetupDialog
@@ -103,6 +104,10 @@ class LmActions:
         wifi_global_status_button = QtWidgets.QPushButton(lx("Show Global Status..."), objectName="wifiGlobalStatus")
         wifi_global_status_button.clicked.connect(self.wifi_global_status_button_click)
         wifi_buttons.addWidget(wifi_global_status_button)
+
+        wifi_analysis_button = QtWidgets.QPushButton(lx("Wifi Analysis..."), objectName="wifiAnalysis")
+        wifi_analysis_button.clicked.connect(self.wifi_analysis_button_click)
+        wifi_buttons.addWidget(wifi_analysis_button)
 
         wifi_group_box = QtWidgets.QGroupBox(lx("Wifi"), objectName="wifiGroup")
         wifi_group_box.setLayout(wifi_buttons)
@@ -325,7 +330,8 @@ class LmActions:
 
     ### Configure Wifi of the Livebox, its guest Wifi, or Wifi of a repeater
     ### load_switches is called once the setup is sent, with the expected enable state or None if it failed
-    def configure_wifi(self, wifi_api, load_switches, guest=False, repeater=False):
+    ### selection is the radio and the channel to preselect if any
+    def configure_wifi(self, wifi_api, load_switches, guest=False, repeater=False, selection=None):
         self._task.start(lx("Getting Guest Wifi Configuration...") if guest else lx("Getting Wifi Configuration..."))
         try:
             c = wifi_api.get_guest_config() if guest else wifi_api.get_config()
@@ -339,6 +345,8 @@ class LmActions:
             return
 
         wifi_config_dialog = WifiConfigDialog(self, c, guest=guest, repeater=repeater)
+        if selection:
+            wifi_config_dialog.select_channel(*selection)
         if wifi_config_dialog.exec():
             self._task.start(lx("Setting Guest Wifi Configuration...") if guest else lx("Setting Wifi Configuration..."))
             expected = None
@@ -450,6 +458,27 @@ class LmActions:
 
         status_dialog = WifiGlobalStatusDialog(self, global_status)
         status_dialog.exec()
+
+
+    ### Click on Wifi analysis button
+    def wifi_analysis_button_click(self):
+        selection = self.analyse_wifi()
+        if selection:
+            self.configure_wifi(self._api._wifi, lambda expected: self.load_wifi_switches(self._wifi_switch, expected), selection=selection)
+
+
+    ### Analyse Wifi networks around the Livebox, or a repeater if given
+    ### Returns the radio and the channel to configure if requested, otherwise None
+    def analyse_wifi(self, repeater=None):
+        access_points = [("Livebox", self._api, "")]
+        access_points += [(r._name, r._api if r.is_signed() and (r.is_active() or (r is repeater)) else None, r._mac_addr)
+                          for r in self._repeaters]
+        if repeater:    # Device to analyse must be first
+            access_points.insert(0, access_points.pop(self._repeaters.index(repeater) + 1))
+        linked = [r._name for r in self._repeaters if self.is_wifi_device(r._key)]
+
+        analysis_dialog = WifiAnalysisDialog(self, access_points, linked)
+        return analysis_dialog.get_selection() if analysis_dialog.exec() else None
 
 
     ### Click on the Backup & Restore button

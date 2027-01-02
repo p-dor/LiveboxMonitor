@@ -633,6 +633,7 @@ TOOLTIPS = {
                            "Displays \"?\" if the current state cannot be read.",
         "wifiGlobalStatus": "Allows you to display the global status of Wifi, including the Wifi status of all\n"
                             "potentially connected Orange Wifi repeaters.",
+        "wifiAnalysis": "Allows you to analyse the Wifi networks around and to know if another channel would be better.",
         "backupRestore": "Allows you to set up automatic backup of the Livebox configuration,\n"
                          "trigger a backup, or request a configuration restore.",
         "screen": "Allows you to set the LED level and display the Wifi password\n"
@@ -714,6 +715,33 @@ TOOLTIPS = {
 
     # Actions - Wifi global status
     "wglobal": {},
+
+    # Actions - Wifi analysis
+    "wanalysis": {
+        "refresh": "Scans again all the networks around. Networks already found are kept.",
+        "export": "Exports the whole analysis to a text file.\n"
+                  "Warning: it contains the names of your neighbours' networks.",
+        "wifiConfig": "Closes the analysis and opens the Wifi configuration on this radio band, with the advised channel selected if any.\n"
+                      "Nothing is changed until you validate the configuration.",
+        "graph": "Networks found around: width is the channels used, height is the signal strength.\n"
+                 "The coloured area is the current channel of your device: networks overlapping it share this channel.\n"
+                 "A channel is wider than its number: at 20 MHz channel 11 covers from 9 to 13, and channel 1 from -1 to 3.",
+        "summary": "Load is the time during which the channel is busy, interference the part caused by other networks.",
+        "net_SSID": "Network name.",
+        "net_AccessPoint": "Name of the Livebox or the repeater if it is one of yours.\n"
+                           "\"Same network\" is for an unidentified access point using the name of your network.",
+        "net_Channel": "Main channel.",
+        "net_Bandwidth": "Channel bandwidth.",
+        "net_Signal": "Signal strength: -50 dBm is very strong, -90 dBm very weak.",
+        "net_Security": "Security mode.",
+        "net_BSSID": "MAC address of the network.",
+        "chan_Channel": "Channels which can be selected with the current bandwidth.",
+        "chan_Networks": "Number of access points disturbing this channel.",
+        "chan_Free": "Measured free time of the channel, \"?\" if unknown.",
+        "chan_Score": "Score given by the device, the highest is the best.\n"
+                      "Scores starting with ~ are estimated by the program.",
+        "chan_Note": "Channels shared with radars can change at any time. Devices avoid the weather radars ones."
+    },
 
     # Actions - Scheduler
     "scheduler": {
@@ -869,6 +897,7 @@ TOOLTIPS = {
                       "Displays \"?\" if the current state cannot be read.",
         "rebootRepeater": "Allows you to force a reboot of the repeater.",
         "resetRepeater": "Allows you to reset the repeater to factory settings.",
+        "wifiAnalysis": "Allows you to analyse the Wifi networks around and to know if another channel would be better.",
         "rebootHistory": "Allows you to display the history of the latest reboots.\n"
                          "Useful for detecting reboots forced by Orange to update the repeater's software.",
         "callApis": "Allows you to call the REST/JSON repeater APIs.",

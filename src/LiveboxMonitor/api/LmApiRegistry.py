@@ -3,6 +3,7 @@
 from LiveboxMonitor.api.LmLiveboxInfoApi import LiveboxInfoApi
 from LiveboxMonitor.api.LmIntfApi import IntfApi
 from LiveboxMonitor.api.LmWifiApi import WifiApi
+from LiveboxMonitor.api.LmWifiScanApi import WifiScanApi
 from LiveboxMonitor.api.LmDeviceApi import DeviceApi
 from LiveboxMonitor.api.LmStatsApi import StatsApi
 from LiveboxMonitor.api.LmDhcpApi import DhcpApi
@@ -26,6 +27,7 @@ class ApiRegistry:
         self._info = self.register("info", LiveboxInfoApi(self))
         self._intf = self.register("intf", IntfApi(self))
         self._wifi = self.register("wifi", WifiApi(self))
+        self._wifiscan = self.register("wifiscan", WifiScanApi(self))
         self._device = self.register("device", DeviceApi(self))
         self._stats = self.register("stats", StatsApi(self))
         self._dhcp = self.register("dhcp", DhcpApi(self))

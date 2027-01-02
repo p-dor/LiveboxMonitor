@@ -904,6 +904,7 @@ LABELS = {
         "ON": "",
         "OFF": "",
         "Show Global Status...": "",
+        "Wifi Analysis...": "",
         "Wifi": "",
         "Backup and Restore...": "",
         "LEDs and Screen...": "",
@@ -1007,6 +1008,51 @@ LABELS = {
         "Error": "",
         "Inactive": "",
         "Not signed": ""
+    },
+
+    # Actions - Wifi analysis
+    "wanalysis": {
+        "Wifi Analysis - {}": "",
+        "Scan Again": "",
+        "Scanning the Wifi networks around {}": "",
+        "Scanning {0} band ({1}/{2})...": "",
+        "Reading channels of your access points...": "",
+        "No result": "",
+        "Current channel ({})": "",
+        "Last channel change: {}": "",
+        "%m/%d %H:%M": "",
+        "Not received": "",
+        "Channel {}": "",
+        "Export...": "",
+        "Wifi Configuration...": "",
+        "OK": "",
+        "Save File": "",
+        "Signal (dBm)": "",
+        "Channel": "",
+        "Your other access points": "",
+        "Neighbours": "",
+        "Network": "",
+        "Access Point": "",
+        "Width": "",
+        "Signal": "",
+        "Security": "",
+        "BSSID": "",
+        "(hidden)": "",
+        "Same network": "",
+        "Networks": "",
+        "Free": "",
+        "Score": "",
+        "Note": "",
+        "Current": "",
+        "Weather radars": "",
+        "Radars": "",
+        "Not usable": "",
+        "Channel {} (automatic)": "",
+        "Channel {} (fixed)": "",
+        "Load: {}%": "",
+        "Interference: {}%": "",
+        "Noise: {} dBm": "",
+        "{0}: channel {1}, {2} MHz, {3} dBm": ""
     },
 
     # Actions - Scheduler
@@ -1166,6 +1212,7 @@ LABELS = {
         "OFF": "",
         "Reboot Repeater...": "",
         "Reset Repeater...": "",
+        "Wifi Analysis...": "",
         "Reboot History...": "",
         "Call APIs...": "",
         "Resign...": "",
@@ -1976,6 +2023,7 @@ TOOLTIPS = {
         "schedulerConfig": "",
         "schedulerSwitch": "",
         "wifiGlobalStatus": "",
+        "wifiAnalysis": "",
         "wifiGroup": "",
         "backupRestore": "",
         "screen": "",
@@ -2050,6 +2098,27 @@ TOOLTIPS = {
     # Actions - Wifi global status
     "wglobal": {
         "ok": ""
+    },
+
+    # Actions - Wifi analysis
+    "wanalysis": {
+        "refresh": "",
+        "export": "",
+        "wifiConfig": "",
+        "graph": "",
+        "summary": "",
+        "net_SSID": "",
+        "net_AccessPoint": "",
+        "net_Channel": "",
+        "net_Bandwidth": "",
+        "net_Signal": "",
+        "net_Security": "",
+        "net_BSSID": "",
+        "chan_Channel": "",
+        "chan_Networks": "",
+        "chan_Free": "",
+        "chan_Score": "",
+        "chan_Note": ""
     },
 
     # Actions - Scheduler
@@ -2228,6 +2297,7 @@ TOOLTIPS = {
         "wifiSwitch": "",
         "rebootRepeater": "",
         "resetRepeater": "",
+        "wifiAnalysis": "",
         "rebootHistory": "",
         "callApis": "",
         "resign": "",
@@ -2587,6 +2657,27 @@ MESSAGES = {
         "routingLoadErr": "",
         "addrErr": "",
         "maskErr": ""
+    },
+
+    # Actions - Wifi analysis
+    "wanalysis": {
+        "scanErr": "",
+        "waitHint": "",
+        "notReceived": "",
+        "scanPartial": "",
+        "off": "",
+        "follow": "",
+        "okAuto": "",
+        "ok": "",
+        "betterAuto": "",
+        "better": "",
+        "overlap": "",
+        "unknown": "",
+        "radar": "",
+        "conflicts": "",
+        "wide": "",
+        "estimated": "",
+        "createFileErr": ""
     },
 
     # Repeater

@@ -123,6 +123,7 @@ BUTTON_ICONS = {
     "wifiGuestConfig": "users",
     "schedulerConfig": "calendar-clock",
     "wifiGlobalStatus": "signal",
+    "wifiAnalysis": "radar",
     "backupRestore": "hard-drive",
     "screen": "lightbulb",
     "rebootLivebox": "rotate-ccw",

@@ -24,6 +24,10 @@
 - **Tableaux plus lisibles** : quadrillage allégé, ligne sous la souris mise en évidence, badge pour les appareils inconnus et appareils inactifs grisés.
 - **Nouvelles icônes** : des icônes génériques sont utilisées par défaut pour les appareils, celles de la Livebox peuvent être sélectionnées dans les préférences. Les icônes personnalisées restent prioritaires.
 
+### Analyse Wifi
+- **Réseaux environnants** : un bouton *Analyse Wifi...* dans les onglets Actions et Répéteurs affiche les réseaux Wifi voisins par bande radio, sous forme de graphe et de liste, en distinguant vos propres points d'accès.
+- **Conseil de canal** : l'analyse indique si un autre canal serait nettement meilleur, à partir des scores de la Livebox ou du répéteur, et permet d'ouvrir la configuration Wifi avec ce canal déjà sélectionné. Rien n'est modifié sans validation.
+
 ### Répéteurs Wifi
 - **Configuration Wifi des répéteurs** : un bouton *Configuration Wifi...* dans les onglets Répéteurs permet de configurer le canal, le mode et la largeur de bande de chaque bande radio.
 - **Appareils connectés** : les onglets Répéteurs affichent la liste des appareils actuellement connectés au répéteur, avec leur adresse IP, l'interface utilisée et la qualité de leur signal Wifi. Un double clic sur un appareil affiche ses informations.

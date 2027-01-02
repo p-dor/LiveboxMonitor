@@ -225,6 +225,20 @@ class WifiConfigDialog(QtWidgets.QDialog):
         self.freq_selected(0)
 
 
+    ### Select a radio band by its low level interface name, and a channel if any
+    def select_channel(self, radio, channel=None):
+        index = next((n for n, i in enumerate(self._config["Intf"]) if i["LLIntf"] == radio), -1)
+        if index < 0:
+            return
+        self._freq_combo.setCurrentIndex(index)
+        self.freq_selected(index)
+        if channel is not None:
+            index = self._chan_combo.findText(str(channel))
+            if index >= 0:
+                self._chan_combo.setCurrentIndex(index)
+        self._chan_combo.setFocus()
+
+
     def enable_click(self):
         if self._guest:
             if self._enable_checkbox.isChecked():

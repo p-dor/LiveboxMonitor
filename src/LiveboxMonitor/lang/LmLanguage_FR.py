@@ -789,6 +789,7 @@ LABELS = {
         "Guest...": "Invité...",
         "Scheduler...": "Planificateur...",
         "Show Global Status...": "État Global Wifi...",
+        "Wifi Analysis...": "Analyse Wifi...",
         "Backup and Restore...": "Sauvegarde et Restauration...",
         "LEDs and Screen...": "LEDs et Écran...",
         "Miscellaneous": "Divers",
@@ -879,6 +880,44 @@ LABELS = {
         "Error": "Erreur",
         "Inactive": "Inactif",
         "Not signed": "Non authentifié"
+    },
+
+    # Actions - Wifi analysis
+    "wanalysis": {
+        "Wifi Analysis - {}": "Analyse Wifi - {}",
+        "Scan Again": "Relancer l'analyse",
+        "Scanning the Wifi networks around {}": "Analyse des réseaux Wifi autour de {}",
+        "Scanning {0} band ({1}/{2})...": "Analyse de la bande {0} ({1}/{2})...",
+        "Reading channels of your access points...": "Lecture des canaux de vos points d'accès...",
+        "No result": "Aucun résultat",
+        "Current channel ({})": "Canal actuel ({})",
+        "Last channel change: {}": "Dernier changement de canal : {}",
+        "%m/%d %H:%M": "%d/%m %H:%M",
+        "Not received": "Non reçu",
+        "Channel {}": "Canal {}",
+        "Export...": "Exporter...",
+        "Wifi Configuration...": "Configuration Wifi...",
+        "Save File": "Sauvegarder le fichier",
+        "Channel": "Canal",
+        "Your other access points": "Vos autres points d'accès",
+        "Neighbours": "Voisins",
+        "Network": "Réseau",
+        "Access Point": "Point d'accès",
+        "Width": "Largeur",
+        "Security": "Sécurité",
+        "(hidden)": "(masqué)",
+        "Same network": "Même réseau",
+        "Networks": "Réseaux",
+        "Free": "Libre",
+        "Current": "Actuel",
+        "Weather radars": "Radars météo",
+        "Not usable": "Non utilisable",
+        "Channel {} (automatic)": "Canal {} (automatique)",
+        "Channel {} (fixed)": "Canal {} (fixe)",
+        "Load: {}%": "Occupation : {}%",
+        "Interference: {}%": "Interférences : {}%",
+        "Noise: {} dBm": "Bruit : {} dBm",
+        "{0}: channel {1}, {2} MHz, {3} dBm": "{0} : canal {1}, {2} MHz, {3} dBm"
     },
 
     # Actions - Scheduler
@@ -1010,6 +1049,7 @@ LABELS = {
         "Wifi Scheduler...": "Planificateur Wifi...",
         "Reboot Repeater...": "Redémarrer le Répéteur...",
         "Reset Repeater...": "Réinitialiser le Répéteur...",
+        "Wifi Analysis...": "Analyse Wifi...",
         "Reboot History...": "Historique Redémarrages...",
         "Call APIs...": "Appel APIs...",
         "Resign...": "Réauthentifier...",
@@ -1880,6 +1920,7 @@ TOOLTIPS = {
                            "Affiche \"?\" si l'état actuel ne peut pas être lu.",
         "wifiGlobalStatus": "Permet d'afficher l'état global du Wifi, en incluant l'état Wifi de tous\n"
                             "les répéteurs Wifi Orange potentiellement connectés.",
+        "wifiAnalysis": "Permet d'analyser les réseaux Wifi environnants et de savoir si un autre canal serait meilleur.",
         "backupRestore": "Permet de régler la sauvegarde automatique de la configuration de la Livebox,\n"
                          "de déclencher une sauvegarde ou de demander une restauration de la configuration.",
         "screen": "Permet de régler le niveau des LEDs et l'affichage du mot de passe\n"
@@ -1962,6 +2003,33 @@ TOOLTIPS = {
 
     # Actions - Wifi global status
     "wglobal": {},
+
+    # Actions - Wifi analysis
+    "wanalysis": {
+        "refresh": "Recherche à nouveau tous les réseaux environnants. Les réseaux déjà trouvés sont conservés.",
+        "export": "Permet d'exporter toute l'analyse dans un fichier texte.\n"
+                  "Attention : il contient les noms des réseaux de vos voisins.",
+        "wifiConfig": "Ferme l'analyse et ouvre la configuration Wifi sur cette bande radio, avec le canal conseillé sélectionné s'il y en a un.\n"
+                      "Rien n'est modifié tant que vous ne validez pas la configuration.",
+        "graph": "Réseaux trouvés aux alentours : la largeur représente les canaux utilisés, la hauteur la force du signal.\n"
+                 "La zone colorée est le canal actuel de votre appareil : les réseaux qui la chevauchent partagent ce canal.\n"
+                 "Un canal est plus large que son numéro : en 20 MHz le canal 11 couvre de 9 à 13, et le canal 1 de -1 à 3.",
+        "summary": "L'occupation est le temps pendant lequel le canal est occupé, les interférences la part causée par les autres réseaux.",
+        "net_SSID": "Nom du réseau.",
+        "net_AccessPoint": "Nom de la Livebox ou du répéteur s'il s'agit d'un des vôtres.\n"
+                           "\"Même réseau\" indique un point d'accès non identifié utilisant le nom de votre réseau.",
+        "net_Channel": "Canal principal.",
+        "net_Bandwidth": "Largeur de bande.",
+        "net_Signal": "Force du signal : -50 dBm est très fort, -90 dBm très faible.",
+        "net_Security": "Mode de sécurité.",
+        "net_BSSID": "Adresse MAC du réseau.",
+        "chan_Channel": "Canaux pouvant être sélectionnés avec la largeur de bande actuelle.",
+        "chan_Networks": "Nombre de points d'accès perturbant ce canal.",
+        "chan_Free": "Temps libre mesuré sur le canal, \"?\" si inconnu.",
+        "chan_Score": "Score donné par l'appareil, le plus élevé est le meilleur.\n"
+                      "Les scores précédés de ~ sont estimés par le programme.",
+        "chan_Note": "Les canaux partagés avec des radars peuvent changer à tout moment. Les appareils évitent ceux des radars météo."
+    },
 
     # Actions - Scheduler
     "scheduler": {
@@ -2117,6 +2185,7 @@ TOOLTIPS = {
                       "Affiche \"?\" si l'état actuel ne peut pas être lu.",
         "rebootRepeater": "Permet de forcer un redémarrage du répéteur.",
         "resetRepeater": "Permet de réinitialiser le répéteur aux paramètres d'usine.",
+        "wifiAnalysis": "Permet d'analyser les réseaux Wifi environnants et de savoir si un autre canal serait meilleur.",
         "rebootHistory": "Permet d'afficher l'historique des derniers redémarrages.\n"
                          "Utile pour détecter les redémarrages forcés par Orange pour mettre à jour le logiciel du répéteur.",
         "callApis": "Permet d'appeler les APIs REST/JSON du répéteur.",
@@ -2472,6 +2541,27 @@ MESSAGES = {
         "routingLoadErr": "Impossible de charger la table de routage.",
         "addrErr": "{} n'est pas une adresse valide.",
         "maskErr": "{} n'est pas un masque valide."
+    },
+
+    # Actions - Wifi analysis
+    "wanalysis": {
+        "scanErr": "L'analyse a échoué : {}",
+        "waitHint": "Cela prend quelques secondes par bande radio, merci de patienter.\nVotre réseau Wifi reste disponible.",
+        "notReceived": "Ce point d'accès est un des vôtres, mais il n'est pas reçu depuis {} : il est probablement trop loin pour le perturber.",
+        "scanPartial": "L'analyse a échoué, la liste des réseaux peut être incomplète ou ancienne : {}",
+        "off": "Cette bande radio est désactivée.",
+        "follow": "Ce répéteur est connecté en Wifi : sur cette bande il utilise le canal de la Livebox, c'est donc sur celle-ci qu'il faut le changer.",
+        "okAuto": "Rien à changer : le canal est sélectionné automatiquement et le canal {} est un bon choix.",
+        "ok": "Rien à changer : le canal {} est un bon choix.",
+        "betterAuto": "Le canal {0} semble nettement meilleur que le canal {1}. Le canal étant sélectionné automatiquement, il devrait changer de lui-même. Si ce n'est pas le cas vous pouvez sélectionner le canal {0} dans la configuration Wifi, mais il ne s'adaptera plus à vos voisins.",
+        "better": "Le canal {0} semble nettement meilleur que le canal {1}.",
+        "overlap": "Le canal {1} chevauche ses voisins, seuls les canaux 1, 6 et 11 ne se chevauchent pas entre eux. Le canal {0} semble être le meilleur.",
+        "unknown": "Pas assez d'informations pour donner un conseil.",
+        "radar": "Les canaux 52 à 144 sont partagés avec des radars : la bande est indisponible pendant au moins une minute lorsqu'on les sélectionne, et le canal change si un radar est détecté.",
+        "conflicts": "Utilisent aussi ce canal avec un signal fort : {}.",
+        "wide": "Cette bande est réglée sur {} MHz et perturbe la plupart des autres réseaux : 20 MHz est recommandé.",
+        "estimated": "Les scores sont estimés à partir des réseaux trouvés et de l'occupation mesurée, car l'appareil n'en fournit pas d'utilisables.",
+        "createFileErr": "Impossible de créer le fichier."
     },
 
     # Repeater

@@ -10,6 +10,7 @@ L'application [LiveboxMonitor](https://github.com/p-dor/LiveboxMonitor) est une 
 - Lire le journal des événements d'un appareil donné,
 - Contrôler de manière fine les réglages du serveur DHCP, des règles NAT/PAT, du pare-feu, du DynDNS, de la DMZ, et de la table de routage,
 - Configurer le réseau Wifi et contrôler son état global,
+- Analyser les réseaux Wifi environnants et savoir si un autre canal serait meilleur,
 - Contrôler les appels téléphoniques ainsi que la liste des contacts,
 - Contrôler un ou plusieurs répéteurs Wifi Orange connectés,
 - Contrôler un ou plusieurs décodeurs TV Orange connectés.
@@ -732,6 +733,17 @@ Les actions concernant le **Wifi** :
 - **`État Global Wifi...`** : permet d'afficher l'état global du Wifi, en incluant l'état Wifi de tous les répéteurs Wifi Orange potentiellement connectés.
 
     ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_WifiGlobalStatus.png)
+- **`Analyse Wifi...`** : permet d'analyser les réseaux Wifi environnants, vus depuis la Livebox, et de savoir si un autre canal serait meilleur. L'analyse prend quelques secondes par bande radio et ne modifie aucun réglage.
+
+    ![Interface](http://p-dor.github.io/LiveboxMonitor/docs/png/Doc_Actions_WifiAnalysis.png)
+
+    Pour chaque bande radio on dispose :
+    - D'un conseil indiquant s'il est utile de changer de canal, et lequel choisir. Si le canal est sélectionné automatiquement il n'y a en général rien à faire. Dans ce cas le canal peut changer plusieurs fois par jour, notamment sur la bande 2.4 GHz lorsqu'aucun appareil n'y est connecté : l'heure du dernier changement est affichée.
+    - D'un graphe des réseaux trouvés : la largeur représente les canaux utilisés, la hauteur la force du signal. La zone colorée est le canal actuel de la Livebox. Un canal est plus large que son numéro : avec une largeur de 20 MHz le canal 11 couvre de 9 à 13, et le canal 1 de -1 à 3. Vos propres points d'accès sont distingués de ceux de vos voisins. Laisser la souris sur un réseau affiche ses détails, et sélectionner un réseau dans la liste le met en évidence.
+    - De la liste des réseaux trouvés. Vos répéteurs Wifi sont identifiés par leur nom, et `Même réseau` indique un point d'accès non identifié qui utilise le nom de votre réseau. Si un de vos points d'accès n'est pas reçu, en général car il est trop loin, il est quand même affiché avec le signal `Non reçu`.
+    - De la liste des canaux possibles avec la largeur de bande actuelle : nombre de points d'accès perturbant le canal, temps libre mesuré et score. Ce score est celui donné par la Livebox. Si elle n'en fournit pas, par exemple sur la bande 5 GHz de la Livebox 5, il est estimé par le programme et précédé de `~`. Les canaux partagés avec des radars (52 à 144 sur la bande 5 GHz) sont indiqués, car l'appareil doit les quitter dès qu'un radar est détecté.
+
+    Le bouton `Relancer l'analyse` complète la liste des réseaux, car une analyse ne les trouve pas toujours tous. Le bouton `Exporter...` enregistre l'ensemble dans un fichier texte ; attention, il contient les noms des réseaux de vos voisins. Le bouton `Configuration Wifi...` ferme l'analyse et ouvre la configuration avec le canal conseillé déjà sélectionné : rien n'est modifié tant que vous ne la validez pas.
 
 Les actions **Diverses** :
 - **`Sauvegarde et Restauration...`** : permet de régler la sauvegarde automatique de la configuration de la Livebox, de déclencher une sauvegarde ou de demander une restauration de la configuration.
@@ -917,6 +929,8 @@ Les actions concernant le **Wifi** :
     La planification peut être configurée à la souris (vert = activé / rouge = désactivé) avec une résolution au quart d'heure. Il est aussi possible via la zone "Ajouter Période" de configurer des plages horaires d'activation ou de désactivation avec une précision à la minute. Attention si vous cliquez sur la table ensuite la résolution reviendra automatiquement au quart d'heure.
     Si un ou plusieurs autres répéteurs Wifi Orange sont connectés à la Livebox l'option `Appliquer à tous les répéteurs` permet de configurer exactement la même planification pour tous.
     L'interrupteur `ON` / `OFF` indique si le planificateur est activé, et permet de l'activer ou de le désactiver rapidement.
+
+- **`Analyse Wifi...`** : permet d'analyser les réseaux Wifi environnants, vus depuis le répéteur, et de savoir si un autre canal serait meilleur. Voir la description de ce bouton dans l'onglet [Actions](#actions). Si le répéteur est connecté à la Livebox en Wifi, il utilise le même canal qu'elle sur la bande 5 GHz : c'est alors sur la Livebox qu'il faut le changer.
 
 L'état global du Wifi peut être consulté via le bouton `État Global Wifi...` de l'onglet `Actions`.
 
