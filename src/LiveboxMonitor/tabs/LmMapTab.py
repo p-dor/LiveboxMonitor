@@ -30,11 +30,35 @@ GRID_STEP = 36              # Distance between the dots of the background
 # Device types identifying a network switch
 SWITCH_TYPES = ["Switch4", "Switch8"]
 
+# Common virtual NIC prefixes, used only as hints. MACs can be overridden or retained after migration.
+# References: https://www.wireshark.org/download/automated/data/manuf
+# https://libvirt.org/formatdomain.html and https://www.virtualbox.org/manual/ch06.html
+# https://github.com/eudev-project/eudev/blob/master/rule_generator/75-persistent-net-generator.rules
+# https://www.nutanix.com/content/dam/nutanix/documents/certifications/ahv-admin.pdf
+VIRTUAL_MAC_PREFIXES = {
+    "BC2411": "Proxmox VE",
+    "525400": "QEMU/KVM",
+    "545200": "libvirt",     # Older libvirt versions
+    "000569": "VMware",
+    "000C29": "VMware",
+    "001C14": "VMware",
+    "005056": "VMware",
+    "00155D": "Hyper-V",
+    "080027": "VirtualBox",
+    "00163E": "Xen",
+    "001C42": "Parallels",
+    "506B8D": "Nutanix AHV",
+    "589CFC": "bhyve / FreeBSD",
+    "0021F6": "Oracle VM",
+    "0003FF": "Microsoft Virtual PC / Virtual Server",
+    "000F4B": "Virtual Iron",
+}
+
 # Identifiers of the nodes not corresponding to a Livebox interface or device
 ID_LIVEBOX = "#LIVEBOX#"
 ID_WIFI = "#WIFI#"
 ID_ETHERNET = "#ETHERNET#"
-ID_SWITCH = "#SWITCH#"      # Prefix for deduced switches, followed by the interface key
+ID_SWITCH = "#SWITCH#"      # Saved position prefix for Ethernet groups and identified switches
 
 # Node kinds
 KIND_LIVEBOX = "livebox"
@@ -73,6 +97,7 @@ class MapNode:
         self._rating = None             # Wifi signal quality from 0 to 5
         self._unknown = False           # Device without local name
         self._device_key = None
+        self._mac = ""
         self._tooltip = ""
         self._parent = None
         self._children = []
@@ -108,6 +133,12 @@ class MapNode:
         return (self._kind, self._name, self._details, self._link, self._icon, self._active, self._rating, self._unknown, self._tooltip)
 
 
+    ### Virtualization platform suggested by the device MAC, if any
+    def virtual_platform(self):
+        if self._kind == KIND_DEVICE and len(self._mac) == 12 and all(c in "0123456789ABCDEF" for c in self._mac):
+            return VIRTUAL_MAC_PREFIXES.get(self._mac[:6])
+
+
 # ################################ Map layout ################################
 # Positions are stored by node place id as [parent place id, x, y], x & y being relative to the parent
 class MapLayout:
@@ -118,6 +149,8 @@ class MapLayout:
         if node._kind == KIND_LIVEBOX:
             return 84, 84, 125
         width = {KIND_DEVICE: 58, KIND_REPEATER: 58, KIND_SWITCH: 48}.get(node._kind, 34)
+        if node._kind == KIND_GROUP and node._icon == "server":
+            width = 48
         return width + 7, radius + (17 if node._unknown else 8), radius + (45 if node._details else 27)
 
 
@@ -424,7 +457,7 @@ class MapNodeItem(QtWidgets.QGraphicsItem):
         if self._icon_cache is None:
             node = self._node
             opacity = 1.0
-            if node._kind in (KIND_DEVICE, KIND_REPEATER):
+            if node._kind in (KIND_DEVICE, KIND_REPEATER) and node._icon not in ("virtual-machine", "server"):
                 device_type = next((t for t in LmConfig.DEVICE_TYPES if t["Key"] == node._icon), {"Key": "Unknown", "Icon": "e_default_device.png"})
                 pixmap = LmConf.get_device_icon(device_type)
                 if ((LmConf.DeviceIcons == DEVICE_ICONS_MODERN) and not device_type.get("Custom", False)
@@ -1113,7 +1146,7 @@ class LmMap:
             if (node._parent is None) and any(n._active for n in node.walk()):
                 root.add(node)
 
-        # Network switches
+        # Network switches and virtualization hints
         for node in interfaces.values():
             if (node._link == LINK_ETHERNET) and (node._parent is not None):
                 self.add_map_switch(node)
@@ -1142,10 +1175,15 @@ class LmMap:
         node._icon = "network" if kind == KIND_SWITCH else device_type
         node._unknown = local_name is None
         node._device_key = key
+        node._mac = mac_addr.upper().replace(":", "").replace("-", "").replace(".", "")
         signal = self._map_signals.get(key)
         if active and signal:
             node._rating = LmDeviceList.get_wifi_rating(*signal)
-        node._tooltip = "\n".join(t for t in (node._name, livebox_name if local_name != livebox_name else "", mac_addr, node._details) if t)
+        node._tooltip = "\n".join(dict.fromkeys(t for t in (node._name, livebox_name, mac_addr, node._details) if t))
+        platform = node.virtual_platform()
+        if platform:
+            node._icon = "virtual-machine"
+            node._tooltip += "\n" + lx("MAC prefix associated with {}").format(platform)
         return node
 
 
@@ -1174,24 +1212,66 @@ class LmMap:
         return parent
 
 
-    ### Show the network switch connected to an Ethernet interface if there is one
-    # Livebox doesn't provide that information: several active devices behind the same port means there is a switch.
-    # If only one of them is known as a switch then it is this one, otherwise display a deduced one.
+    ### Show the identified switch or infer a node for devices sharing an Ethernet port
     @staticmethod
     def add_map_switch(interface):
         active = [n for n in interface._children if n._active]
+        platforms = {}
+        for node in interface._children:
+            platform = node.virtual_platform()
+            if platform:
+                platforms.setdefault(platform, []).append(node)
+
+        # Historical devices can be displayed under a platform but do not establish current topology.
+        active_platforms = {}
+        for platform, devices in platforms.items():
+            active_devices = [n for n in devices if n._active]
+            if active_devices:
+                active_platforms[platform] = active_devices
+
+        place_id = ID_SWITCH + interface._id
         switches = [n for n in active if n._kind == KIND_SWITCH]
+        host_inferred = False
+        single_platform = False
+        if len(active_platforms) == 1:
+            platform, devices = next(iter(active_platforms.items()))
+            single_platform = len(devices) == len(active)
+            # One other active device is a plausible host, unless a switch accounts for the shared port.
+            if not switches and len(active) == len(devices) + 1 and len({n._mac for n in devices}) >= 2:
+                host, = set(active).difference(devices)
+                if host._kind == KIND_DEVICE and host._details and host._mac:
+                    host_inferred = True
+                    host._name = platform
+                    host._details = f"{lx('deduced')} · {host._details}"
+                    host._icon = "server"
+                    host._place_id = place_id
+                    host._tooltip += "\n" + lx("Host inferred from MAC prefixes")
+                    for node in platforms.pop(platform):
+                        node.move_to(host)
+
+        parent = interface
         if len(switches) == 1:
-            switch = switches[0]
-        elif len(active) > 1:
-            switch = MapNode(ID_SWITCH + interface._id, KIND_SWITCH, "Switch", lx("deduced"), LINK_ETHERNET, "network")
-            switch._tooltip = lx("Several devices are connected to this port, so there is a network switch")
-            interface.add(switch)
-        else:
-            return
-        switch._place_id = ID_SWITCH + interface._id        # Same position when a known switch replaces a deduced one
-        for node in [n for n in interface._children if n is not switch]:
-            node.move_to(switch)
+            parent = switches[0]
+        elif len(active) > 1 and not single_platform and not host_inferred:
+            parent = interface.add(MapNode(place_id, KIND_SWITCH, "Switch", lx("deduced"), LINK_ETHERNET, "network"))
+            parent._tooltip = lx("Several devices are connected to this port, so there may be a network switch.")
+        if parent is not interface:
+            parent._place_id = place_id
+            for node in [n for n in interface._children if n is not parent]:
+                node.move_to(parent)
+
+        for platform, devices in sorted(platforms.items()):
+            group_id = f"{place_id}#VM#{platform}"
+            group = parent.add(MapNode(group_id, KIND_GROUP, platform, lx("deduced"), LINK_ETHERNET, "server",
+                                       active=platform in active_platforms))
+            if single_platform and platform in active_platforms:
+                group._place_id = place_id
+            group._tooltip = "\n".join((
+                lx("{}: {} matching MAC(s)").format(platform, len({n._mac for n in devices})),
+                lx("Host unknown"),
+            ))
+            for node in devices:
+                node.move_to(group)
 
 
     ### Remove what must not be displayed

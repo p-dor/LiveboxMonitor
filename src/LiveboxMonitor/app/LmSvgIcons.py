@@ -227,6 +227,10 @@ SVG_ICONS = {
         '<rect width="20" height="14" x="2" y="3" rx="2"/>'
         '<line x1="8" x2="16" y1="21" y2="21"/>'
         '<line x1="12" x2="12" y1="17" y2="21"/>',
+    "virtual-machine":
+        '<path d="M6 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'
+        '<rect x="2" y="7" width="16" height="12" rx="2"/>'
+        '<path d="M7 22h6m-3-3v3"/>',
     "network":
         '<rect x="16" y="16" width="6" height="6" rx="1"/>'
         '<rect x="2" y="16" width="6" height="6" rx="1"/>'
