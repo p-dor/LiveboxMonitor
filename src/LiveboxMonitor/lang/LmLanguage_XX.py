@@ -89,7 +89,11 @@ LABELS = {
         "Unknown": "",
         "Guest": "",
         "deduced": "",
-        "Several devices are connected to this port, so there is a network switch": "",
+        "Several devices are connected to this port, so there may be a network switch.": "",
+        "{}: {} matching MAC(s)": "",
+        "MAC prefix associated with {}": "",
+        "{} host inferred from MAC prefixes": "",
+        "Host unknown": "",
         "Active devices: {}   Wifi repeaters: {}   Switches: {}": ""
     },
 

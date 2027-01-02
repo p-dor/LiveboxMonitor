@@ -484,10 +484,17 @@ Cet onglet affiche la hiérarchie complète de votre réseau, avec la Livebox au
 La carte est mise à jour en temps réel lorsque des appareils se connectent, se déconnectent ou changent de point d'accès. L'état des interfaces et la qualité du signal sont vérifiés toutes les minutes tant que l'onglet est affiché.
 
 ### Switchs réseau
-La Livebox ne fournit pas d'information sur les switchs, leur présence est donc déduite : si plusieurs appareils actifs sont connectés au même port Ethernet, c'est qu'il y a un switch.
+La Livebox ne fournit pas d'information sur les switchs, leur présence est donc déduite : si plusieurs appareils actifs sont connectés au même port Ethernet, c'est qu'il y a probablement un switch, sauf s'il s'agit de [machines virtuelles](#networkmapvm).
 - Si l'un de ces appareils est lui-même un switch connu de la Livebox, c'est lui qui est affiché. Il faut pour cela que son type soit `Switch (4 ports)` ou `Switch (8 ports)`, à choisir avec le bouton **`Assigner Type...`** de l'onglet `Infos Appareil`.
 - Sinon un switch avec la mention `déduit` est affiché.
 - Un switch derrière lequel un seul appareil est actif ne peut pas être détecté, sauf s'il est lui-même connu de la Livebox.
+
+### Machines virtuelles <a id="networkmapvm"></a>
+Les machines virtuelles sont reconnues grâce au préfixe de leur adresse MAC, pour les principales plateformes : Proxmox VE, QEMU/KVM, VMware, Hyper-V, VirtualBox, Xen, Parallels, Nutanix AHV, etc. Ce n'est qu'une indication, une adresse MAC pouvant être modifiée.
+- **Icône** : une machine virtuelle est affichée avec une icône spécifique si son type est inconnu, sinon avec l'icône de son type.
+- **Hôte déduit** : si au moins deux machines virtuelles actives de la même plateforme partagent un port Ethernet avec un seul autre appareil actif, cet appareil est considéré comme leur hôte. Les machines virtuelles sont alors affichées derrière lui, et le nom de la plateforme est indiqué devant son adresse IP. Un éventuel switch non connu de la Livebox entre les deux ne peut pas être détecté.
+- **Hôte inconnu** : sinon, à partir de deux machines virtuelles de la même plateforme sur un même port, elles sont regroupées derrière un élément portant le nom de la plateforme et la mention `déduit`.
+- **Machines virtuelles inactives** : elles restent affichées avec les autres si l'option `Appareils inactifs` est cochée, mais ne sont pas prises en compte pour déduire l'hôte.
 
 ### Boutons
 Les boutons et options suivants sont proposés :
