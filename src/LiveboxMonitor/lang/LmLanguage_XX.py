@@ -92,7 +92,7 @@ LABELS = {
         "Several devices are connected to this port, so there may be a network switch.": "",
         "{}: {} matching MAC(s)": "",
         "MAC prefix associated with {}": "",
-        "Host inferred from MAC prefixes": "",
+        "{} host inferred from MAC prefixes": "",
         "Host unknown": "",
         "Active devices: {}   Wifi repeaters: {}   Switches: {}": ""
     },

@@ -1149,7 +1149,7 @@ class LmMap:
         # Network switches and virtualization hints
         for node in interfaces.values():
             if (node._link == LINK_ETHERNET) and (node._parent is not None):
-                self.add_map_switch(node)
+                self.add_map_switch(node, self._map_inactive_checkbox.isChecked())
 
         self.filter_map(root)
         active = [n for n in devices.values() if n._active]
@@ -1182,7 +1182,8 @@ class LmMap:
         node._tooltip = "\n".join(dict.fromkeys(t for t in (node._name, livebox_name, mac_addr, node._details) if t))
         platform = node.virtual_platform()
         if platform:
-            node._icon = "virtual-machine"
+            if device_type == "Unknown":        # A known type always wins
+                node._icon = "virtual-machine"
             node._tooltip += "\n" + lx("MAC prefix associated with {}").format(platform)
         return node
 
@@ -1213,14 +1214,16 @@ class LmMap:
 
 
     ### Show the identified switch or infer a node for devices sharing an Ethernet port
+    # Virtual machines are grouped by platform if at least two of them are displayed
     @staticmethod
-    def add_map_switch(interface):
+    def add_map_switch(interface, show_inactive=True):
         active = [n for n in interface._children if n._active]
         platforms = {}
         for node in interface._children:
             platform = node.virtual_platform()
-            if platform:
+            if platform and (node._active or show_inactive):
                 platforms.setdefault(platform, []).append(node)
+        platforms = {p: devices for p, devices in platforms.items() if len({n._mac for n in devices}) >= 2}
 
         # Historical devices can be displayed under a platform but do not establish current topology.
         active_platforms = {}
@@ -1239,13 +1242,13 @@ class LmMap:
             # One other active device is a plausible host, unless a switch accounts for the shared port.
             if not switches and len(active) == len(devices) + 1 and len({n._mac for n in devices}) >= 2:
                 host, = set(active).difference(devices)
-                if host._kind == KIND_DEVICE and host._details and host._mac:
+                if host._kind == KIND_DEVICE and host._details and host._mac and not host.virtual_platform():
                     host_inferred = True
-                    host._name = platform
-                    host._details = f"{lx('deduced')} · {host._details}"
-                    host._icon = "server"
+                    host._details = f"{platform} · {host._details}"
+                    if host._icon == "Unknown":
+                        host._icon = "server"
                     host._place_id = place_id
-                    host._tooltip += "\n" + lx("Host inferred from MAC prefixes")
+                    host._tooltip += "\n" + lx("{} host inferred from MAC prefixes").format(platform)
                     for node in platforms.pop(platform):
                         node.move_to(host)
 
